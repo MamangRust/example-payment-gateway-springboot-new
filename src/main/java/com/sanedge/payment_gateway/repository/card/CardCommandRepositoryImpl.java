@@ -1,0 +1,68 @@
+package com.sanedge.payment_gateway.repository.card;
+
+import org.springframework.stereotype.Repository;
+
+import com.sanedge.payment_gateway.models.card.Card;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.transaction.Transactional;
+
+@Repository
+public class CardCommandRepositoryImpl implements CardCommandRepositoryCustom {
+
+    @PersistenceContext
+    private EntityManager em;
+
+    @Override
+    @Transactional
+    public Card trashed(Long cardId) {
+        return (Card) em.createNativeQuery(
+                "UPDATE card SET deleted_at = CURRENT_TIMESTAMP " +
+                        "WHERE card_id = :cardId AND deleted_at IS NULL " +
+                        "RETURNING *",
+                Card.class)
+                .setParameter("cardId", cardId)
+                .getSingleResult();
+    }
+
+    @Override
+    @Transactional
+    public Card restore(Long cardId) {
+        return (Card) em.createNativeQuery(
+                "UPDATE card SET deleted_at = NULL " +
+                        "WHERE card_id = :cardId AND deleted_at IS NOT NULL " +
+                        "RETURNING *",
+                Card.class)
+                .setParameter("cardId", cardId)
+                .getSingleResult();
+    }
+
+    @Override
+    @Transactional
+    public boolean deletePermanent(Long cardId) {
+        int deleted = em.createNativeQuery(
+                "DELETE FROM card WHERE card_id = :cardId AND deleted_at IS NOT NULL")
+                .setParameter("cardId", cardId)
+                .executeUpdate();
+        return deleted > 0;
+    }
+
+    @Override
+    @Transactional
+    public boolean restoreAllDeleted() {
+        int updated = em.createNativeQuery(
+                "UPDATE card SET deleted_at = NULL WHERE deleted_at IS NOT NULL")
+                .executeUpdate();
+        return updated > 0;
+    }
+
+    @Override
+    @Transactional
+    public boolean deleteAllDeleted() {
+        int deleted = em.createNativeQuery(
+                "DELETE FROM card WHERE deleted_at IS NOT NULL")
+                .executeUpdate();
+        return deleted > 0;
+    }
+}
