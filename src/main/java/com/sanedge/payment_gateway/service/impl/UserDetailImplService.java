@@ -1,6 +1,5 @@
 package com.sanedge.payment_gateway.service.impl;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -11,11 +10,13 @@ import com.sanedge.payment_gateway.repository.user.UserQueryRepository;
 import com.sanedge.payment_gateway.security.UserDetailsImpl;
 
 import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
 
+@RequiredArgsConstructor
 @Service
 public class UserDetailImplService implements UserDetailsService {
-    @Autowired
-    UserQueryRepository userRepository;
+
+    private final UserQueryRepository userRepository;
 
     @Override
     @Transactional

@@ -2,30 +2,25 @@ package com.sanedge.payment_gateway.service.impl.transfer.statsbycard;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.sanedge.payment_gateway.domain.requests.transfers.statsbycard.MonthYearCardNumber;
 import com.sanedge.payment_gateway.domain.responses.api.ApiResponse;
 import com.sanedge.payment_gateway.domain.responses.transfer.stats.amount.TransferMonthAmountResponse;
 import com.sanedge.payment_gateway.domain.responses.transfer.stats.amount.TransferYearAmountResponse;
-import com.sanedge.payment_gateway.exception.ResourceNotFoundException;
 import com.sanedge.payment_gateway.models.transfer.TransferMonthAmount;
 import com.sanedge.payment_gateway.models.transfer.TransferYearAmount;
 import com.sanedge.payment_gateway.repository.transfer.statsbycard.TransferAmountByCardRepository;
 import com.sanedge.payment_gateway.service.transfer.stats.amount.TransferAmountByCardService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class TransferAmountByCardImplService implements TransferAmountByCardService {
         private TransferAmountByCardRepository transferAmountByCardRepository;
-
-        @Autowired
-        public TransferAmountByCardImplService(TransferAmountByCardRepository transferAmountByCardRepository) {
-                this.transferAmountByCardRepository = transferAmountByCardRepository;
-        }
 
         @Override
         public ApiResponse<List<TransferMonthAmountResponse>> findMonthlyAmountsBySender(MonthYearCardNumber req) {
@@ -57,7 +52,10 @@ public class TransferAmountByCardImplService implements TransferAmountByCardServ
                 } catch (Exception e) {
                         log.error("❌ Failed to fetch monthly transfer amounts (sender) for year={}, cardNumber={}",
                                         req.getYear(), req.getCardNumber(), e);
-                        throw new ResourceNotFoundException("Failed to fetch monthly transfer amounts (sender)", e);
+                        return ApiResponse.<List<TransferMonthAmountResponse>>builder()
+                                        .status("failed")
+                                        .message("Failed to fetch monthly transfer amounts (sender)")
+                                        .build();
                 }
         }
 
@@ -91,7 +89,10 @@ public class TransferAmountByCardImplService implements TransferAmountByCardServ
                 } catch (Exception e) {
                         log.error("❌ Failed to fetch monthly transfer amounts (receiver) for year={}, cardNumber={}",
                                         req.getYear(), req.getCardNumber(), e);
-                        throw new ResourceNotFoundException("Failed to fetch monthly transfer amounts (receiver)", e);
+                        return ApiResponse.<List<TransferMonthAmountResponse>>builder()
+                                        .status("failed")
+                                        .message("Failed to fetch monthly transfer amounts (receiver)")
+                                        .build();
                 }
         }
 
@@ -125,7 +126,11 @@ public class TransferAmountByCardImplService implements TransferAmountByCardServ
                 } catch (Exception e) {
                         log.error("❌ Failed to fetch yearly transfer amounts (sender) until year={}, cardNumber={}",
                                         req.getYear(), req.getCardNumber(), e);
-                        throw new ResourceNotFoundException("Failed to fetch yearly transfer amounts (sender)", e);
+                        return ApiResponse.<List<TransferYearAmountResponse>>builder()
+                                        .status("failed")
+                                        .data(null)
+                                        .message("Failed to fetch yearly transfer amounts (sender)")
+                                        .build();
                 }
         }
 
@@ -159,7 +164,10 @@ public class TransferAmountByCardImplService implements TransferAmountByCardServ
                 } catch (Exception e) {
                         log.error("❌ Failed to fetch yearly transfer amounts (receiver) until year={}, cardNumber={}",
                                         req.getYear(), req.getCardNumber(), e);
-                        throw new ResourceNotFoundException("Failed to fetch yearly transfer amounts (receiver)", e);
+                        return ApiResponse.<List<TransferYearAmountResponse>>builder()
+                                        .status("failed")
+                                        .message("Failed to fetch yearly transfer amounts (receiver)")
+                                        .build();
                 }
         }
 

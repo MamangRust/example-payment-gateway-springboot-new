@@ -2,7 +2,6 @@ package com.sanedge.payment_gateway.controllers;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,7 +37,10 @@ import com.sanedge.payment_gateway.service.withdraw.stats.amount.WithdrawAmountS
 import com.sanedge.payment_gateway.service.withdraw.stats.status.WithdrawStatusByCardService;
 import com.sanedge.payment_gateway.service.withdraw.stats.status.WithdrawStatusService;
 
+import lombok.RequiredArgsConstructor;
+
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/withdraws")
 public class WithdrawController {
 
@@ -50,22 +52,6 @@ public class WithdrawController {
 
     private final WithdrawAmountByCardService withdrawAmountByCardService;
     private final WithdrawStatusByCardService withdrawStatusByCardService;
-
-    @Autowired
-    public WithdrawController(
-            WithdrawQueryService withdrawQueryService,
-            WithdrawCommandService withdrawCommandService,
-            WithdrawAmountService withdrawAmountService,
-            WithdrawStatusService withdrawStatusService,
-            WithdrawAmountByCardService withdrawAmountByCardService,
-            WithdrawStatusByCardService withdrawStatusByCardService) {
-        this.withdrawQueryService = withdrawQueryService;
-        this.withdrawCommandService = withdrawCommandService;
-        this.withdrawAmountService = withdrawAmountService;
-        this.withdrawStatusService = withdrawStatusService;
-        this.withdrawAmountByCardService = withdrawAmountByCardService;
-        this.withdrawStatusByCardService = withdrawStatusByCardService;
-    }
 
     @GetMapping
     public ResponseEntity<ApiResponsePagination<List<WithdrawResponse>>> findAll(
@@ -95,7 +81,6 @@ public class WithdrawController {
         return ResponseEntity.ok(withdrawQueryService.findByTrashed(req));
     }
 
-    // ==================== COMMAND ====================
     @PostMapping("/create")
     public ResponseEntity<ApiResponse<WithdrawResponse>> create(@RequestBody CreateWithdrawRequest req) {
         return ResponseEntity.ok(withdrawCommandService.create(req));

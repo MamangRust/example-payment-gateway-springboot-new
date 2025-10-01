@@ -6,7 +6,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.sanedge.payment_gateway.domain.requests.transaction.CreateTransactionRequest;
@@ -31,9 +30,11 @@ import com.sanedge.payment_gateway.service.transaction.TransactionCommandService
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class TransactionCommandImplService implements TransactionCommandService {
     private TransactionQueryRepository transactionQueryRepository;
@@ -43,24 +44,6 @@ public class TransactionCommandImplService implements TransactionCommandService 
     private SaldoCommandRepository saldoCommandRepository;
     private CardQueryRepository cardQueryRepository;
     private Validator validator;
-
-    @Autowired
-    public TransactionCommandImplService(
-            TransactionQueryRepository transactionQueryRepository,
-            TransactionCommandRepository transactionCommandRepository,
-            MerchantQueryRepository merchantQueryRepository,
-            SaldoQueryRepository saldoQueryRepository,
-            SaldoCommandRepository saldoCommandRepository,
-            CardQueryRepository cardQueryRepository,
-            Validator validator) {
-        this.transactionQueryRepository = transactionQueryRepository;
-        this.transactionCommandRepository = transactionCommandRepository;
-        this.merchantQueryRepository = merchantQueryRepository;
-        this.saldoQueryRepository = saldoQueryRepository;
-        this.saldoCommandRepository = saldoCommandRepository;
-        this.cardQueryRepository = cardQueryRepository;
-        this.validator = validator;
-    }
 
     @Override
     public ApiResponse<TransactionResponse> create(String apiKey, CreateTransactionRequest req) {
@@ -133,7 +116,12 @@ public class TransactionCommandImplService implements TransactionCommandService 
 
         } catch (ResourceNotFoundException e) {
             log.error("🔥 Error in create transaction: {}", e.getMessage(), e);
-            throw e;
+
+            return ApiResponse.<TransactionResponse>builder()
+                    .status("error")
+                    .data(null)
+                    .message("Error in create transaction")
+                    .build();
         }
     }
 
@@ -196,9 +184,13 @@ public class TransactionCommandImplService implements TransactionCommandService 
                     .data(response)
                     .build();
 
-        } catch (ResourceNotFoundException e) {
+        } catch (Exception e) {
             log.error("🔥 Error updating transaction: {}", e.getMessage(), e);
-            throw e;
+            return ApiResponse.<TransactionResponse>builder()
+                    .status("error")
+                    .message("Failed to update transaction")
+                    .data(null)
+                    .build();
         }
     }
 
@@ -215,7 +207,11 @@ public class TransactionCommandImplService implements TransactionCommandService 
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to trash transaction id={}", transactionId, e);
-            throw new ResourceNotFoundException("Failed to trash transaction", e);
+            return ApiResponse.<TransactionResponseDeleteAt>builder()
+                    .status("error")
+                    .message("💥 Failed to trash transaction")
+                    .data(null)
+                    .build();
         }
     }
 
@@ -232,7 +228,11 @@ public class TransactionCommandImplService implements TransactionCommandService 
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to restore transaction id={}", transactionId, e);
-            throw new ResourceNotFoundException("Failed to restore transaction", e);
+            return ApiResponse.<TransactionResponseDeleteAt>builder()
+                    .status("error")
+                    .message("💥 Failed to restore transaction")
+                    .data(null)
+                    .build();
         }
     }
 
@@ -249,7 +249,11 @@ public class TransactionCommandImplService implements TransactionCommandService 
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to permanently delete transaction id={}", transactionId, e);
-            throw new ResourceNotFoundException("Failed to permanently delete transaction", e);
+            return ApiResponse.<Boolean>builder()
+                    .status("error")
+                    .message("💥 Failed to permanently delete transaction")
+                    .data(false)
+                    .build();
         }
     }
 
@@ -266,7 +270,11 @@ public class TransactionCommandImplService implements TransactionCommandService 
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to restore all transactions", e);
-            throw new ResourceNotFoundException("Failed to restore all transactions", e);
+            return ApiResponse.<Boolean>builder()
+                    .status("error")
+                    .message("💥 Failed to restore all transactions")
+                    .data(false)
+                    .build();
         }
     }
 
@@ -283,7 +291,11 @@ public class TransactionCommandImplService implements TransactionCommandService 
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to delete all transactions", e);
-            throw new ResourceNotFoundException("Failed to delete all transactions", e);
+            return ApiResponse.<Boolean>builder()
+                    .status("error")
+                    .message("💥 Failed to delete all transactions")
+                    .data(false)
+                    .build();
         }
     }
 

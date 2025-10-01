@@ -3,9 +3,13 @@ package com.sanedge.payment_gateway.domain.requests.user;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class UpdateUserRequest {
     @Min(value = 1, message = "ID must be greater than 0")
     private Integer id;

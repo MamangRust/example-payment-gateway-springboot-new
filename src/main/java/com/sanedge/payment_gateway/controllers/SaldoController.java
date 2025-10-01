@@ -2,7 +2,6 @@ package com.sanedge.payment_gateway.controllers;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,7 +30,10 @@ import com.sanedge.payment_gateway.service.saldo.SaldoQueryService;
 import com.sanedge.payment_gateway.service.saldo.stats.SaldoBalanceService;
 import com.sanedge.payment_gateway.service.saldo.stats.SaldoTotalAmountService;
 
+import lombok.RequiredArgsConstructor;
+
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/saldos")
 public class SaldoController {
 
@@ -39,18 +41,6 @@ public class SaldoController {
     private final SaldoCommandService saldoCommandService;
     private final SaldoBalanceService saldoBalanceService;
     private final SaldoTotalAmountService saldoTotalAmountService;
-
-    @Autowired
-    public SaldoController(
-            SaldoQueryService saldoQueryService,
-            SaldoCommandService saldoCommandService,
-            SaldoBalanceService saldoBalanceService,
-            SaldoTotalAmountService saldoTotalAmountService) {
-        this.saldoQueryService = saldoQueryService;
-        this.saldoCommandService = saldoCommandService;
-        this.saldoBalanceService = saldoBalanceService;
-        this.saldoTotalAmountService = saldoTotalAmountService;
-    }
 
     @GetMapping
     public ResponseEntity<ApiResponsePagination<List<SaldoResponse>>> findAll(

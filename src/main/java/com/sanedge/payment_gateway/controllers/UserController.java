@@ -2,7 +2,6 @@ package com.sanedge.payment_gateway.controllers;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,18 +22,15 @@ import com.sanedge.payment_gateway.domain.responses.user.UserResponseDeleteAt;
 import com.sanedge.payment_gateway.service.user.UserCommandService;
 import com.sanedge.payment_gateway.service.user.UserQueryService;
 
+import lombok.RequiredArgsConstructor;
+
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/users")
 public class UserController {
 
     private final UserQueryService userQueryService;
     private final UserCommandService userCommandService;
-
-    @Autowired
-    public UserController(UserQueryService userQueryService, UserCommandService userCommandService) {
-        this.userQueryService = userQueryService;
-        this.userCommandService = userCommandService;
-    }
 
     @GetMapping
     public ResponseEntity<ApiResponsePagination<List<UserResponse>>> findAll(

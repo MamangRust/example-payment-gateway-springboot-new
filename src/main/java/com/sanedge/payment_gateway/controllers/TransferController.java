@@ -2,7 +2,6 @@ package com.sanedge.payment_gateway.controllers;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,7 +37,10 @@ import com.sanedge.payment_gateway.service.transfer.stats.amount.TransferAmountS
 import com.sanedge.payment_gateway.service.transfer.stats.status.TransferStatusByCardService;
 import com.sanedge.payment_gateway.service.transfer.stats.status.TransferStatusService;
 
+import lombok.RequiredArgsConstructor;
+
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/transfers")
 public class TransferController {
 
@@ -50,22 +52,6 @@ public class TransferController {
 
     private final TransferAmountByCardService transferAmountByCardService;
     private final TransferStatusByCardService transferStatusByCardService;
-
-    @Autowired
-    public TransferController(
-            TransferQueryService transferQueryService,
-            TransferCommandService transferCommandService,
-            TransferAmountService transferAmountService,
-            TransferStatusService transferStatusService,
-            TransferAmountByCardService transferAmountByCardService,
-            TransferStatusByCardService transferStatusByCardService) {
-        this.transferQueryService = transferQueryService;
-        this.transferCommandService = transferCommandService;
-        this.transferAmountService = transferAmountService;
-        this.transferStatusService = transferStatusService;
-        this.transferAmountByCardService = transferAmountByCardService;
-        this.transferStatusByCardService = transferStatusByCardService;
-    }
 
     @GetMapping
     public ResponseEntity<ApiResponsePagination<List<TransferResponse>>> findAll(
@@ -173,7 +159,6 @@ public class TransferController {
         return ResponseEntity.ok(transferAmountByCardService.findYearlyAmountsByReceiver(req));
     }
 
-    // ==================== STATUS ====================
     @GetMapping("/stats/status/monthly/success")
     public ResponseEntity<ApiResponse<List<TransferResponseMonthStatusSuccess>>> findMonthlyStatusSuccess(
             @ModelAttribute MonthStatusTransfer req) {

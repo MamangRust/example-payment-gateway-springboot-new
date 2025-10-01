@@ -2,29 +2,24 @@ package com.sanedge.payment_gateway.service.impl.transfer.stats;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.sanedge.payment_gateway.domain.responses.api.ApiResponse;
 import com.sanedge.payment_gateway.domain.responses.transfer.stats.amount.TransferMonthAmountResponse;
 import com.sanedge.payment_gateway.domain.responses.transfer.stats.amount.TransferYearAmountResponse;
-import com.sanedge.payment_gateway.exception.ResourceNotFoundException;
 import com.sanedge.payment_gateway.models.transfer.TransferMonthAmount;
 import com.sanedge.payment_gateway.models.transfer.TransferYearAmount;
 import com.sanedge.payment_gateway.repository.transfer.stats.TransferAmountRepository;
 import com.sanedge.payment_gateway.service.transfer.stats.amount.TransferAmountService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class TransferAmountImplService implements TransferAmountService {
-    private TransferAmountRepository transferAmountRepository;
-
-    @Autowired
-    public TransferAmountImplService(TransferAmountRepository transferAmountRepository) {
-        this.transferAmountRepository = transferAmountRepository;
-    }
+    private final TransferAmountRepository transferAmountRepository;
 
     @Override
     public ApiResponse<List<TransferMonthAmountResponse>> findMonthlyAmounts(Integer year) {
@@ -48,8 +43,13 @@ public class TransferAmountImplService implements TransferAmountService {
                     .build();
 
         } catch (Exception e) {
-            log.error("❌ Failed to fetch monthly transfer amounts for year={}", year, e);
-            throw new ResourceNotFoundException("Failed to fetch monthly transfer amounts", e);
+            log.error("❌ Failed to fetch monthly transfer amounts for year={}", year);
+
+            return ApiResponse.<List<TransferMonthAmountResponse>>builder()
+                    .status("error")
+                    .message("Failed to retrieve monthly transfer amounts")
+                    .data(null)
+                    .build();
         }
     }
 
@@ -75,8 +75,13 @@ public class TransferAmountImplService implements TransferAmountService {
                     .build();
 
         } catch (Exception e) {
-            log.error("❌ Failed to fetch yearly transfer amounts until year={}", year, e);
-            throw new ResourceNotFoundException("Failed to fetch yearly transfer amounts", e);
+            log.error("❌ Failed to fetch yearly transfer amounts until year={}", year);
+
+            return ApiResponse.<List<TransferYearAmountResponse>>builder()
+                    .status("error")
+                    .message("Failed to retrieve yearly transfer amounts")
+                    .data(null)
+                    .build();
         }
     }
 

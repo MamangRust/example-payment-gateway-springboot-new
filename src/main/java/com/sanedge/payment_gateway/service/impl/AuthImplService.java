@@ -1,13 +1,10 @@
 package com.sanedge.payment_gateway.service.impl;
 
 import java.sql.Timestamp;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.Optional;
 import java.util.Set;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -20,7 +17,6 @@ import com.sanedge.payment_gateway.domain.requests.auth.RegisterRequest;
 import com.sanedge.payment_gateway.domain.responses.api.ApiResponse;
 import com.sanedge.payment_gateway.domain.responses.auth.TokenResponse;
 import com.sanedge.payment_gateway.domain.responses.user.UserResponse;
-import com.sanedge.payment_gateway.exception.ResourceNotFoundException;
 import com.sanedge.payment_gateway.models.RefreshToken;
 import com.sanedge.payment_gateway.models.Role;
 import com.sanedge.payment_gateway.models.User;
@@ -33,188 +29,215 @@ import com.sanedge.payment_gateway.security.JwtProvider;
 import com.sanedge.payment_gateway.security.UserDetailsImpl;
 import com.sanedge.payment_gateway.service.AuthService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class AuthImplService implements AuthService {
 
-        private AuthenticationManager authenticationManager;
-        private UserQueryRepository userQueryRepository;
-        private UserCommandRepository userCommandRepository;
-        private JwtProvider jwtProvider;
-        private PasswordEncoder passwordEncoder;
-        private RefreshTokenQueryRepository refreshTokenQueryRepository;
-        private RefreshTokenCommandRepository refreshTokenCommandRepository;
-        private RoleQueryRepository roleQueryRepository;
-
-        @Autowired
-        public AuthImplService(
-                        AuthenticationManager authenticationManager,
-                        UserQueryRepository userQueryRepository,
-                        UserCommandRepository userCommandRepository,
-                        JwtProvider jwtProvider,
-                        PasswordEncoder passwordEncoder,
-                        RefreshTokenQueryRepository refreshTokenQueryRepository,
-                        RefreshTokenCommandRepository refreshTokenCommandRepository,
-                        RoleQueryRepository roleQueryRepository) {
-                this.authenticationManager = authenticationManager;
-                this.userQueryRepository = userQueryRepository;
-                this.userCommandRepository = userCommandRepository;
-                this.jwtProvider = jwtProvider;
-                this.passwordEncoder = passwordEncoder;
-                this.refreshTokenQueryRepository = refreshTokenQueryRepository;
-                this.refreshTokenCommandRepository = refreshTokenCommandRepository;
-                this.roleQueryRepository = roleQueryRepository;
-        }
+        private final AuthenticationManager authenticationManager;
+        private final UserQueryRepository userQueryRepository;
+        private final UserCommandRepository userCommandRepository;
+        private final JwtProvider jwtProvider;
+        private final PasswordEncoder passwordEncoder;
+        private final RefreshTokenQueryRepository refreshTokenQueryRepository;
+        private final RefreshTokenCommandRepository refreshTokenCommandRepository;
+        private final RoleQueryRepository roleQueryRepository;
 
         @Override
         public ApiResponse<TokenResponse> login(AuthRequest loginRequest) {
-                Authentication authentication = authenticationManager.authenticate(
-                                new UsernamePasswordAuthenticationToken(loginRequest.getUsername(),
-                                                loginRequest.getPassword()));
+                try {
+                        Authentication authentication = authenticationManager.authenticate(
+                                        new UsernamePasswordAuthenticationToken(loginRequest.getUsername(),
+                                                        loginRequest.getPassword()));
 
-                SecurityContextHolder.getContext().setAuthentication(authentication);
+                        SecurityContextHolder.getContext().setAuthentication(authentication);
 
-                String accessToken = jwtProvider.generateAccessToken(loginRequest.getUsername());
-                String refreshTokenStr = jwtProvider.generateRefreshToken(loginRequest.getUsername());
+                        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
 
-                UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+                        User user = userQueryRepository.findByUsername(userDetails.getUsername())
+                                        .orElse(null);
 
-                User user = userQueryRepository.findByUsername(userDetails.getUsername())
-                                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+                        if (user == null) {
+                                return ApiResponse.<TokenResponse>builder()
+                                                .status("error")
+                                                .message("User not found")
+                                                .data(null)
+                                                .build();
+                        }
 
-                Optional<RefreshToken> existingTokenOpt = refreshTokenQueryRepository.findByUserId(user.getUserId());
+                        String accessToken = jwtProvider.generateAccessToken(user.getUsername());
+                        String refreshTokenStr = jwtProvider.generateRefreshToken(user.getUsername());
 
-                RefreshToken refreshTokenEntity;
-                if (existingTokenOpt.isPresent()) {
-                        refreshTokenEntity = existingTokenOpt.get();
-                        refreshTokenEntity.setToken(refreshTokenStr);
-                        refreshTokenEntity
-                                        .setExpiration(new Timestamp(System.currentTimeMillis()
-                                                        + jwtProvider.getJwtRefreshExpirationMs()));
-                        refreshTokenEntity = refreshTokenCommandRepository.save(refreshTokenEntity);
-                } else {
-                        refreshTokenCommandRepository.deleteByUserId(user.getUserId());
-                        refreshTokenEntity = new RefreshToken();
-                        refreshTokenEntity.setUser(user);
-                        refreshTokenEntity.setToken(refreshTokenStr);
-                        refreshTokenEntity
-                                        .setExpiration(new Timestamp(System.currentTimeMillis()
-                                                        + jwtProvider.getJwtRefreshExpirationMs()));
+                        Optional<RefreshToken> existingTokenOpt = refreshTokenQueryRepository
+                                        .findByUserId(user.getUserId());
 
-                        refreshTokenEntity = refreshTokenCommandRepository.save(refreshTokenEntity);
+                        RefreshToken refreshTokenEntity;
+                        if (existingTokenOpt.isPresent()) {
+                                refreshTokenEntity = existingTokenOpt.get();
+                                refreshTokenEntity.setToken(refreshTokenStr);
+                                refreshTokenEntity.setExpiration(new Timestamp(System.currentTimeMillis()
+                                                + jwtProvider.getJwtRefreshExpirationMs()));
+                                refreshTokenEntity = refreshTokenCommandRepository.save(refreshTokenEntity);
+                        } else {
+                                refreshTokenCommandRepository.deleteByUserId(user.getUserId());
+                                refreshTokenEntity = new RefreshToken();
+                                refreshTokenEntity.setUser(user);
+                                refreshTokenEntity.setToken(refreshTokenStr);
+                                refreshTokenEntity.setExpiration(new Timestamp(System.currentTimeMillis()
+                                                + jwtProvider.getJwtRefreshExpirationMs()));
+                                refreshTokenEntity = refreshTokenCommandRepository.save(refreshTokenEntity);
+                        }
+
+                        TokenResponse tokenResponse = TokenResponse.builder()
+                                        .access_token(accessToken)
+                                        .refresh_token(refreshTokenEntity.getToken())
+                                        .build();
+
+                        return ApiResponse.<TokenResponse>builder()
+                                        .status("success")
+                                        .message("Login successful")
+                                        .data(tokenResponse)
+                                        .build();
+
+                } catch (Exception e) {
+                        log.error("💥 Login failed for user {}", loginRequest.getUsername(), e);
+                        return ApiResponse.<TokenResponse>builder()
+                                        .status("error")
+                                        .message("Login failed")
+                                        .data(null)
+                                        .build();
                 }
-
-                TokenResponse tokenResponse = TokenResponse.builder()
-                                .access_token(accessToken)
-                                .refresh_token(refreshTokenEntity.getToken())
-                                .build();
-
-                return ApiResponse.<TokenResponse>builder()
-                                .status("success")
-                                .message("Login successful")
-                                .data(tokenResponse)
-                                .build();
         }
 
         @Override
         public ApiResponse<UserResponse> register(RegisterRequest registerRequest) {
-                Optional<User> existingUser = userQueryRepository.findByEmail(registerRequest.getEmail());
-                if (existingUser.isPresent()) {
-                        log.error("❌ [REGISTER] Email already taken | Email: {}", registerRequest.getEmail());
-                        throw new IllegalArgumentException("Email already registered");
-                }
-
-                Role role = roleQueryRepository.findByRoleName("ROLE_ADMIN")
-                                .orElseThrow(() -> new ResourceNotFoundException("Default role not found"));
-
-                User newUser = new User();
-                newUser.setUsername(registerRequest.getUsername());
-                newUser.setFirstname(registerRequest.getFirstname());
-                newUser.setLastname(registerRequest.getLastname());
-                newUser.setEmail(registerRequest.getEmail());
-                newUser.setPassword(passwordEncoder.encode(registerRequest.getPassword()));
-                newUser.setRoles(Set.of(role));
-
                 try {
+                        Optional<User> existingUser = userQueryRepository.findByEmail(registerRequest.getEmail());
+                        if (existingUser.isPresent()) {
+                                return ApiResponse.<UserResponse>builder()
+                                                .status("error")
+                                                .message("Email already registered")
+                                                .data(null)
+                                                .build();
+                        }
+
+                        Role role = roleQueryRepository.findByRoleName("ROLE_ADMIN").orElse(null);
+                        if (role == null) {
+                                return ApiResponse.<UserResponse>builder()
+                                                .status("error")
+                                                .message("Default role not found")
+                                                .data(null)
+                                                .build();
+                        }
+
+                        User newUser = new User();
+                        newUser.setUsername(registerRequest.getUsername());
+                        newUser.setFirstname(registerRequest.getFirstname());
+                        newUser.setLastname(registerRequest.getLastname());
+                        newUser.setEmail(registerRequest.getEmail());
+                        newUser.setPassword(passwordEncoder.encode(registerRequest.getPassword()));
+                        newUser.setRoles(Set.of(role));
+
                         newUser = userCommandRepository.save(newUser);
+
+                        UserResponse userResponse = UserResponse.from(newUser);
+
+                        return ApiResponse.<UserResponse>builder()
+                                        .status("success")
+                                        .message("User registered successfully")
+                                        .data(userResponse)
+                                        .build();
+
                 } catch (Exception e) {
-                        log.error("❌ Failed to create user", e);
-                        throw new ResourceNotFoundException("Failed to create user", e);
+                        log.error("💥 Failed to register user {}", registerRequest.getEmail(), e);
+                        return ApiResponse.<UserResponse>builder()
+                                        .status("error")
+                                        .message("Failed to register user")
+                                        .data(null)
+                                        .build();
                 }
-
-                UserResponse userResponse = UserResponse.builder()
-                                .id(newUser.getUserId().intValue())
-                                .username(newUser.getUsername())
-                                .firstname(newUser.getFirstname())
-                                .lastname(newUser.getLastname())
-                                .email(newUser.getEmail())
-                                .createdAt(newUser.getCreatedAt() != null ? newUser.getCreatedAt().toString() : null)
-                                .updatedAt(newUser.getUpdatedAt() != null ? newUser.getUpdatedAt().toString() : null)
-                                .build();
-
-                return ApiResponse.<UserResponse>builder()
-                                .status("success")
-                                .message("User registered successfully")
-                                .data(userResponse)
-                                .build();
         }
 
         @Override
         public ApiResponse<TokenResponse> refreshToken(String refreshToken) {
-                RefreshToken storedToken = refreshTokenQueryRepository.findByToken(refreshToken)
-                                .orElseThrow(() -> new ResourceNotFoundException("Refresh token not found"));
+                try {
+                        RefreshToken storedToken = refreshTokenQueryRepository.findByToken(refreshToken).orElse(null);
 
-                if (storedToken.getExpiration().before(new Date())) {
-                        log.warn("❌ [REFRESH TOKEN] Token expired | Token: {}", refreshToken);
-                        throw new IllegalArgumentException("Refresh token expired");
+                        if (storedToken == null) {
+                                return ApiResponse.<TokenResponse>builder()
+                                                .status("error")
+                                                .message("Refresh token not found")
+                                                .data(null)
+                                                .build();
+                        }
+
+                        if (storedToken.getExpiration().before(new Date())) {
+                                return ApiResponse.<TokenResponse>builder()
+                                                .status("error")
+                                                .message("Refresh token expired")
+                                                .data(null)
+                                                .build();
+                        }
+
+                        User user = storedToken.getUser();
+                        String newAccessToken = jwtProvider.generateAccessToken(user.getUsername());
+                        storedToken.setExpiration(new Timestamp(
+                                        System.currentTimeMillis() + jwtProvider.getJwtRefreshExpirationMs()));
+                        refreshTokenCommandRepository.save(storedToken);
+
+                        TokenResponse tokenResponse = TokenResponse.builder()
+                                        .access_token(newAccessToken)
+                                        .refresh_token(refreshToken)
+                                        .build();
+
+                        return ApiResponse.<TokenResponse>builder()
+                                        .status("success")
+                                        .message("Access token refreshed successfully")
+                                        .data(tokenResponse)
+                                        .build();
+
+                } catch (Exception e) {
+                        log.error("💥 Failed to refresh token {}", refreshToken, e);
+                        return ApiResponse.<TokenResponse>builder()
+                                        .status("error")
+                                        .message("Failed to refresh token")
+                                        .data(null)
+                                        .build();
                 }
-
-                User user = storedToken.getUser();
-
-                String newAccessToken = jwtProvider.generateAccessToken(user.getUsername());
-
-                Date newExpiration = Date.from(Instant.now().plus(30, ChronoUnit.DAYS));
-
-                storedToken.setExpiration(new Timestamp(newExpiration.getTime()));
-
-                refreshTokenCommandRepository.save(storedToken);
-
-                TokenResponse tokenResponse = TokenResponse.builder()
-                                .access_token(newAccessToken)
-                                .refresh_token(refreshToken)
-                                .build();
-
-                return ApiResponse.<TokenResponse>builder()
-                                .status("success")
-                                .message("Access token refreshed successfully")
-                                .data(tokenResponse)
-                                .build();
         }
 
         @Override
         public ApiResponse<UserResponse> getCurrentUser() {
-                Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+                try {
+                        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+                        User user = userQueryRepository.findByUsername(authentication.getName()).orElse(null);
 
-                User user = userQueryRepository.findByUsername(authentication.getName())
-                                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+                        if (user == null) {
+                                return ApiResponse.<UserResponse>builder()
+                                                .status("error")
+                                                .message("User not found")
+                                                .data(null)
+                                                .build();
+                        }
 
-                UserResponse userResponse = UserResponse.builder()
-                                .id(user.getUserId() != null ? user.getUserId().intValue() : null)
-                                .username(user.getUsername())
-                                .firstname(user.getFirstname())
-                                .lastname(user.getLastname())
-                                .email(user.getEmail())
-                                .createdAt(user.getCreatedAt() != null ? user.getCreatedAt().toString() : null)
-                                .updatedAt(user.getUpdatedAt() != null ? user.getUpdatedAt().toString() : null)
-                                .build();
+                        UserResponse userResponse = UserResponse.from(user);
 
-                return ApiResponse.<UserResponse>builder()
-                                .status("success")
-                                .message("Current user fetched successfully")
-                                .data(userResponse)
-                                .build();
+                        return ApiResponse.<UserResponse>builder()
+                                        .status("success")
+                                        .message("Current user fetched successfully")
+                                        .data(userResponse)
+                                        .build();
+
+                } catch (Exception e) {
+                        log.error("💥 Failed to fetch current user", e);
+                        return ApiResponse.<UserResponse>builder()
+                                        .status("error")
+                                        .message("Failed to fetch current user")
+                                        .data(null)
+                                        .build();
+                }
         }
-
 }

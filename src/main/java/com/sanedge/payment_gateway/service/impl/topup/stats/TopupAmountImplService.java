@@ -1,30 +1,26 @@
 package com.sanedge.payment_gateway.service.impl.topup.stats;
 
+import java.util.Collections;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.sanedge.payment_gateway.domain.responses.api.ApiResponse;
 import com.sanedge.payment_gateway.domain.responses.topup.stats.amount.TopupMonthAmountResponse;
 import com.sanedge.payment_gateway.domain.responses.topup.stats.amount.TopupYearlyAmountResponse;
-import com.sanedge.payment_gateway.exception.ResourceNotFoundException;
 import com.sanedge.payment_gateway.models.topup.TopupMonthAmount;
 import com.sanedge.payment_gateway.models.topup.TopupYearAmount;
 import com.sanedge.payment_gateway.repository.topup.stats.TopupAmountRepository;
 import com.sanedge.payment_gateway.service.topup.stats.amount.TopupAmountService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class TopupAmountImplService implements TopupAmountService {
-    private TopupAmountRepository topupAmountRepository;
-
-    @Autowired
-    public TopupAmountImplService(TopupAmountRepository topupAmountRepository) {
-        this.topupAmountRepository = topupAmountRepository;
-    }
+    private final TopupAmountRepository topupAmountRepository;
 
     @Override
     public ApiResponse<List<TopupMonthAmountResponse>> findMonthlyAmounts(Integer year) {
@@ -43,13 +39,17 @@ public class TopupAmountImplService implements TopupAmountService {
 
             return ApiResponse.<List<TopupMonthAmountResponse>>builder()
                     .status("success")
-                    .message("Monthly topup amounts retrieved successfully!")
                     .data(response)
+                    .message("Successfully fetched monthly topup amounts for year=" + year)
                     .build();
 
         } catch (Exception e) {
-            log.error("❌ Failed to fetch monthly topup amounts for year={}", year, e);
-            throw new ResourceNotFoundException("Failed to fetch monthly topup amounts", e);
+            log.error("💥 Failed to fetch monthly topup amounts for year={}", year, e);
+            return ApiResponse.<List<TopupMonthAmountResponse>>builder()
+                    .status("error")
+                    .message("Failed to fetch monthly topup amounts for year=" + year)
+                    .data(Collections.emptyList())
+                    .build();
         }
     }
 
@@ -70,13 +70,17 @@ public class TopupAmountImplService implements TopupAmountService {
 
             return ApiResponse.<List<TopupYearlyAmountResponse>>builder()
                     .status("success")
-                    .message("Yearly topup amounts retrieved successfully!")
                     .data(response)
+                    .message("Successfully fetched yearly topup amounts until year=" + year)
                     .build();
 
         } catch (Exception e) {
-            log.error("❌ Failed to fetch yearly topup amounts until year={}", year, e);
-            throw new ResourceNotFoundException("Failed to fetch yearly topup amounts", e);
+            log.error("💥 Failed to fetch yearly topup amounts until year={}", year, e);
+            return ApiResponse.<List<TopupYearlyAmountResponse>>builder()
+                    .status("error")
+                    .message("Failed to fetch yearly topup amounts until year=" + year)
+                    .data(Collections.emptyList())
+                    .build();
         }
     }
 

@@ -4,7 +4,6 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,9 +23,11 @@ import com.sanedge.payment_gateway.repository.transfer.TransferCommandRepository
 import com.sanedge.payment_gateway.repository.transfer.TransferQueryRepository;
 import com.sanedge.payment_gateway.service.transfer.TransferCommandService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class TransferCommandImplService implements TransferCommandService {
     private TransferCommandRepository transferCommandRepository;
@@ -35,17 +36,6 @@ public class TransferCommandImplService implements TransferCommandService {
     private SaldoCommandRepository saldoCommandRepository;
     private TransferQueryRepository transferQueryRepository;
 
-    @Autowired
-    public TransferCommandImplService(TransferCommandRepository transferCommandRepository,
-            CardQueryRepository cardQueryRepository, SaldoQueryRepository saldoQueryRepository,
-            SaldoCommandRepository saldoCommandRepository, TransferQueryRepository transferQueryRepository) {
-        this.transferCommandRepository = transferCommandRepository;
-        this.transferQueryRepository = transferQueryRepository;
-        this.cardQueryRepository = cardQueryRepository;
-        this.saldoQueryRepository = saldoQueryRepository;
-        this.saldoCommandRepository = saldoCommandRepository;
-    }
-
     @Override
     @Transactional
     public ApiResponse<TransferResponse> create(CreateTransferRequest req) {
@@ -53,11 +43,17 @@ public class TransferCommandImplService implements TransferCommandService {
 
         if (cardQueryRepository.findCardByCardNumber(req.getTransferFrom()).isEmpty()) {
             log.error("❌ sender card {} not found", req.getTransferFrom());
-            throw new ResourceNotFoundException("Sender card not found");
+            return ApiResponse.<TransferResponse>builder()
+                    .status("error")
+                    .message("Sender card not found")
+                    .build();
         }
         if (cardQueryRepository.findCardByCardNumber(req.getTransferTo()).isEmpty()) {
             log.error("❌ receiver card {} not found", req.getTransferTo());
-            throw new ResourceNotFoundException("Receiver card not found");
+            return ApiResponse.<TransferResponse>builder()
+                    .status("error")
+                    .message("Receiver card not found")
+                    .build();
         }
 
         Saldo senderSaldo = saldoQueryRepository.findByCardNumber(req.getTransferFrom())
@@ -75,7 +71,10 @@ public class TransferCommandImplService implements TransferCommandService {
         if (senderSaldo.getTotalBalance() < req.getTransferAmount()) {
             log.error("❌ insufficient balance, requested={}, available={}",
                     req.getTransferAmount(), senderSaldo.getTotalBalance());
-            throw new IllegalStateException("Insufficient balance");
+            return ApiResponse.<TransferResponse>builder()
+                    .status("error")
+                    .message("Insufficient balance")
+                    .build();
         }
 
         try {
@@ -126,7 +125,10 @@ public class TransferCommandImplService implements TransferCommandService {
             } catch (Exception rb) {
                 log.error("⚠️ Failed to rollback receiver saldo", rb);
             }
-            throw new ResourceNotFoundException("Failed to create transfer", e);
+            return ApiResponse.<TransferResponse>builder()
+                    .status("error")
+                    .message("Failed to create transfer")
+                    .build();
         }
     }
 
@@ -181,7 +183,10 @@ public class TransferCommandImplService implements TransferCommandService {
                 rollbackReceiverSaldo(receiverSaldo, amountDifference);
                 transferCommandRepository.updateTransferStatus(req.getTransferId().longValue(),
                         Status.FAILED.toString());
-                throw new ResourceNotFoundException("Failed to update receiver saldo", e);
+                return ApiResponse.<TransferResponse>builder()
+                        .status("error")
+                        .message("Failed to update transfer")
+                        .build();
             }
 
             transfer.setTransferAmount(req.getTransferAmount());
@@ -201,7 +206,10 @@ public class TransferCommandImplService implements TransferCommandService {
 
         } catch (Exception e) {
             log.error("❌ Failed to update transfer {}", req.getTransferId(), e);
-            throw new ResourceNotFoundException("Failed to update transfer", e);
+            return ApiResponse.<TransferResponse>builder()
+                    .status("error")
+                    .message("Failed to update transfer")
+                    .build();
         }
     }
 
@@ -218,7 +226,11 @@ public class TransferCommandImplService implements TransferCommandService {
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to trash transfer id={}", transferId, e);
-            throw new ResourceNotFoundException("Failed to trash transfer", e);
+            return ApiResponse.<TransferResponseDeleteAt>builder()
+                    .status("error")
+                    .message("Failed to trash transfer")
+                    .build();
+
         }
     }
 
@@ -235,7 +247,10 @@ public class TransferCommandImplService implements TransferCommandService {
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to restore transfer id={}", transferId, e);
-            throw new ResourceNotFoundException("Failed to restore transfer", e);
+            return ApiResponse.<TransferResponseDeleteAt>builder()
+                    .status("error")
+                    .message("Failed to restore transfer")
+                    .build();
         }
     }
 
@@ -252,7 +267,11 @@ public class TransferCommandImplService implements TransferCommandService {
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to permanently delete transfer id={}", transferId, e);
-            throw new ResourceNotFoundException("Failed to permanently delete transfer", e);
+            return ApiResponse.<Boolean>builder()
+                    .status("error")
+                    .message("💥 Failed to permanently delete transfer")
+                    .data(false)
+                    .build();
         }
     }
 
@@ -269,7 +288,11 @@ public class TransferCommandImplService implements TransferCommandService {
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to restore all transfers", e);
-            throw new ResourceNotFoundException("Failed to restore all transfers", e);
+            return ApiResponse.<Boolean>builder()
+                    .status("error")
+                    .message("💥 Failed to restore all transfers")
+                    .data(false)
+                    .build();
         }
     }
 
@@ -286,7 +309,11 @@ public class TransferCommandImplService implements TransferCommandService {
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to delete all transfers", e);
-            throw new ResourceNotFoundException("Failed to delete all transfers", e);
+            return ApiResponse.<Boolean>builder()
+                    .status("error")
+                    .message("💥 Failed to delete all transfers")
+                    .data(false)
+                    .build();
         }
     }
 

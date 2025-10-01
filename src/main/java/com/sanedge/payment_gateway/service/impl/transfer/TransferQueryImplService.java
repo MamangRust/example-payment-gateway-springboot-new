@@ -2,7 +2,6 @@ package com.sanedge.payment_gateway.service.impl.transfer;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -20,42 +19,49 @@ import com.sanedge.payment_gateway.models.transfer.Transfer;
 import com.sanedge.payment_gateway.repository.transfer.TransferQueryRepository;
 import com.sanedge.payment_gateway.service.transfer.TransferQueryService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class TransferQueryImplService implements TransferQueryService {
         private TransferQueryRepository transferQueryRepository;
 
-        @Autowired
-        public TransferQueryImplService(TransferQueryRepository transferQueryRepository) {
-                this.transferQueryRepository = transferQueryRepository;
-        }
-
         @Override
         public ApiResponsePagination<List<TransferResponse>> findAll(FindAllTransfers req) {
-                int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
-                int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
-                String search = req.getSearch() != null ? req.getSearch() : "";
+                try {
+                        int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
+                        int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
+                        String search = req.getSearch() != null ? req.getSearch() : "";
 
-                log.info("🔍 Searching all transfers | Page: {}, Size: {}, Search: {}", page + 1, pageSize,
-                                search.isEmpty() ? "None" : search);
+                        log.info("🔍 Searching all transfers | Page: {}, Size: {}, Search: {}", page + 1, pageSize,
+                                        search.isEmpty() ? "None" : search);
 
-                Pageable pageable = PageRequest.of(page, pageSize, Sort.by("createdAt").descending());
-                Page<Transfer> pageResult = transferQueryRepository.findTransfers(search, pageable);
+                        Pageable pageable = PageRequest.of(page, pageSize, Sort.by("createdAt").descending());
+                        Page<Transfer> pageResult = transferQueryRepository.findTransfers(search, pageable);
 
-                List<TransferResponse> data = pageResult.getContent().stream()
-                                .map(TransferResponse::from)
-                                .toList();
+                        List<TransferResponse> data = pageResult.getContent().stream()
+                                        .map(TransferResponse::from)
+                                        .toList();
 
-                log.info("✅ Found {} transfers", data.size());
+                        log.info("✅ Found {} transfers", data.size());
 
-                return ApiResponsePagination.<List<TransferResponse>>builder()
-                                .status("success")
-                                .message("Transfers retrieved successfully")
-                                .data(data)
-                                .pagination(PaginationMeta.fromSpringPage(pageResult))
-                                .build();
+                        return ApiResponsePagination.<List<TransferResponse>>builder()
+                                        .status("success")
+                                        .message("Transfers retrieved successfully")
+                                        .data(data)
+                                        .pagination(PaginationMeta.fromSpringPage(pageResult))
+                                        .build();
+
+                } catch (Exception e) {
+                        log.error("💥 Failed to fetch transfers", e);
+                        return ApiResponsePagination.<List<TransferResponse>>builder()
+                                        .status("error")
+                                        .message("Failed to fetch transfers")
+                                        .build();
+                }
+
         }
 
         @Override
@@ -63,66 +69,114 @@ public class TransferQueryImplService implements TransferQueryService {
                 Transfer transfer = transferQueryRepository.findById(transferId.longValue())
                                 .orElseThrow(() -> new ResourceNotFoundException(
                                                 "Transfer not found with id " + transferId));
-                return new ApiResponse<>("success", "Transfer retrieved successfully", TransferResponse.from(transfer));
+                return ApiResponse.<TransferResponse>builder()
+                                .status("success")
+                                .message("Transfer retrieved successfully")
+                                .data(TransferResponse.from(transfer))
+                                .build();
         }
 
         @Override
         public ApiResponsePagination<List<TransferResponseDeleteAt>> findByActive(FindAllTransfers req) {
-                int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
-                int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
-                String search = req.getSearch() != null ? req.getSearch() : "";
+                try {
+                        int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
+                        int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
+                        String search = req.getSearch() != null ? req.getSearch() : "";
 
-                Pageable pageable = PageRequest.of(page, pageSize, Sort.by("createdAt").descending());
-                Page<Transfer> pageResult = transferQueryRepository.findActiveTransfers(search, pageable);
+                        Pageable pageable = PageRequest.of(page, pageSize, Sort.by("createdAt").descending());
+                        Page<Transfer> pageResult = transferQueryRepository.findActiveTransfers(search, pageable);
 
-                List<TransferResponseDeleteAt> data = pageResult.getContent().stream()
-                                .map(TransferResponseDeleteAt::from)
-                                .toList();
+                        List<TransferResponseDeleteAt> data = pageResult.getContent().stream()
+                                        .map(TransferResponseDeleteAt::from)
+                                        .toList();
 
-                return ApiResponsePagination.<List<TransferResponseDeleteAt>>builder()
-                                .status("success")
-                                .message("Active transfers retrieved successfully")
-                                .data(data)
-                                .pagination(PaginationMeta.fromSpringPage(pageResult))
-                                .build();
+                        return ApiResponsePagination.<List<TransferResponseDeleteAt>>builder()
+                                        .status("success")
+                                        .message("Active transfers retrieved successfully")
+                                        .data(data)
+                                        .pagination(PaginationMeta.fromSpringPage(pageResult))
+                                        .build();
+
+                } catch (Exception e) {
+                        return ApiResponsePagination.<List<TransferResponseDeleteAt>>builder()
+                                        .status("error")
+                                        .message("Failed to fetch active transfers")
+                                        .build();
+                }
+
         }
 
         @Override
         public ApiResponsePagination<List<TransferResponseDeleteAt>> findByTrashed(FindAllTransfers req) {
-                int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
-                int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
-                String search = req.getSearch() != null ? req.getSearch() : "";
+                try {
+                        int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
+                        int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
+                        String search = req.getSearch() != null ? req.getSearch() : "";
 
-                Pageable pageable = PageRequest.of(page, pageSize, Sort.by("deletedAt").descending());
-                Page<Transfer> pageResult = transferQueryRepository.findTrashedTransfers(search, pageable);
+                        Pageable pageable = PageRequest.of(page, pageSize, Sort.by("deletedAt").descending());
+                        Page<Transfer> pageResult = transferQueryRepository.findTrashedTransfers(search, pageable);
 
-                List<TransferResponseDeleteAt> data = pageResult.getContent().stream()
-                                .map(TransferResponseDeleteAt::from)
-                                .toList();
+                        List<TransferResponseDeleteAt> data = pageResult.getContent().stream()
+                                        .map(TransferResponseDeleteAt::from)
+                                        .toList();
 
-                return ApiResponsePagination.<List<TransferResponseDeleteAt>>builder()
-                                .status("success")
-                                .message("Trashed transfers retrieved successfully")
-                                .data(data)
-                                .pagination(PaginationMeta.fromSpringPage(pageResult))
-                                .build();
+                        return ApiResponsePagination.<List<TransferResponseDeleteAt>>builder()
+                                        .status("success")
+                                        .message("Trashed transfers retrieved successfully")
+                                        .data(data)
+                                        .pagination(PaginationMeta.fromSpringPage(pageResult))
+                                        .build();
+
+                } catch (Exception e) {
+                        return ApiResponsePagination.<List<TransferResponseDeleteAt>>builder()
+                                        .status("error")
+                                        .message("Failed to fetch trashed transfers")
+                                        .build();
+                }
         }
 
         @Override
         public ApiResponse<List<TransferResponse>> findByTransferFrom(String transferFrom) {
-                List<Transfer> transfers = transferQueryRepository.findTransfersBySourceCard(transferFrom);
-                List<TransferResponse> data = transfers.stream()
-                                .map(TransferResponse::from)
-                                .toList();
-                return new ApiResponse<>("success", "Transfers by sender retrieved", data);
+                try {
+                        List<Transfer> transfers = transferQueryRepository.findTransfersBySourceCard(transferFrom);
+                        List<TransferResponse> data = transfers.stream()
+                                        .map(TransferResponse::from)
+                                        .toList();
+                        return ApiResponse.<List<TransferResponse>>builder()
+                                        .status("success")
+                                        .message("Transfers by sender retrieved successfully")
+                                        .data(data)
+                                        .build();
+
+                } catch (Exception e) {
+                        return ApiResponse.<List<TransferResponse>>builder()
+                                        .status("error")
+                                        .message("Failed to fetch transfers")
+                                        .build();
+
+                }
+
         }
 
         @Override
         public ApiResponse<List<TransferResponse>> findByTransferTo(String transferTo) {
-                List<Transfer> transfers = transferQueryRepository.findTransfersByDestinationCard(transferTo);
-                List<TransferResponse> data = transfers.stream()
-                                .map(TransferResponse::from)
-                                .toList();
-                return new ApiResponse<>("success", "Transfers by receiver retrieved", data);
+                try {
+                        List<Transfer> transfers = transferQueryRepository.findTransfersByDestinationCard(transferTo);
+                        List<TransferResponse> data = transfers.stream()
+                                        .map(TransferResponse::from)
+                                        .toList();
+                        return ApiResponse.<List<TransferResponse>>builder()
+                                        .status("success")
+                                        .message("Transfers by receiver retrieved successfully")
+                                        .data(data)
+                                        .build();
+
+                } catch (Exception e) {
+                        return ApiResponse.<List<TransferResponse>>builder()
+                                        .status("error")
+                                        .message("Failed to fetch transfers")
+                                        .build();
+                }
+
         }
 }

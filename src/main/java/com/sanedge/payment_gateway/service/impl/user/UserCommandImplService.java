@@ -5,7 +5,6 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.Set;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -27,9 +26,11 @@ import com.sanedge.payment_gateway.service.user.UserCommandService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class UserCommandImplService implements UserCommandService {
     private UserQueryRepository userQueryRepository;
@@ -38,22 +39,6 @@ public class UserCommandImplService implements UserCommandService {
     private UserCommandRepository userCommandRepository;
     private PasswordEncoder passwordEncoder;
     private Validator validator;
-
-    @Autowired
-    public UserCommandImplService(
-            Validator validator,
-            RoleQueryRepository roleQueryRepository,
-            UserQueryRepository userQueryRepository,
-            UserCommandRepository userCommandRepository,
-            PasswordEncoder passwordEncoder,
-            UserRoleRepository userRoleRepository) {
-        this.roleQueryRepository = roleQueryRepository;
-        this.userQueryRepository = userQueryRepository;
-        this.userCommandRepository = userCommandRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.validator = validator;
-        this.userRoleRepository = userRoleRepository;
-    }
 
     @Override
     public ApiResponse<UserResponse> create(CreateUserRequest req) {
@@ -86,7 +71,10 @@ public class UserCommandImplService implements UserCommandService {
             userRole = userRoleRepository.save(userRole);
         } catch (Exception e) {
             log.error("❌ Failed to create user", e);
-            throw new ResourceNotFoundException("Failed to create user", e);
+            return ApiResponse.<UserResponse>builder()
+                    .status("error")
+                    .message("Failed to create user")
+                    .build();
         }
 
         UserResponse userResponse = UserResponse.from(newUser);
@@ -102,48 +90,61 @@ public class UserCommandImplService implements UserCommandService {
     public ApiResponse<UserResponse> update(UpdateUserRequest req) {
         validateRequest(req);
 
-        User user = userQueryRepository.findById(req.getId().longValue())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with ID " + req.getId()));
+        try {
+            User user = userQueryRepository.findById(req.getId().longValue())
+                    .orElseThrow(() -> new ResourceNotFoundException("User not found with ID " + req.getId()));
 
-        if (req.getEmail() != null && !req.getEmail().equals(user.getEmail())) {
-            Optional<User> existingUser = userQueryRepository.findByEmail(req.getEmail());
-            if (existingUser.isPresent()) {
-                log.error("❌ [UPDATE] Email already taken | Email: {}", req.getEmail());
-                throw new IllegalArgumentException("Email already registered");
+            if (req.getEmail() != null && !req.getEmail().equals(user.getEmail())) {
+                Optional<User> existingUser = userQueryRepository.findByEmail(req.getEmail());
+                if (existingUser.isPresent()) {
+                    log.error("❌ [UPDATE] Email already taken | Email: {}", req.getEmail());
+                    return ApiResponse.<UserResponse>builder()
+                            .status("error")
+                            .message("Email already registered")
+                            .build();
+                }
+                user.setEmail(req.getEmail());
             }
-            user.setEmail(req.getEmail());
-        }
 
-        if (req.getUsername() != null)
-            user.setUsername(req.getUsername());
-        if (req.getFirstname() != null)
-            user.setFirstname(req.getFirstname());
-        if (req.getLastname() != null)
-            user.setLastname(req.getLastname());
+            if (req.getUsername() != null)
+                user.setUsername(req.getUsername());
+            if (req.getFirstname() != null)
+                user.setFirstname(req.getFirstname());
+            if (req.getLastname() != null)
+                user.setLastname(req.getLastname());
 
-        if (req.getPassword() != null) {
-            if (!req.getPassword().equals(req.getConfirmPassword())) {
-                log.error("❌ [UPDATE] Password and confirm password do not match for user ID {}", req.getId());
-                throw new IllegalArgumentException("Password and confirm password do not match");
+            if (req.getPassword() != null) {
+                if (!req.getPassword().equals(req.getConfirmPassword())) {
+                    log.error("❌ [UPDATE] Password and confirm password do not match for user ID {}", req.getId());
+                    return ApiResponse.<UserResponse>builder()
+                            .status("error")
+                            .message("Password and confirm password do not match")
+                            .build();
+                }
+                user.setPassword(passwordEncoder.encode(req.getPassword()));
             }
-            user.setPassword(passwordEncoder.encode(req.getPassword()));
+
+            Role role = roleQueryRepository.findByRoleName("ROLE_ADMIN")
+                    .orElseThrow(() -> new ResourceNotFoundException("Default role not found"));
+            user.setRoles(Set.of(role));
+
+            user.setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
+
+            User updatedUser = userCommandRepository.save(user);
+
+            log.info("✅ User updated successfully | User ID: {}", updatedUser.getUserId());
+
+            return ApiResponse.<UserResponse>builder()
+                    .status("success")
+                    .message("✅ User updated successfully!")
+                    .data(UserResponse.from(updatedUser))
+                    .build();
+        } catch (Exception e) {
+            return ApiResponse.<UserResponse>builder()
+                    .status("error")
+                    .message("Failed to update user")
+                    .build();
         }
-
-        Role role = roleQueryRepository.findByRoleName("ROLE_ADMIN")
-                .orElseThrow(() -> new ResourceNotFoundException("Default role not found"));
-        user.setRoles(Set.of(role));
-
-        user.setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
-
-        User updatedUser = userCommandRepository.save(user);
-
-        log.info("✅ User updated successfully | User ID: {}", updatedUser.getUserId());
-
-        return ApiResponse.<UserResponse>builder()
-                .status("success")
-                .message("✅ User updated successfully!")
-                .data(UserResponse.from(updatedUser))
-                .build();
     }
 
     @Override
@@ -159,7 +160,10 @@ public class UserCommandImplService implements UserCommandService {
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to trash user id={}", userId, e);
-            throw new ResourceNotFoundException("Failed to trash user", e);
+            return ApiResponse.<UserResponseDeleteAt>builder()
+                    .status("error")
+                    .message("💥 Failed to trash user")
+                    .build();
         }
     }
 
@@ -176,7 +180,10 @@ public class UserCommandImplService implements UserCommandService {
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to restore user id={}", userId, e);
-            throw new ResourceNotFoundException("Failed to restore user", e);
+            return ApiResponse.<UserResponseDeleteAt>builder()
+                    .status("error")
+                    .message("💥 Failed to restore user")
+                    .build();
         }
     }
 
@@ -193,7 +200,11 @@ public class UserCommandImplService implements UserCommandService {
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to permanently delete user id={}", userId, e);
-            throw new ResourceNotFoundException("Failed to permanently delete user", e);
+            return ApiResponse.<Boolean>builder()
+                    .status("error")
+                    .message("💥 Failed to permanently delete user")
+                    .data(false)
+                    .build();
         }
     }
 
@@ -210,7 +221,11 @@ public class UserCommandImplService implements UserCommandService {
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to restore all users", e);
-            throw new ResourceNotFoundException("Failed to restore all users", e);
+            return ApiResponse.<Boolean>builder()
+                    .status("error")
+                    .message("💥 Failed to restore all users")
+                    .data(false)
+                    .build();
         }
     }
 
@@ -227,7 +242,11 @@ public class UserCommandImplService implements UserCommandService {
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to delete all users", e);
-            throw new ResourceNotFoundException("Failed to delete all users", e);
+            return ApiResponse.<Boolean>builder()
+                    .status("error")
+                    .message("💥 Failed to delete all users")
+                    .data(false)
+                    .build();
         }
     }
 

@@ -1,9 +1,9 @@
 package com.sanedge.payment_gateway.service.impl.merchant.stats;
 
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.sanedge.payment_gateway.domain.responses.api.ApiResponse;
@@ -14,63 +14,77 @@ import com.sanedge.payment_gateway.models.merchants.MerchantYearlyTotalAmount;
 import com.sanedge.payment_gateway.repository.merchants.stats.MerchantTotalAmountRepository;
 import com.sanedge.payment_gateway.service.merchant.stats.totalamount.MerchantTotalAmountService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class MerchantTotalAmountImplService implements MerchantTotalAmountService {
-    private MerchantTotalAmountRepository merchantTotalAmountRepository;
-
-    @Autowired
-    public MerchantTotalAmountImplService(MerchantTotalAmountRepository merchantTotalAmountRepository) {
-        this.merchantTotalAmountRepository = merchantTotalAmountRepository;
-    }
+    private final MerchantTotalAmountRepository merchantTotalAmountRepository;
 
     @Override
     public ApiResponse<List<MerchantResponseMonthlyTotalAmount>> findMonthTotalAmount(Integer year) {
         log.info("📊 Fetching monthly total merchant amounts for year: {}", year);
 
-        validateYear(year);
+        try {
+            validateYear(year);
+            LocalDate yearDate = LocalDate.of(year, 1, 1);
 
-        LocalDate yearDate = LocalDate.of(year, 1, 1);
+            List<MerchantMonthlyTotalAmount> monthlyTotals = merchantTotalAmountRepository
+                    .findMonthlyTotalAmount(yearDate);
 
-        List<MerchantMonthlyTotalAmount> monthlyTotals = merchantTotalAmountRepository.findMonthlyTotalAmount(yearDate);
+            List<MerchantResponseMonthlyTotalAmount> response = monthlyTotals.stream()
+                    .map(MerchantResponseMonthlyTotalAmount::from)
+                    .toList();
 
-        log.info("✅ Found {} monthly total amount records for year {}", monthlyTotals.size(), year);
+            log.info("✅ Found {} monthly total amount records for year {}", response.size(), year);
 
-        List<MerchantResponseMonthlyTotalAmount> response = monthlyTotals.stream()
-                .map(MerchantResponseMonthlyTotalAmount::from)
-                .toList();
-
-        return ApiResponse.<List<MerchantResponseMonthlyTotalAmount>>builder()
-                .status("success")
-                .message("Monthly total merchant amounts fetched successfully")
-                .data(response)
-                .build();
+            return ApiResponse.<List<MerchantResponseMonthlyTotalAmount>>builder()
+                    .status("success")
+                    .data(response)
+                    .message("Successfully fetched monthly total merchant amounts for year=" + year)
+                    .build();
+        } catch (Exception e) {
+            log.error("❌ Failed to fetch monthly total merchant amounts for year={}", year, e);
+            return ApiResponse.<List<MerchantResponseMonthlyTotalAmount>>builder()
+                    .status("error")
+                    .data(Collections.emptyList())
+                    .message("Failed to fetch monthly total merchant amounts for year=" + year)
+                    .build();
+        }
     }
 
     @Override
     public ApiResponse<List<MerchantResponseYearlyTotalAmount>> findYearTotalAmount(Integer year) {
         log.info("📊 Fetching yearly total merchant amounts for year: {}", year);
 
-        validateYear(year);
+        try {
+            validateYear(year);
+            Integer prevYear = year - 1;
 
-        Integer prevYear = year - 1;
+            List<MerchantYearlyTotalAmount> yearlyTotals = merchantTotalAmountRepository.findYearlyTotalAmount(year,
+                    prevYear);
 
-        List<MerchantYearlyTotalAmount> yearlyTotals = merchantTotalAmountRepository.findYearlyTotalAmount(year,
-                prevYear);
+            List<MerchantResponseYearlyTotalAmount> response = yearlyTotals.stream()
+                    .map(MerchantResponseYearlyTotalAmount::from)
+                    .toList();
 
-        log.info("✅ Found {} yearly total amount records for year {}", yearlyTotals.size(), year);
+            log.info("✅ Found {} yearly total amount records for year {}", response.size(), year);
 
-        List<MerchantResponseYearlyTotalAmount> response = yearlyTotals.stream()
-                .map(MerchantResponseYearlyTotalAmount::from)
-                .toList();
-
-        return ApiResponse.<List<MerchantResponseYearlyTotalAmount>>builder()
-                .status("success")
-                .message("Yearly total merchant amounts fetched successfully")
-                .data(response)
-                .build();
+            return ApiResponse.<List<MerchantResponseYearlyTotalAmount>>builder()
+                    .status("success")
+                    .data(response)
+                    .message("Successfully fetched yearly total merchant amounts for year=" + year)
+                    .build();
+        } catch (Exception e) {
+            log.error("❌ Failed to fetch yearly total merchant amounts for year={}", year, e);
+            return ApiResponse.<List<MerchantResponseYearlyTotalAmount>>builder()
+                    .status("error")
+                    .data(Collections.emptyList())
+                    .message("Failed to fetch yearly total merchant amounts for year=" + year)
+                    .build();
+        }
     }
 
     private void validateYear(Integer year) {

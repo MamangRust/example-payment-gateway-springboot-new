@@ -1,8 +1,8 @@
 package com.sanedge.payment_gateway.service.impl.role;
 
+import java.util.Collections;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -19,141 +19,192 @@ import com.sanedge.payment_gateway.models.Role;
 import com.sanedge.payment_gateway.repository.role.RoleQueryRepository;
 import com.sanedge.payment_gateway.service.role.RoleQueryService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class RoleQueryImplService implements RoleQueryService {
-        private RoleQueryRepository roleQueryRepository;
-
-        @Autowired
-        public RoleQueryImplService(RoleQueryRepository roleQueryRepository) {
-                this.roleQueryRepository = roleQueryRepository;
-        }
+        private final RoleQueryRepository roleQueryRepository;
 
         @Override
         public ApiResponsePagination<List<RoleResponse>> findAll(FindAllRoles req) {
-                int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
-                int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
-                String keyword = (req.getSearch() != null && !req.getSearch().isEmpty()) ? req.getSearch() : "";
+                try {
+                        int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
+                        int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
+                        String keyword = (req.getSearch() != null && !req.getSearch().isEmpty()) ? req.getSearch() : "";
 
-                log.info("🔍 Searching all roles | Page: {}, Size: {}, Search: {}", page + 1, pageSize,
-                                keyword.isEmpty() ? "None" : keyword);
+                        log.info("🔍 Searching all roles | Page: {}, Size: {}, Search: {}", page + 1, pageSize,
+                                        keyword.isEmpty() ? "None" : keyword);
 
-                Pageable pageable = PageRequest.of(page, pageSize);
-                Page<Role> rolePage = roleQueryRepository.findRoles(keyword, pageable);
+                        Pageable pageable = PageRequest.of(page, pageSize);
+                        Page<Role> rolePage = roleQueryRepository.findRoles(keyword, pageable);
 
-                List<RoleResponse> responses = rolePage.getContent()
-                                .stream()
-                                .map(RoleResponse::from)
-                                .toList();
+                        List<RoleResponse> responses = rolePage.getContent()
+                                        .stream()
+                                        .map(RoleResponse::from)
+                                        .toList();
 
-                log.info("✅ Found {} roles", responses.size());
+                        log.info("✅ Found {} roles", responses.size());
 
-                return ApiResponsePagination.<List<RoleResponse>>builder()
-                                .status("success")
-                                .message("Roles retrieved successfully")
-                                .data(responses)
-                                .pagination(PaginationMeta.fromSpringPage(rolePage))
-                                .build();
+                        return ApiResponsePagination.<List<RoleResponse>>builder()
+                                        .status("success")
+                                        .data(responses)
+                                        .pagination(PaginationMeta.fromSpringPage(rolePage))
+                                        .build();
+
+                } catch (Exception e) {
+                        log.error("💥 Failed to retrieve roles", e);
+                        return ApiResponsePagination.<List<RoleResponse>>builder()
+                                        .status("error")
+                                        .data(Collections.emptyList())
+                                        .pagination(null)
+                                        .build();
+                }
         }
 
         @Override
         public ApiResponsePagination<List<RoleResponseDeleteAt>> findByActive(FindAllRoles req) {
-                int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
-                int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
-                String keyword = (req.getSearch() != null && !req.getSearch().isEmpty()) ? req.getSearch() : "";
+                try {
+                        int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
+                        int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
+                        String keyword = (req.getSearch() != null && !req.getSearch().isEmpty()) ? req.getSearch() : "";
 
-                log.info("🔍 Searching active roles | Page: {}, Size: {}, Search: {}", page + 1, pageSize,
-                                keyword.isEmpty() ? "None" : keyword);
+                        log.info("🔍 Searching active roles | Page: {}, Size: {}, Search: {}", page + 1, pageSize,
+                                        keyword.isEmpty() ? "None" : keyword);
 
-                Pageable pageable = PageRequest.of(page, pageSize);
-                Page<Role> rolePage = roleQueryRepository.findActiveRoles(keyword, pageable);
+                        Pageable pageable = PageRequest.of(page, pageSize);
+                        Page<Role> rolePage = roleQueryRepository.findActiveRoles(keyword, pageable);
 
-                List<RoleResponseDeleteAt> responses = rolePage.getContent()
-                                .stream()
-                                .map(RoleResponseDeleteAt::from)
-                                .toList();
+                        List<RoleResponseDeleteAt> responses = rolePage.getContent()
+                                        .stream()
+                                        .map(RoleResponseDeleteAt::from)
+                                        .toList();
 
-                log.info("✅ Found {} active roles", responses.size());
+                        log.info("✅ Found {} active roles", responses.size());
 
-                return ApiResponsePagination.<List<RoleResponseDeleteAt>>builder()
-                                .status("success")
-                                .message("Active roles retrieved successfully")
-                                .data(responses)
-                                .pagination(PaginationMeta.fromSpringPage(rolePage))
-                                .build();
+                        return ApiResponsePagination.<List<RoleResponseDeleteAt>>builder()
+                                        .status("success")
+                                        .data(responses)
+                                        .pagination(PaginationMeta.fromSpringPage(rolePage))
+                                        .build();
+
+                } catch (Exception e) {
+                        log.error("💥 Failed to retrieve active roles", e);
+                        return ApiResponsePagination.<List<RoleResponseDeleteAt>>builder()
+                                        .status("error")
+                                        .data(Collections.emptyList())
+                                        .pagination(null)
+                                        .build();
+                }
         }
 
         @Override
         public ApiResponsePagination<List<RoleResponseDeleteAt>> findByTrashed(FindAllRoles req) {
-                int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
-                int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
-                String keyword = (req.getSearch() != null && !req.getSearch().isEmpty()) ? req.getSearch() : "";
+                try {
+                        int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
+                        int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
+                        String keyword = (req.getSearch() != null && !req.getSearch().isEmpty()) ? req.getSearch() : "";
 
-                log.info("🔍 Searching trashed roles | Page: {}, Size: {}, Search: {}", page + 1, pageSize,
-                                keyword.isEmpty() ? "None" : keyword);
+                        log.info("🔍 Searching trashed roles | Page: {}, Size: {}, Search: {}", page + 1, pageSize,
+                                        keyword.isEmpty() ? "None" : keyword);
 
-                Pageable pageable = PageRequest.of(page, pageSize);
-                Page<Role> rolePage = roleQueryRepository.findTrashedRoles(keyword, pageable);
+                        Pageable pageable = PageRequest.of(page, pageSize);
+                        Page<Role> rolePage = roleQueryRepository.findTrashedRoles(keyword, pageable);
 
-                List<RoleResponseDeleteAt> responses = rolePage.getContent()
-                                .stream()
-                                .map(RoleResponseDeleteAt::from)
-                                .toList();
+                        List<RoleResponseDeleteAt> responses = rolePage.getContent()
+                                        .stream()
+                                        .map(RoleResponseDeleteAt::from)
+                                        .toList();
 
-                log.info("✅ Found {} trashed roles", responses.size());
+                        log.info("✅ Found {} trashed roles", responses.size());
 
-                return ApiResponsePagination.<List<RoleResponseDeleteAt>>builder()
-                                .status("success")
-                                .message("Trashed roles retrieved successfully")
-                                .data(responses)
-                                .pagination(PaginationMeta.fromSpringPage(rolePage))
-                                .build();
+                        return ApiResponsePagination.<List<RoleResponseDeleteAt>>builder()
+                                        .status("success")
+                                        .data(responses)
+                                        .pagination(PaginationMeta.fromSpringPage(rolePage))
+                                        .build();
+
+                } catch (Exception e) {
+                        log.error("💥 Failed to retrieve trashed roles", e);
+                        return ApiResponsePagination.<List<RoleResponseDeleteAt>>builder()
+                                        .status("error")
+                                        .data(Collections.emptyList())
+                                        .pagination(null)
+                                        .build();
+                }
         }
 
         @Override
         public ApiResponse<RoleResponse> findById(Integer id) {
-                log.info("🔍 Finding role by id={}", id);
+                try {
+                        log.info("🔍 Finding role by id={}", id);
+                        Role role = roleQueryRepository.findById((long) id)
+                                        .orElseThrow(() -> {
+                                                log.error("❌ Role not found id={}", id);
+                                                return new ResourceNotFoundException("Role not found");
+                                        });
 
-                Role role = roleQueryRepository.findById((long) id)
-                                .orElseThrow(() -> new ResourceNotFoundException("Role not found"));
+                        return ApiResponse.<RoleResponse>builder()
+                                        .status("success")
+                                        .data(RoleResponse.from(role))
+                                        .build();
 
-                return ApiResponse.<RoleResponse>builder()
-                                .status("success")
-                                .message("Role retrieved successfully")
-                                .data(RoleResponse.from(role))
-                                .build();
+                } catch (Exception e) {
+                        log.error("💥 Failed to retrieve role id={}", id, e);
+                        return ApiResponse.<RoleResponse>builder()
+                                        .status("error")
+                                        .data(null)
+                                        .build();
+                }
         }
 
         @Override
         public ApiResponse<List<RoleResponse>> findByUserId(Integer userId) {
-                log.info("🔍 Finding roles by user_id={}", userId);
+                try {
+                        log.info("🔍 Finding roles by user_id={}", userId);
+                        List<Role> roles = roleQueryRepository.findUserRoles(userId.longValue());
 
-                List<Role> roles = roleQueryRepository.findUserRoles(userId.longValue());
+                        List<RoleResponse> responses = roles.stream()
+                                        .map(RoleResponse::from)
+                                        .toList();
 
-                List<RoleResponse> responses = roles.stream()
-                                .map(RoleResponse::from)
-                                .toList();
+                        return ApiResponse.<List<RoleResponse>>builder()
+                                        .status("success")
+                                        .data(responses)
+                                        .build();
 
-                return ApiResponse.<List<RoleResponse>>builder()
-                                .status("success")
-                                .message("Roles retrieved successfully")
-                                .data(responses)
-                                .build();
+                } catch (Exception e) {
+                        log.error("💥 Failed to retrieve roles by user_id={}", userId, e);
+                        return ApiResponse.<List<RoleResponse>>builder()
+                                        .status("error")
+                                        .data(Collections.emptyList())
+                                        .build();
+                }
         }
 
         @Override
         public ApiResponse<RoleResponse> findByName(String name) {
-                log.info("🔍 Finding role by name={}", name);
+                try {
+                        log.info("🔍 Finding role by name={}", name);
+                        Role role = roleQueryRepository.findByRoleName(name)
+                                        .orElseThrow(() -> {
+                                                log.error("❌ Role not found name={}", name);
+                                                return new ResourceNotFoundException("Role not found");
+                                        });
 
-                Role role = roleQueryRepository.findByRoleName(name)
-                                .orElseThrow(() -> new ResourceNotFoundException("Role not found"));
+                        return ApiResponse.<RoleResponse>builder()
+                                        .status("success")
+                                        .data(RoleResponse.from(role))
+                                        .build();
 
-                return ApiResponse.<RoleResponse>builder()
-                                .status("success")
-                                .message("Role retrieved successfully")
-                                .data(RoleResponse.from(role))
-                                .build();
+                } catch (Exception e) {
+                        log.error("💥 Failed to retrieve role name={}", name, e);
+                        return ApiResponse.<RoleResponse>builder()
+                                        .status("error")
+                                        .data(null)
+                                        .build();
+                }
         }
 }

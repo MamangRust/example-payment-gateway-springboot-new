@@ -3,7 +3,6 @@ package com.sanedge.payment_gateway.service.impl.transfer.statsbycard;
 import java.time.LocalDate;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.sanedge.payment_gateway.domain.requests.transfers.statsbycard.MonthStatusTransferCardNumber;
@@ -20,131 +19,165 @@ import com.sanedge.payment_gateway.models.transfer.TransferYearStatusSuccess;
 import com.sanedge.payment_gateway.repository.transfer.statsbycard.TransferStatusByCardRepository;
 import com.sanedge.payment_gateway.service.transfer.stats.status.TransferStatusByCardService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class TransferStatusByCardImplService implements TransferStatusByCardService {
         private TransferStatusByCardRepository transferStatusByCardRepository;
 
-        @Autowired
-        public TransferStatusByCardImplService(TransferStatusByCardRepository transferStatusByCardRepository) {
-                this.transferStatusByCardRepository = transferStatusByCardRepository;
-        }
-
         @Override
         public ApiResponse<List<TransferResponseMonthStatusSuccess>> findMonthStatusSuccessByCard(
                         MonthStatusTransferCardNumber req) {
-                String cardNumber = req.getCardNumber();
-                int year = req.getYear();
-                int month = req.getMonth();
+                try {
+                        String cardNumber = req.getCardNumber();
+                        int year = req.getYear();
+                        int month = req.getMonth();
 
-                log.info("📊 Fetching monthly SUCCESS transfer status for card: {}, year: {}, month: {}",
-                                cardNumber, year, month);
+                        log.info("📊 Fetching monthly SUCCESS transfer status for card: {}, year: {}, month: {}",
+                                        cardNumber, year, month);
 
-                validateYearMonth(year, month);
-                LocalDate currentMonth = LocalDate.of(year, month, 1);
-                LocalDate nextMonth = currentMonth.plusMonths(1);
+                        validateYearMonth(year, month);
+                        LocalDate currentMonth = LocalDate.of(year, month, 1);
+                        LocalDate nextMonth = currentMonth.plusMonths(1);
 
-                log.debug("🗓️ Querying data for: {}/{} and {}/{}",
-                                year, month,
-                                nextMonth.getYear(), nextMonth.getMonthValue());
+                        log.debug("🗓️ Querying data for: {}/{} and {}/{}",
+                                        year, month,
+                                        nextMonth.getYear(), nextMonth.getMonthValue());
 
-                List<TransferMonthStatusSuccess> results = transferStatusByCardRepository
-                                .findMonthTransferStatusSuccessByCard(cardNumber, year, month, nextMonth.getYear(),
-                                                nextMonth.getMonthValue());
+                        List<TransferMonthStatusSuccess> results = transferStatusByCardRepository
+                                        .findMonthTransferStatusSuccessByCard(cardNumber, year, month,
+                                                        nextMonth.getYear(),
+                                                        nextMonth.getMonthValue());
 
-                List<TransferResponseMonthStatusSuccess> response = results.stream()
-                                .map(TransferResponseMonthStatusSuccess::from)
-                                .toList();
+                        List<TransferResponseMonthStatusSuccess> response = results.stream()
+                                        .map(TransferResponseMonthStatusSuccess::from)
+                                        .toList();
 
-                return ApiResponse.<List<TransferResponseMonthStatusSuccess>>builder()
-                                .status("success")
-                                .message("Monthly SUCCESS transfer status by card fetched successfully")
-                                .data(response)
-                                .build();
+                        return ApiResponse.<List<TransferResponseMonthStatusSuccess>>builder()
+                                        .status("success")
+                                        .message("Monthly SUCCESS transfer status by card fetched successfully")
+                                        .data(response)
+                                        .build();
+
+                } catch (Exception e) {
+                        return ApiResponse.<List<TransferResponseMonthStatusSuccess>>builder()
+                                        .status("error")
+                                        .message("Monthly SUCCESS transfer status by card fetching failed")
+                                        .build();
+                }
+
         }
 
         @Override
         public ApiResponse<List<TransferResponseYearStatusSuccess>> findYearlyStatusSuccessByCard(
                         YearStatusTransferCardNumber req) {
-                String cardNumber = req.getCardNumber();
-                int year = req.getYear();
+                try {
+                        String cardNumber = req.getCardNumber();
+                        int year = req.getYear();
 
-                log.info("📊 Fetching yearly SUCCESS transfer status for card: {}, year: {}", cardNumber, year);
+                        log.info("📊 Fetching yearly SUCCESS transfer status for card: {}, year: {}", cardNumber, year);
 
-                validateYear(year);
+                        validateYear(year);
 
-                List<TransferYearStatusSuccess> results = transferStatusByCardRepository
-                                .findYearlyTransferStatusSuccessByCard(cardNumber, year);
+                        List<TransferYearStatusSuccess> results = transferStatusByCardRepository
+                                        .findYearlyTransferStatusSuccessByCard(cardNumber, year);
 
-                List<TransferResponseYearStatusSuccess> response = results.stream()
-                                .map(TransferResponseYearStatusSuccess::from)
-                                .toList();
+                        List<TransferResponseYearStatusSuccess> response = results.stream()
+                                        .map(TransferResponseYearStatusSuccess::from)
+                                        .toList();
 
-                return ApiResponse.<List<TransferResponseYearStatusSuccess>>builder()
-                                .status("success")
-                                .message("Yearly SUCCESS transfer status by card fetched successfully")
-                                .data(response)
-                                .build();
+                        return ApiResponse.<List<TransferResponseYearStatusSuccess>>builder()
+                                        .status("success")
+                                        .message("Yearly SUCCESS transfer status by card fetched successfully")
+                                        .data(response)
+                                        .build();
+
+                } catch (Exception e) {
+                        return ApiResponse.<List<TransferResponseYearStatusSuccess>>builder()
+                                        .status("error")
+                                        .message("Yearly SUCCESS transfer status by card fetching failed")
+                                        .build();
+                }
+
         }
 
         @Override
         public ApiResponse<List<TransferResponseMonthStatusFailed>> findMonthStatusFailedByCard(
                         MonthStatusTransferCardNumber req) {
-                String cardNumber = req.getCardNumber();
-                int year = req.getYear();
-                int month = req.getMonth();
+                try {
 
-                log.info("📊 Fetching monthly FAILED transfer status for card: {}, year: {}, month: {}",
-                                cardNumber, year, month);
+                        String cardNumber = req.getCardNumber();
+                        int year = req.getYear();
+                        int month = req.getMonth();
 
-                validateYearMonth(year, month);
+                        log.info("📊 Fetching monthly FAILED transfer status for card: {}, year: {}, month: {}",
+                                        cardNumber, year, month);
 
-                LocalDate currentMonth = LocalDate.of(year, month, 1);
-                LocalDate nextMonth = currentMonth.plusMonths(1);
+                        validateYearMonth(year, month);
 
-                log.debug("🗓️ Querying data for: {}/{} and {}/{}",
-                                year, month,
-                                nextMonth.getYear(), nextMonth.getMonthValue());
+                        LocalDate currentMonth = LocalDate.of(year, month, 1);
+                        LocalDate nextMonth = currentMonth.plusMonths(1);
 
-                List<TransferMonthStatusFailed> results = transferStatusByCardRepository
-                                .findMonthTransferStatusFailedByCard(cardNumber, year, month, nextMonth.getYear(),
-                                                nextMonth.getMonthValue());
+                        log.debug("🗓️ Querying data for: {}/{} and {}/{}",
+                                        year, month,
+                                        nextMonth.getYear(), nextMonth.getMonthValue());
 
-                List<TransferResponseMonthStatusFailed> response = results.stream()
-                                .map(TransferResponseMonthStatusFailed::from)
-                                .toList();
+                        List<TransferMonthStatusFailed> results = transferStatusByCardRepository
+                                        .findMonthTransferStatusFailedByCard(cardNumber, year, month,
+                                                        nextMonth.getYear(),
+                                                        nextMonth.getMonthValue());
 
-                return ApiResponse.<List<TransferResponseMonthStatusFailed>>builder()
-                                .status("success")
-                                .message("Monthly FAILED transfer status by card fetched successfully")
-                                .data(response)
-                                .build();
+                        List<TransferResponseMonthStatusFailed> response = results.stream()
+                                        .map(TransferResponseMonthStatusFailed::from)
+                                        .toList();
+
+                        return ApiResponse.<List<TransferResponseMonthStatusFailed>>builder()
+                                        .status("success")
+                                        .message("Monthly FAILED transfer status by card fetched successfully")
+                                        .data(response)
+                                        .build();
+                } catch (Exception e) {
+                        return ApiResponse.<List<TransferResponseMonthStatusFailed>>builder()
+                                        .status("error")
+                                        .message("Monthly FAILED transfer status by card fetching failed")
+                                        .build();
+                }
+
         }
 
         @Override
         public ApiResponse<List<TransferResponseYearStatusFailed>> findYearlyStatusFailedByCard(
                         YearStatusTransferCardNumber req) {
-                String cardNumber = req.getCardNumber();
-                int year = req.getYear();
+                try {
+                        String cardNumber = req.getCardNumber();
+                        int year = req.getYear();
 
-                log.info("📊 Fetching yearly FAILED transfer status for card: {}, year: {}", cardNumber, year);
+                        log.info("📊 Fetching yearly FAILED transfer status for card: {}, year: {}", cardNumber, year);
 
-                validateYear(year);
+                        validateYear(year);
 
-                List<TransferYearStatusFailed> results = transferStatusByCardRepository
-                                .findYearlyTransferStatusFailedByCard(cardNumber, year);
+                        List<TransferYearStatusFailed> results = transferStatusByCardRepository
+                                        .findYearlyTransferStatusFailedByCard(cardNumber, year);
 
-                List<TransferResponseYearStatusFailed> response = results.stream()
-                                .map(TransferResponseYearStatusFailed::from)
-                                .toList();
+                        List<TransferResponseYearStatusFailed> response = results.stream()
+                                        .map(TransferResponseYearStatusFailed::from)
+                                        .toList();
 
-                return ApiResponse.<List<TransferResponseYearStatusFailed>>builder()
-                                .status("success")
-                                .message("Yearly FAILED transfer status by card fetched successfully")
-                                .data(response)
-                                .build();
+                        return ApiResponse.<List<TransferResponseYearStatusFailed>>builder()
+                                        .status("success")
+                                        .message("Yearly FAILED transfer status by card fetched successfully")
+                                        .data(response)
+                                        .build();
+                } catch (Exception e) {
+                        return ApiResponse.<List<TransferResponseYearStatusFailed>>builder()
+                                        .status("error")
+                                        .message("Yearly FAILED transfer status by card fetching failed")
+                                        .build();
+                }
+
         }
 
         private void validateYearMonth(Integer year, Integer month) {

@@ -3,40 +3,43 @@ package com.sanedge.payment_gateway.service.impl.card.stats;
 import java.time.LocalDate;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.sanedge.payment_gateway.domain.responses.api.ApiResponse;
 import com.sanedge.payment_gateway.domain.responses.card.stats.balance.CardResponseMonthBalance;
 import com.sanedge.payment_gateway.domain.responses.card.stats.balance.CardResponseYearBalance;
-import com.sanedge.payment_gateway.exception.ResourceNotFoundException;
 import com.sanedge.payment_gateway.models.card.CardMonthBalance;
 import com.sanedge.payment_gateway.models.card.CardYearBalance;
 import com.sanedge.payment_gateway.repository.card.stats.CardBalanceRepository;
 import com.sanedge.payment_gateway.service.card.stats.balance.CardBalanceService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class CardBalanceImplService implements CardBalanceService {
-    private CardBalanceRepository cardBalanceRepository;
-
-    @Autowired
-    public CardBalanceImplService(CardBalanceRepository cardBalanceRepository) {
-        this.cardBalanceRepository = cardBalanceRepository;
-    }
+    private final CardBalanceRepository cardBalanceRepository;
 
     @Override
     public ApiResponse<List<CardResponseMonthBalance>> findMonthBalance(Integer year) {
         log.info("📊 Fetching monthly balance stats for year={}", year);
 
-        validateYear(year);
-
         try {
-            LocalDate yearDate = LocalDate.of(year, 1, 1);
+            validateYear(year);
 
+            LocalDate yearDate = LocalDate.of(year, 1, 1);
             List<CardMonthBalance> balances = cardBalanceRepository.getMonthlyBalances(yearDate);
+
+            if (balances.isEmpty()) {
+                log.warn("⚠️ No monthly balance data found for year={}", year);
+                return ApiResponse.<List<CardResponseMonthBalance>>builder()
+                        .status("error")
+                        .message("No monthly balance stats found for year " + year)
+                        .data(List.of())
+                        .build();
+            }
 
             log.info("✅ Retrieved {} monthly balance records for year={}", balances.size(), year);
 
@@ -50,9 +53,20 @@ public class CardBalanceImplService implements CardBalanceService {
                     .data(response)
                     .build();
 
+        } catch (IllegalArgumentException e) {
+            log.error("❌ Invalid year: {}", year, e);
+            return ApiResponse.<List<CardResponseMonthBalance>>builder()
+                    .status("error")
+                    .message("Invalid year provided")
+                    .data(List.of())
+                    .build();
         } catch (Exception e) {
             log.error("❌ Failed to fetch monthly balance for year={}", year, e);
-            throw new ResourceNotFoundException("Failed to fetch monthly balance stats", e);
+            return ApiResponse.<List<CardResponseMonthBalance>>builder()
+                    .status("error")
+                    .message("Failed to fetch monthly balance stats")
+                    .data(List.of())
+                    .build();
         }
     }
 
@@ -60,10 +74,19 @@ public class CardBalanceImplService implements CardBalanceService {
     public ApiResponse<List<CardResponseYearBalance>> findYearBalance(Integer year) {
         log.info("📊 Fetching yearly balance stats until year={}", year);
 
-        validateYear(year);
-
         try {
+            validateYear(year);
+
             List<CardYearBalance> result = cardBalanceRepository.getYearlyBalances(year);
+
+            if (result.isEmpty()) {
+                log.warn("⚠️ No yearly balance data found until year={}", year);
+                return ApiResponse.<List<CardResponseYearBalance>>builder()
+                        .status("error")
+                        .message("No yearly balance stats found until year " + year)
+                        .data(List.of())
+                        .build();
+            }
 
             log.info("✅ Retrieved {} yearly balance records until year={}", result.size(), year);
 
@@ -76,17 +99,27 @@ public class CardBalanceImplService implements CardBalanceService {
                     .message("✅ Yearly balance stats retrieved successfully!")
                     .data(response)
                     .build();
+
+        } catch (IllegalArgumentException e) {
+            log.error("❌ Invalid year: {}", year, e);
+            return ApiResponse.<List<CardResponseYearBalance>>builder()
+                    .status("error")
+                    .message("Invalid year provided")
+                    .data(List.of())
+                    .build();
         } catch (Exception e) {
             log.error("❌ Failed to fetch yearly balance until year={}", year, e);
-            throw new ResourceNotFoundException("Failed to fetch yearly balance stats", e);
+            return ApiResponse.<List<CardResponseYearBalance>>builder()
+                    .status("error")
+                    .message("Failed to fetch yearly balance stats")
+                    .data(List.of())
+                    .build();
         }
     }
 
     private void validateYear(Integer year) {
         if (year == null || year < 1 || year > 9999) {
-            log.error("❌ Invalid year: {}", year);
-            throw new IllegalArgumentException("Invalid year");
+            throw new IllegalArgumentException("Invalid year: " + year);
         }
     }
-
 }

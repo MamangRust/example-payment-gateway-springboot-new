@@ -3,146 +3,218 @@ package com.sanedge.payment_gateway.service.impl.card.stats;
 import java.time.LocalDate;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.sanedge.payment_gateway.domain.responses.api.ApiResponse;
 import com.sanedge.payment_gateway.domain.responses.card.stats.amount.CardResponseMonthAmount;
 import com.sanedge.payment_gateway.domain.responses.card.stats.amount.CardResponseYearAmount;
-import com.sanedge.payment_gateway.exception.ResourceNotFoundException;
 import com.sanedge.payment_gateway.models.card.CardMonthAmount;
 import com.sanedge.payment_gateway.models.card.CardYearAmount;
 import com.sanedge.payment_gateway.repository.card.stats.CardTransferAmountRepository;
 import com.sanedge.payment_gateway.service.card.stats.transfer.CardTransferAmountService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class CardTransferAmountImplService implements CardTransferAmountService {
-    private CardTransferAmountRepository cardTransferAmountRepository;
-
-    @Autowired
-    public CardTransferAmountImplService(CardTransferAmountRepository cardTransferAmountRepository) {
-        this.cardTransferAmountRepository = cardTransferAmountRepository;
-    }
+    private final CardTransferAmountRepository cardTransferAmountRepository;
 
     @Override
     public ApiResponse<List<CardResponseMonthAmount>> findMonthAmountSender(Integer year) {
-        log.info("📊 Fetching monthly transfer stats for year={}", year);
-
-        validateYear(year);
+        log.info("📊 Fetching monthly transfer sender stats for year={}", year);
 
         try {
-            LocalDate yearDate = LocalDate.of(year, 1, 1);
+            validateYear(year);
 
+            LocalDate yearDate = LocalDate.of(year, 1, 1);
             List<CardMonthAmount> transfers = cardTransferAmountRepository.getMonthlyTransferAmountSender(yearDate);
+
+            if (transfers.isEmpty()) {
+                log.warn("⚠️ No monthly transfer sender data found for year={}", year);
+                return ApiResponse.<List<CardResponseMonthAmount>>builder()
+                        .status("error")
+                        .message("No monthly transfer sender stats found for year " + year)
+                        .data(List.of())
+                        .build();
+            }
 
             List<CardResponseMonthAmount> response = transfers.stream()
                     .map(CardResponseMonthAmount::from)
                     .toList();
 
-            log.info("✅ Retrieved {} monthly transfer records for year={}", response.size(), year);
+            log.info("✅ Retrieved {} monthly transfer sender records for year={}", response.size(), year);
 
             return ApiResponse.<List<CardResponseMonthAmount>>builder()
                     .status("success")
-                    .message("✅ Monthly transfer stats retrieved successfully!")
+                    .message("✅ Monthly transfer sender stats retrieved successfully!")
                     .data(response)
                     .build();
 
+        } catch (IllegalArgumentException e) {
+            log.error("❌ Invalid year: {}", year, e);
+            return ApiResponse.<List<CardResponseMonthAmount>>builder()
+                    .status("error")
+                    .message("Invalid year provided")
+                    .data(List.of())
+                    .build();
         } catch (Exception e) {
-            log.error("❌ Failed to fetch monthly transfer for year={}", year, e);
-            throw new ResourceNotFoundException("Failed to fetch monthly transfer stats", e);
+            log.error("❌ Failed to fetch monthly transfer sender for year={}", year, e);
+            return ApiResponse.<List<CardResponseMonthAmount>>builder()
+                    .status("error")
+                    .message("Failed to fetch monthly transfer sender stats")
+                    .data(List.of())
+                    .build();
         }
     }
 
     @Override
     public ApiResponse<List<CardResponseYearAmount>> findYearAmountSender(Integer year) {
-        log.info("📊 Fetching yearly transfer stats for year={}", year);
-
-        validateYear(year);
+        log.info("📊 Fetching yearly transfer sender stats for year={}", year);
 
         try {
+            validateYear(year);
+
             List<CardYearAmount> result = cardTransferAmountRepository.getYearlyTransferAmountSender(year);
+
+            if (result.isEmpty()) {
+                log.warn("⚠️ No yearly transfer sender data found for year={}", year);
+                return ApiResponse.<List<CardResponseYearAmount>>builder()
+                        .status("error")
+                        .message("No yearly transfer sender stats found for year " + year)
+                        .data(List.of())
+                        .build();
+            }
 
             List<CardResponseYearAmount> response = result.stream()
                     .map(CardResponseYearAmount::from)
                     .toList();
 
-            log.info("✅ Yearly transfer for year={} retrieved successfully", year);
+            log.info("✅ Retrieved {} yearly transfer sender records for year={}", response.size(), year);
 
             return ApiResponse.<List<CardResponseYearAmount>>builder()
                     .status("success")
-                    .message("✅ Yearly transfer stats retrieved successfully!")
+                    .message("✅ Yearly transfer sender stats retrieved successfully!")
                     .data(response)
                     .build();
 
+        } catch (IllegalArgumentException e) {
+            log.error("❌ Invalid year: {}", year, e);
+            return ApiResponse.<List<CardResponseYearAmount>>builder()
+                    .status("error")
+                    .message("Invalid year provided")
+                    .data(List.of())
+                    .build();
         } catch (Exception e) {
-            log.error("❌ Failed to fetch yearly transfer for year={}", year, e);
-            throw new ResourceNotFoundException("Failed to fetch yearly transfer stats", e);
+            log.error("❌ Failed to fetch yearly transfer sender for year={}", year, e);
+            return ApiResponse.<List<CardResponseYearAmount>>builder()
+                    .status("error")
+                    .message("Failed to fetch yearly transfer sender stats")
+                    .data(List.of())
+                    .build();
         }
     }
 
     @Override
     public ApiResponse<List<CardResponseMonthAmount>> findMonthAmountReceiver(Integer year) {
-        log.info("📊 Fetching monthly transfer stats for year={}", year);
-
-        validateYear(year);
+        log.info("📊 Fetching monthly transfer receiver stats for year={}", year);
 
         try {
-            LocalDate yearDate = LocalDate.of(year, 1, 1);
+            validateYear(year);
 
-            List<CardMonthAmount> transfers = cardTransferAmountRepository.getMonthlyTransferAmountSender(yearDate);
+            LocalDate yearDate = LocalDate.of(year, 1, 1);
+            List<CardMonthAmount> transfers = cardTransferAmountRepository.getMonthlyTransferAmountReceiver(yearDate);
+
+            if (transfers.isEmpty()) {
+                log.warn("⚠️ No monthly transfer receiver data found for year={}", year);
+                return ApiResponse.<List<CardResponseMonthAmount>>builder()
+                        .status("error")
+                        .message("No monthly transfer receiver stats found for year " + year)
+                        .data(List.of())
+                        .build();
+            }
 
             List<CardResponseMonthAmount> response = transfers.stream()
                     .map(CardResponseMonthAmount::from)
                     .toList();
 
-            log.info("✅ Retrieved {} monthly transfer records for year={}", response.size(), year);
+            log.info("✅ Retrieved {} monthly transfer receiver records for year={}", response.size(), year);
 
             return ApiResponse.<List<CardResponseMonthAmount>>builder()
                     .status("success")
-                    .message("✅ Monthly transfer stats retrieved successfully!")
+                    .message("✅ Monthly transfer receiver stats retrieved successfully!")
                     .data(response)
                     .build();
 
+        } catch (IllegalArgumentException e) {
+            log.error("❌ Invalid year: {}", year, e);
+            return ApiResponse.<List<CardResponseMonthAmount>>builder()
+                    .status("error")
+                    .message("Invalid year provided")
+                    .data(List.of())
+                    .build();
         } catch (Exception e) {
-            log.error("❌ Failed to fetch monthly transfer for year={}", year, e);
-            throw new ResourceNotFoundException("Failed to fetch monthly transfer stats", e);
+            log.error("❌ Failed to fetch monthly transfer receiver for year={}", year, e);
+            return ApiResponse.<List<CardResponseMonthAmount>>builder()
+                    .status("error")
+                    .message("Failed to fetch monthly transfer receiver stats")
+                    .data(List.of())
+                    .build();
         }
     }
 
     @Override
     public ApiResponse<List<CardResponseYearAmount>> findYearAmountReceiver(Integer year) {
-        log.info("📊 Fetching yearly transfer stats for year={}", year);
-
-        validateYear(year);
+        log.info("📊 Fetching yearly transfer receiver stats for year={}", year);
 
         try {
-            List<CardYearAmount> result = cardTransferAmountRepository.getYearlyTransferAmountSender(year);
+            validateYear(year);
+
+            List<CardYearAmount> result = cardTransferAmountRepository.getYearlyTransferAmountReceiver(year);
+
+            if (result.isEmpty()) {
+                log.warn("⚠️ No yearly transfer receiver data found for year={}", year);
+                return ApiResponse.<List<CardResponseYearAmount>>builder()
+                        .status("error")
+                        .message("No yearly transfer receiver stats found for year " + year)
+                        .data(List.of())
+                        .build();
+            }
 
             List<CardResponseYearAmount> response = result.stream()
                     .map(CardResponseYearAmount::from)
                     .toList();
 
-            log.info("✅ Yearly transfer for year={} retrieved successfully", year);
+            log.info("✅ Retrieved {} yearly transfer receiver records for year={}", response.size(), year);
 
             return ApiResponse.<List<CardResponseYearAmount>>builder()
                     .status("success")
-                    .message("✅ Yearly transfer stats retrieved successfully!")
+                    .message("✅ Yearly transfer receiver stats retrieved successfully!")
                     .data(response)
                     .build();
 
+        } catch (IllegalArgumentException e) {
+            log.error("❌ Invalid year: {}", year, e);
+            return ApiResponse.<List<CardResponseYearAmount>>builder()
+                    .status("error")
+                    .message("Invalid year provided")
+                    .data(List.of())
+                    .build();
         } catch (Exception e) {
-            log.error("❌ Failed to fetch yearly transfer for year={}", year, e);
-            throw new ResourceNotFoundException("Failed to fetch yearly transfer stats", e);
+            log.error("❌ Failed to fetch yearly transfer receiver for year={}", year, e);
+            return ApiResponse.<List<CardResponseYearAmount>>builder()
+                    .status("error")
+                    .message("Failed to fetch yearly transfer receiver stats")
+                    .data(List.of())
+                    .build();
         }
     }
 
     private void validateYear(Integer year) {
         if (year == null || year < 1 || year > 9999) {
-            log.error("❌ Invalid year: {}", year);
-            throw new IllegalArgumentException("Invalid year");
+            throw new IllegalArgumentException("Invalid year: " + year);
         }
     }
 }

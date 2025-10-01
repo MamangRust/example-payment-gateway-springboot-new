@@ -3,7 +3,6 @@ package com.sanedge.payment_gateway.service.impl.transfer.stats;
 import java.time.LocalDate;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.sanedge.payment_gateway.domain.requests.transfers.stats.MonthStatusTransfer;
@@ -19,17 +18,15 @@ import com.sanedge.payment_gateway.models.transfer.TransferYearStatusSuccess;
 import com.sanedge.payment_gateway.repository.transfer.stats.TransferStatusRepository;
 import com.sanedge.payment_gateway.service.transfer.stats.status.TransferStatusService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class TransferStatusImplService implements TransferStatusService {
-        private TransferStatusRepository transferStatusRepository;
 
-        @Autowired
-        public TransferStatusImplService(TransferStatusRepository transferStatusRepository) {
-                this.transferStatusRepository = transferStatusRepository;
-        }
+        private final TransferStatusRepository transferStatusRepository;
 
         @Override
         public ApiResponse<List<TransferResponseMonthStatusSuccess>> findMonthStatusSuccess(MonthStatusTransfer req) {
@@ -40,29 +37,40 @@ public class TransferStatusImplService implements TransferStatusService {
 
                 validateYearMonth(year, month);
 
-                LocalDate currentMonth = LocalDate.of(year, month, 1);
-                LocalDate nextMonth = currentMonth.plusMonths(1);
+                try {
+                        LocalDate currentMonth = LocalDate.of(year, month, 1);
+                        LocalDate nextMonth = currentMonth.plusMonths(1);
 
-                log.debug("🗓️ Querying data for: {}/{} and {}/{}",
-                                year, month,
-                                nextMonth.getYear(), nextMonth.getMonthValue());
+                        log.debug("🗓️ Querying data for: {}/{} and {}/{}", year, month, nextMonth.getYear(),
+                                        nextMonth.getMonthValue());
 
-                List<TransferMonthStatusSuccess> results = transferStatusRepository.findMonthTransferStatusSuccess(year,
-                                month,
-                                nextMonth.getYear(), nextMonth.getMonthValue());
+                        List<TransferMonthStatusSuccess> results = transferStatusRepository
+                                        .findMonthTransferStatusSuccess(year, month, nextMonth.getYear(),
+                                                        nextMonth.getMonthValue());
 
-                log.info("✅ Found {} monthly SUCCESS transfer status records for year={}, month={}",
-                                results.size(), req.getYear(), req.getMonth());
+                        log.info("✅ Found {} monthly SUCCESS transfer status records for year={}, month={}",
+                                        results.size(), year, month);
 
-                List<TransferResponseMonthStatusSuccess> response = results.stream()
-                                .map(TransferResponseMonthStatusSuccess::from)
-                                .toList();
+                        List<TransferResponseMonthStatusSuccess> response = results.stream()
+                                        .map(TransferResponseMonthStatusSuccess::from)
+                                        .toList();
 
-                return ApiResponse.<List<TransferResponseMonthStatusSuccess>>builder()
-                                .status("success")
-                                .message("Monthly SUCCESS transfer status fetched successfully")
-                                .data(response)
-                                .build();
+                        return ApiResponse.<List<TransferResponseMonthStatusSuccess>>builder()
+                                        .status("success")
+                                        .message("Monthly SUCCESS transfer status fetched successfully")
+                                        .data(response)
+                                        .build();
+
+                } catch (Exception e) {
+                        log.error("❌ Failed to fetch monthly SUCCESS transfer status for year={}, month={}", year,
+                                        month);
+
+                        return ApiResponse.<List<TransferResponseMonthStatusSuccess>>builder()
+                                        .status("error")
+                                        .message("Failed to retrieve monthly SUCCESS transfer status")
+                                        .data(null)
+                                        .build();
+                }
         }
 
         @Override
@@ -74,29 +82,40 @@ public class TransferStatusImplService implements TransferStatusService {
 
                 validateYearMonth(year, month);
 
-                LocalDate currentMonth = LocalDate.of(year, month, 1);
-                LocalDate nextMonth = currentMonth.plusMonths(1);
+                try {
+                        LocalDate currentMonth = LocalDate.of(year, month, 1);
+                        LocalDate nextMonth = currentMonth.plusMonths(1);
 
-                log.debug("🗓️ Querying data for: {}/{} and {}/{}",
-                                year, month,
-                                nextMonth.getYear(), nextMonth.getMonthValue());
+                        log.debug("🗓️ Querying data for: {}/{} and {}/{}", year, month, nextMonth.getYear(),
+                                        nextMonth.getMonthValue());
 
-                List<TransferMonthStatusFailed> results = transferStatusRepository.findMonthTransferStatusFailed(
-                                year, month, nextMonth.getYear(),
-                                nextMonth.getMonthValue());
+                        List<TransferMonthStatusFailed> results = transferStatusRepository
+                                        .findMonthTransferStatusFailed(year, month, nextMonth.getYear(),
+                                                        nextMonth.getMonthValue());
 
-                log.info("✅ Found {} monthly FAILED transfer status records for year={}, month={}",
-                                results.size(), req.getYear(), req.getMonth());
+                        log.info("✅ Found {} monthly FAILED transfer status records for year={}, month={}",
+                                        results.size(), year, month);
 
-                List<TransferResponseMonthStatusFailed> response = results.stream()
-                                .map(TransferResponseMonthStatusFailed::from)
-                                .toList();
+                        List<TransferResponseMonthStatusFailed> response = results.stream()
+                                        .map(TransferResponseMonthStatusFailed::from)
+                                        .toList();
 
-                return ApiResponse.<List<TransferResponseMonthStatusFailed>>builder()
-                                .status("success")
-                                .message("Monthly FAILED transfer status fetched successfully")
-                                .data(response)
-                                .build();
+                        return ApiResponse.<List<TransferResponseMonthStatusFailed>>builder()
+                                        .status("success")
+                                        .message("Monthly FAILED transfer status fetched successfully")
+                                        .data(response)
+                                        .build();
+
+                } catch (Exception e) {
+                        log.error("❌ Failed to fetch monthly FAILED transfer status for year={}, month={}", year,
+                                        month);
+
+                        return ApiResponse.<List<TransferResponseMonthStatusFailed>>builder()
+                                        .status("error")
+                                        .message("Failed to retrieve monthly FAILED transfer status")
+                                        .data(null)
+                                        .build();
+                }
         }
 
         @Override
@@ -104,20 +123,31 @@ public class TransferStatusImplService implements TransferStatusService {
                 log.info("📊 Fetching yearly SUCCESS transfer status for year: {}", year);
                 validateYear(year);
 
-                List<TransferYearStatusSuccess> results = transferStatusRepository
-                                .findYearlyTransferStatusSuccess(year);
+                try {
+                        List<TransferYearStatusSuccess> results = transferStatusRepository
+                                        .findYearlyTransferStatusSuccess(year);
 
-                log.info("✅ Found {} yearly SUCCESS transfer status records for year {}", results.size(), year);
+                        log.info("✅ Found {} yearly SUCCESS transfer status records for year {}", results.size(), year);
 
-                List<TransferResponseYearStatusSuccess> response = results.stream()
-                                .map(TransferResponseYearStatusSuccess::from)
-                                .toList();
+                        List<TransferResponseYearStatusSuccess> response = results.stream()
+                                        .map(TransferResponseYearStatusSuccess::from)
+                                        .toList();
 
-                return ApiResponse.<List<TransferResponseYearStatusSuccess>>builder()
-                                .status("success")
-                                .message("Yearly SUCCESS transfer status fetched successfully")
-                                .data(response)
-                                .build();
+                        return ApiResponse.<List<TransferResponseYearStatusSuccess>>builder()
+                                        .status("success")
+                                        .message("Yearly SUCCESS transfer status fetched successfully")
+                                        .data(response)
+                                        .build();
+
+                } catch (Exception e) {
+                        log.error("❌ Failed to fetch yearly SUCCESS transfer status for year={}", year);
+
+                        return ApiResponse.<List<TransferResponseYearStatusSuccess>>builder()
+                                        .status("error")
+                                        .message("Failed to retrieve yearly SUCCESS transfer status")
+                                        .data(null)
+                                        .build();
+                }
         }
 
         @Override
@@ -125,32 +155,44 @@ public class TransferStatusImplService implements TransferStatusService {
                 log.info("📊 Fetching yearly FAILED transfer status for year: {}", year);
                 validateYear(year);
 
-                List<TransferYearStatusFailed> results = transferStatusRepository.findYearlyTransferStatusFailed(year);
+                try {
+                        List<TransferYearStatusFailed> results = transferStatusRepository
+                                        .findYearlyTransferStatusFailed(year);
 
-                log.info("✅ Found {} yearly FAILED transfer status records for year {}", results.size(), year);
+                        log.info("✅ Found {} yearly FAILED transfer status records for year {}", results.size(), year);
 
-                List<TransferResponseYearStatusFailed> response = results.stream()
-                                .map(TransferResponseYearStatusFailed::from)
-                                .toList();
+                        List<TransferResponseYearStatusFailed> response = results.stream()
+                                        .map(TransferResponseYearStatusFailed::from)
+                                        .toList();
 
-                return ApiResponse.<List<TransferResponseYearStatusFailed>>builder()
-                                .status("success")
-                                .message("Yearly FAILED transfer status fetched successfully")
-                                .data(response)
-                                .build();
+                        return ApiResponse.<List<TransferResponseYearStatusFailed>>builder()
+                                        .status("success")
+                                        .message("Yearly FAILED transfer status fetched successfully")
+                                        .data(response)
+                                        .build();
+
+                } catch (Exception e) {
+                        log.error("❌ Failed to fetch yearly FAILED transfer status for year={}", year);
+
+                        return ApiResponse.<List<TransferResponseYearStatusFailed>>builder()
+                                        .status("error")
+                                        .message("Failed to retrieve yearly FAILED transfer status")
+                                        .data(null)
+                                        .build();
+                }
         }
 
         private void validateYearMonth(Integer year, Integer month) {
                 if (year < 1 || year > 9999 || month < 1 || month > 12) {
                         log.error("❌ Invalid year/month: year={}, month={}", year, month);
-                        throw new IllegalArgumentException("❌ Invalid year or month");
+                        throw new IllegalArgumentException("Invalid year or month");
                 }
         }
 
         private void validateYear(Integer year) {
                 if (year < 1 || year > 9999) {
                         log.error("❌ Invalid year: {}", year);
-                        throw new IllegalArgumentException("❌ Invalid year");
+                        throw new IllegalArgumentException("Invalid year");
                 }
         }
 }

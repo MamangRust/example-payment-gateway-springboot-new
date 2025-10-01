@@ -2,7 +2,6 @@ package com.sanedge.payment_gateway.controllers;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,7 +42,10 @@ import com.sanedge.payment_gateway.service.transaction.stats.method.TransactionM
 import com.sanedge.payment_gateway.service.transaction.stats.status.TransactionStatusByCardService;
 import com.sanedge.payment_gateway.service.transaction.stats.status.TransactionStatusService;
 
+import lombok.RequiredArgsConstructor;
+
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/transaction")
 public class TransactionController {
 
@@ -57,26 +59,6 @@ public class TransactionController {
     private final TransactionAmountByCardService transactionAmountByCardService;
     private final TransactionMethodByCardService transactionMethodByCardService;
     private final TransactionStatusByCardService transactionStatusByCardService;
-
-    @Autowired
-    public TransactionController(
-            TransactionQueryService transactionQueryService,
-            TransactionCommandService transactionCommandService,
-            TransactionAmountService transactionAmountService,
-            TransactionMethodService transactionMethodService,
-            TransactionStatusService transactionStatusService,
-            TransactionAmountByCardService transactionAmountByCardService,
-            TransactionMethodByCardService transactionMethodByCardService,
-            TransactionStatusByCardService transactionStatusByCardService) {
-        this.transactionQueryService = transactionQueryService;
-        this.transactionCommandService = transactionCommandService;
-        this.transactionAmountService = transactionAmountService;
-        this.transactionMethodService = transactionMethodService;
-        this.transactionStatusService = transactionStatusService;
-        this.transactionAmountByCardService = transactionAmountByCardService;
-        this.transactionMethodByCardService = transactionMethodByCardService;
-        this.transactionStatusByCardService = transactionStatusByCardService;
-    }
 
     @GetMapping
     public ResponseEntity<ApiResponsePagination<List<TransactionResponse>>> findAll(

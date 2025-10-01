@@ -5,7 +5,6 @@ import java.time.LocalDateTime;
 import java.util.Set;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.sanedge.payment_gateway.domain.requests.topup.CreateTopupRequest;
@@ -27,242 +26,227 @@ import com.sanedge.payment_gateway.service.topup.TopupCommandService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class TopupCommandImplService implements TopupCommandService {
-    private CardQueryRepository cardQueryRepository;
-    private SaldoQueryRepository saldoQueryRepository;
-    private SaldoCommandRepository saldoCommandRepository;
-    private TopupQueryRepository topupQueryRepository;
-    private TopupCommandRepository topupCommandRepository;
-    private Validator validator;
-
-    @Autowired
-    public TopupCommandImplService(CardQueryRepository cardQueryRepository, SaldoQueryRepository saldoQueryRepository,
-            SaldoCommandRepository saldoCommandRepository,
-            TopupQueryRepository topupQueryRepository, TopupCommandRepository topupCommandRepository,
-            Validator validator) {
-        this.cardQueryRepository = cardQueryRepository;
-        this.saldoQueryRepository = saldoQueryRepository;
-        this.saldoCommandRepository = saldoCommandRepository;
-        this.topupQueryRepository = topupQueryRepository;
-        this.topupCommandRepository = topupCommandRepository;
-        this.validator = validator;
-    }
+    private final CardQueryRepository cardQueryRepository;
+    private final SaldoQueryRepository saldoQueryRepository;
+    private final SaldoCommandRepository saldoCommandRepository;
+    private final TopupQueryRepository topupQueryRepository;
+    private final TopupCommandRepository topupCommandRepository;
+    private final Validator validator;
 
     @Override
     public ApiResponse<TopupResponse> create(CreateTopupRequest req) {
         log.info("🚀 Starting CreateTopup: {}", req);
 
-        validateRequest(req);
-
-        cardQueryRepository.findCardByCardNumber(req.getCardNumber())
-                .orElseThrow(() -> {
-                    log.error("❌ Card not found: {}", req.getCardNumber());
-                    return new ResourceNotFoundException("Card not found");
-                });
-
-        UUID topupNo = UUID.randomUUID();
-
-        Topup topup = new Topup();
-
-        topup.setTopupNo(topupNo);
-        topup.setCardNumber(req.getCardNumber());
-        topup.setTopupAmount(req.getTopupAmount());
-        topup.setTopupMethod(req.getTopupMethod());
-        topup.setStatus(Status.PENDING);
-        topup.setTopupTime(Timestamp.valueOf(LocalDateTime.now()));
-        topup.setCreatedAt(Timestamp.valueOf(LocalDateTime.now()));
-        topup.setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
-
-        Topup savedTopup = topupCommandRepository.save(topup);
-
-        Saldo saldo = saldoQueryRepository.findByCardNumber(req.getCardNumber())
-                .orElseThrow(() -> {
-                    log.error("❌ Saldo not found for card: {}", req.getCardNumber());
-                    topupCommandRepository.updateTopupStatus(savedTopup.getTopupId(), "FAILED");
-                    return new ResourceNotFoundException("Saldo not found");
-                });
-
-        int newBalance = saldo.getTotalBalance() + req.getTopupAmount();
-        saldo.setTotalBalance(newBalance);
         try {
+            validateRequest(req);
+
+            cardQueryRepository.findCardByCardNumber(req.getCardNumber())
+                    .orElseThrow(() -> {
+                        log.error("❌ Card not found: {}", req.getCardNumber());
+                        return new ResourceNotFoundException("Card not found");
+                    });
+
+            UUID topupNo = UUID.randomUUID();
+            Topup topup = new Topup();
+            topup.setTopupNo(topupNo);
+            topup.setCardNumber(req.getCardNumber());
+            topup.setTopupAmount(req.getTopupAmount());
+            topup.setTopupMethod(req.getTopupMethod());
+            topup.setStatus(Status.PENDING);
+            topup.setTopupTime(Timestamp.valueOf(LocalDateTime.now()));
+            topup.setCreatedAt(Timestamp.valueOf(LocalDateTime.now()));
+            topup.setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
+
+            Topup savedTopup = topupCommandRepository.save(topup);
+
+            Saldo saldo = saldoQueryRepository.findByCardNumber(req.getCardNumber())
+                    .orElseThrow(() -> {
+                        log.error("❌ Saldo not found for card: {}", req.getCardNumber());
+                        topupCommandRepository.updateTopupStatus(savedTopup.getTopupId(), "FAILED");
+                        return new ResourceNotFoundException("Saldo not found");
+                    });
+
+            int newBalance = saldo.getTotalBalance() + req.getTopupAmount();
+            saldo.setTotalBalance(newBalance);
             saldoCommandRepository.updateBalanceByCardNumber(saldo.getCardNumber(), newBalance);
+
+            savedTopup.setStatus(Status.SUCCESS);
+            savedTopup.setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
+            topupCommandRepository.save(savedTopup);
+
+            TopupResponse response = TopupResponse.from(savedTopup);
+
+            log.info("✅ CreateTopup completed: card={} topup_amount={} new_balance={}",
+                    req.getCardNumber(), req.getTopupAmount(), newBalance);
+
+            return ApiResponse.<TopupResponse>builder()
+                    .status("success")
+                    .data(response)
+                    .message("Topup created successfully for card=" + req.getCardNumber())
+                    .build();
         } catch (Exception e) {
-            log.error("❌ Failed to update saldo", e);
-            topupCommandRepository.updateTopupStatus(savedTopup.getTopupId(), "FAILED");
-            throw new ResourceNotFoundException("Failed to update saldo");
+            log.error("💥 Failed to create topup for card={}", req.getCardNumber(), e);
+            return ApiResponse.<TopupResponse>builder()
+                    .status("error")
+                    .data(null)
+                    .message("Failed to create topup for card=" + req.getCardNumber())
+                    .build();
         }
-
-        savedTopup.setStatus(Status.SUCCESS);
-        savedTopup.setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
-        topupCommandRepository.save(savedTopup);
-
-        TopupResponse response = TopupResponse.from(savedTopup);
-
-        log.info("✅ CreateTopup completed: card={} topup_amount={} new_balance={}",
-                req.getCardNumber(), req.getTopupAmount(), newBalance);
-
-        return ApiResponse.<TopupResponse>builder().status("success").message("Topup berhasil diproses").data(response)
-                .build();
     }
 
     @Override
     public ApiResponse<TopupResponse> update(UpdateTopupRequest req) {
         log.info("🚀 Starting UpdateTopup: {}", req);
 
-        validateRequest(req);
-
-        Integer topupId = req.getTopupId();
-        if (topupId == null) {
-            log.error("topup_id is required");
-            return new ApiResponse<>("error", "topup_id is required", null);
-        }
-
-        cardQueryRepository.findCardByCardNumber(req.getCardNumber())
-                .orElseGet(() -> {
-                    log.error("❌ Card not found: {}", req.getCardNumber());
-                    topupCommandRepository.updateTopupStatus(topupId.longValue(), Status.FAILED.toString());
-                    throw new ResourceNotFoundException("Card not found");
-                });
-
-        Topup existingTopup = topupQueryRepository.findById(topupId.longValue())
-                .orElseThrow(() -> {
-                    log.error("❌ Topup {} not found", topupId);
-                    topupCommandRepository.updateTopupStatus(topupId.longValue(), Status.FAILED.toString());
-                    return new ResourceNotFoundException("Topup not found");
-                });
-
-        int difference = req.getTopupAmount() - existingTopup.getTopupAmount();
-
-        existingTopup.setTopupAmount(req.getTopupAmount());
-        existingTopup.setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
         try {
+            validateRequest(req);
+
+            Integer topupId = req.getTopupId();
+            if (topupId == null) {
+                log.error("topup_id is required");
+                return ApiResponse.<TopupResponse>builder().status("error").data(null).build();
+            }
+
+            cardQueryRepository.findCardByCardNumber(req.getCardNumber())
+                    .orElseThrow(() -> {
+                        log.error("❌ Card not found: {}", req.getCardNumber());
+                        topupCommandRepository.updateTopupStatus(topupId.longValue(), Status.FAILED.toString());
+                        return new ResourceNotFoundException("Card not found");
+                    });
+
+            Topup existingTopup = topupQueryRepository.findById(topupId.longValue())
+                    .orElseThrow(() -> {
+                        log.error("❌ Topup {} not found", topupId);
+                        topupCommandRepository.updateTopupStatus(topupId.longValue(), Status.FAILED.toString());
+                        return new ResourceNotFoundException("Topup not found");
+                    });
+
+            int difference = req.getTopupAmount() - existingTopup.getTopupAmount();
+            existingTopup.setTopupAmount(req.getTopupAmount());
+            existingTopup.setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
             topupCommandRepository.save(existingTopup);
-        } catch (Exception e) {
-            log.error("❌ Failed to update topup", e);
-            topupCommandRepository.updateTopupStatus(topupId.longValue(), Status.FAILED.toString());
-            throw new ResourceNotFoundException("Failed to update topup");
-        }
 
-        Saldo saldo = saldoQueryRepository.findByCardNumber(req.getCardNumber())
-                .orElseThrow(() -> {
-                    log.error("❌ Saldo not found for card: {}", req.getCardNumber());
-                    topupCommandRepository.updateTopupStatus(topupId.longValue(), Status.FAILED.toString());
-                    throw new ResourceNotFoundException("Saldo not found");
-                });
+            Saldo saldo = saldoQueryRepository.findByCardNumber(req.getCardNumber())
+                    .orElseThrow(() -> {
+                        log.error("❌ Saldo not found for card: {}", req.getCardNumber());
+                        topupCommandRepository.updateTopupStatus(topupId.longValue(), Status.FAILED.toString());
+                        return new ResourceNotFoundException("Saldo not found");
+                    });
 
-        int newBalance = saldo.getTotalBalance() + difference;
-        saldo.setTotalBalance(newBalance);
-        try {
+            int newBalance = saldo.getTotalBalance() + difference;
+            saldo.setTotalBalance(newBalance);
             saldoCommandRepository.updateBalanceByCardNumber(saldo.getCardNumber(), newBalance);
-        } catch (Exception e) {
-            log.error("❌ Failed to update saldo", e);
-            existingTopup.setTopupAmount(existingTopup.getTopupAmount() - difference);
+
+            existingTopup.setStatus(Status.SUCCESS);
+            existingTopup.setTopupMethod(req.getTopupMethod());
+            existingTopup.setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
             topupCommandRepository.save(existingTopup);
-            topupCommandRepository.updateTopupStatus(topupId.longValue(), Status.FAILED.toString());
-            throw new ResourceNotFoundException("Failed to update saldo");
+
+            TopupResponse response = TopupResponse.from(existingTopup);
+            log.info("✅ UpdateTopup completed: card={} topup_id={} new_amount={} new_balance={}",
+                    req.getCardNumber(), topupId, req.getTopupAmount(), newBalance);
+
+            return ApiResponse.<TopupResponse>builder()
+                    .status("success")
+                    .data(response)
+                    .message("Topup updated successfully for card=" + req.getCardNumber())
+                    .build();
+        } catch (Exception e) {
+            log.error("💥 Failed to update topup for card={}", req.getCardNumber(), e);
+            return ApiResponse.<TopupResponse>builder()
+                    .status("error")
+                    .data(null)
+                    .message("Failed to update topup for card=" + req.getCardNumber())
+                    .build();
         }
-
-        existingTopup.setStatus(Status.SUCCESS);
-        existingTopup.setTopupMethod(req.getTopupMethod());
-        existingTopup.setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
-        topupCommandRepository.save(existingTopup);
-
-        TopupResponse response = TopupResponse.from(existingTopup);
-
-        log.info("✅ UpdateTopup completed: card={} topup_id={} new_amount={} new_balance={}",
-                req.getCardNumber(), topupId, req.getTopupAmount(), newBalance);
-
-        return ApiResponse.<TopupResponse>builder().status("success")
-                .message("Topup berhasil diperbarui").data(response)
-                .build();
     }
 
     @Override
     public ApiResponse<TopupResponseDeleteAt> trashed(Integer topupId) {
         log.info("🗑️ Trashing topup id={}", topupId);
-
         try {
             Topup topup = topupCommandRepository.trashed(topupId.longValue());
             return ApiResponse.<TopupResponseDeleteAt>builder()
                     .status("success")
-                    .message("🗑️ Topup trashed successfully!")
                     .data(TopupResponseDeleteAt.from(topup))
+                    .message("Trashed topup id=" + topupId)
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to trash topup id={}", topupId, e);
-            throw new ResourceNotFoundException("Failed to trash topup", e);
+            return ApiResponse.<TopupResponseDeleteAt>builder()
+                    .status("error")
+                    .data(null)
+                    .message("Failed to trash topup id=" + topupId)
+                    .build();
         }
     }
 
     @Override
     public ApiResponse<TopupResponseDeleteAt> restore(Integer topupId) {
         log.info("♻️ Restoring topup id={}", topupId);
-
         try {
             Topup topup = topupCommandRepository.restore(topupId.longValue());
             return ApiResponse.<TopupResponseDeleteAt>builder()
                     .status("success")
-                    .message("♻️ Topup restored successfully!")
                     .data(TopupResponseDeleteAt.from(topup))
+                    .message("Restored topup id=" + topupId)
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to restore topup id={}", topupId, e);
-            throw new ResourceNotFoundException("Failed to restore topup", e);
+            return ApiResponse.<TopupResponseDeleteAt>builder()
+                    .status("error")
+                    .data(null)
+                    .message("Failed to restore topup id=" + topupId)
+                    .build();
         }
     }
 
     @Override
     public ApiResponse<Boolean> deletePermanent(Integer topupId) {
         log.info("🧨 Permanently deleting topup id={}", topupId);
-
         try {
             topupCommandRepository.deletePermanent(topupId.longValue());
-            return ApiResponse.<Boolean>builder()
-                    .status("success")
-                    .message("🧨 Topup permanently deleted!")
-                    .data(true)
+            return ApiResponse.<Boolean>builder().status("success").data(true).message("Deleted topup id=" + topupId)
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to permanently delete topup id={}", topupId, e);
-            throw new ResourceNotFoundException("Failed to permanently delete topup", e);
+            return ApiResponse.<Boolean>builder().status("error").data(false)
+                    .message("Failed to delete topup id=" + topupId).build();
         }
     }
 
     @Override
     public ApiResponse<Boolean> restoreAll() {
         log.info("🔄 Restoring ALL trashed topups");
-
         try {
             topupCommandRepository.restoreAllDeleted();
-            return ApiResponse.<Boolean>builder()
-                    .status("success")
-                    .message("🔄 All topups restored successfully!")
-                    .data(true)
+            return ApiResponse.<Boolean>builder().status("success").data(true).message("Restored all trashed topups")
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to restore all topups", e);
-            throw new ResourceNotFoundException("Failed to restore all topups", e);
+            return ApiResponse.<Boolean>builder().status("error").data(false).message("Failed to restore all topups")
+                    .build();
         }
     }
 
     @Override
     public ApiResponse<Boolean> deleteAll() {
         log.info("💣 Permanently deleting ALL trashed topups");
-
         try {
             topupCommandRepository.deleteAllDeleted();
-            return ApiResponse.<Boolean>builder()
-                    .status("success")
-                    .message("💣 All topups permanently deleted!")
-                    .data(true)
+            return ApiResponse.<Boolean>builder().status("success").data(true).message("Deleted all trashed topups")
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to delete all topups", e);
-            throw new ResourceNotFoundException("Failed to delete all topups", e);
+            return ApiResponse.<Boolean>builder().status("error").data(false).message("Failed to delete all topups")
+                    .build();
         }
     }
 
@@ -274,7 +258,7 @@ public class TopupCommandImplService implements TopupCommandService {
                 sb.append(violation.getPropertyPath()).append(": ").append(violation.getMessage()).append("; ");
             }
             log.error("Validation failed: {}", sb.toString());
-            throw new ConstraintViolationException("Validation failed: " + sb, violations);
+            throw new ConstraintViolationException("Validation failed", violations);
         }
     }
 }

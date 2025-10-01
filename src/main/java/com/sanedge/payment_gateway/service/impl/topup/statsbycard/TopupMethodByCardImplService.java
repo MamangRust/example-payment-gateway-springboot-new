@@ -1,31 +1,27 @@
 package com.sanedge.payment_gateway.service.impl.topup.statsbycard;
 
+import java.util.Collections;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.sanedge.payment_gateway.domain.requests.topup.stats.YearMonthMethod;
 import com.sanedge.payment_gateway.domain.responses.api.ApiResponse;
 import com.sanedge.payment_gateway.domain.responses.topup.stats.method.TopupMonthMethodResponse;
 import com.sanedge.payment_gateway.domain.responses.topup.stats.method.TopupYearlyMethodResponse;
-import com.sanedge.payment_gateway.exception.ResourceNotFoundException;
 import com.sanedge.payment_gateway.models.topup.TopupMonthMethod;
 import com.sanedge.payment_gateway.models.topup.TopupYearMethod;
 import com.sanedge.payment_gateway.repository.topup.statsbycard.TopupMethodByCardRepository;
 import com.sanedge.payment_gateway.service.topup.stats.method.TopupMethodByCardService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class TopupMethodByCardImplService implements TopupMethodByCardService {
-    private TopupMethodByCardRepository topupMethodByCardRepository;
-
-    @Autowired
-    public TopupMethodByCardImplService(TopupMethodByCardRepository topupMethodByCardRepository) {
-        this.topupMethodByCardRepository = topupMethodByCardRepository;
-    }
+    private final TopupMethodByCardRepository topupMethodByCardRepository;
 
     @Override
     public ApiResponse<List<TopupMonthMethodResponse>> findMonthlyMethods(YearMonthMethod req) {
@@ -37,9 +33,8 @@ public class TopupMethodByCardImplService implements TopupMethodByCardService {
         validateYear(year);
 
         try {
-            List<TopupMonthMethod> monthlyMethods = topupMethodByCardRepository.findMonthlyTopupMethodsByCard(
-                    cardNumber,
-                    year);
+            List<TopupMonthMethod> monthlyMethods = topupMethodByCardRepository
+                    .findMonthlyTopupMethodsByCard(cardNumber, year);
 
             log.info("✅ Retrieved {} monthly topup methods for card={} year={}", monthlyMethods.size(), cardNumber,
                     year);
@@ -50,12 +45,16 @@ public class TopupMethodByCardImplService implements TopupMethodByCardService {
 
             return ApiResponse.<List<TopupMonthMethodResponse>>builder()
                     .status("success")
-                    .message("Monthly topup methods retrieved successfully!")
                     .data(response)
+                    .message("Successfully fetched monthly topup methods for card=" + cardNumber)
                     .build();
         } catch (Exception e) {
-            log.error("❌ Failed to fetch monthly topup methods for card={} year={}", cardNumber, year, e);
-            throw new ResourceNotFoundException("Failed to fetch monthly topup methods", e);
+            log.error("💥 Failed to fetch monthly topup methods for card={} year={}", cardNumber, year, e);
+            return ApiResponse.<List<TopupMonthMethodResponse>>builder()
+                    .status("error")
+                    .data(Collections.emptyList())
+                    .message("Failed to fetch monthly topup methods for card=" + cardNumber)
+                    .build();
         }
     }
 
@@ -69,8 +68,8 @@ public class TopupMethodByCardImplService implements TopupMethodByCardService {
         validateYear(year);
 
         try {
-            List<TopupYearMethod> yearlyMethods = topupMethodByCardRepository
-                    .findYearlyTopupMethodsByCardId(cardNumber, year);
+            List<TopupYearMethod> yearlyMethods = topupMethodByCardRepository.findYearlyTopupMethodsByCardId(cardNumber,
+                    year);
 
             log.info("✅ Retrieved {} yearly topup methods for card={} until year={}", yearlyMethods.size(), cardNumber,
                     year);
@@ -81,12 +80,16 @@ public class TopupMethodByCardImplService implements TopupMethodByCardService {
 
             return ApiResponse.<List<TopupYearlyMethodResponse>>builder()
                     .status("success")
-                    .message("Yearly topup methods retrieved successfully!")
                     .data(response)
+                    .message("Successfully fetched yearly topup methods for card=" + cardNumber)
                     .build();
         } catch (Exception e) {
-            log.error("❌ Failed to fetch yearly topup methods for card={} until year={}", cardNumber, year, e);
-            throw new ResourceNotFoundException("Failed to fetch yearly topup methods", e);
+            log.error("💥 Failed to fetch yearly topup methods for card={} until year={}", cardNumber, year, e);
+            return ApiResponse.<List<TopupYearlyMethodResponse>>builder()
+                    .status("error")
+                    .data(Collections.emptyList())
+                    .message("Failed to fetch yearly topup methods for card=" + cardNumber)
+                    .build();
         }
     }
 

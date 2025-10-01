@@ -2,7 +2,6 @@ package com.sanedge.payment_gateway.controllers;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,7 +42,10 @@ import com.sanedge.payment_gateway.service.topup.stats.method.TopupMethodService
 import com.sanedge.payment_gateway.service.topup.stats.status.TopupStatusByCardService;
 import com.sanedge.payment_gateway.service.topup.stats.status.TopupStatusService;
 
+import lombok.RequiredArgsConstructor;
+
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/topups")
 public class TopupController {
 
@@ -57,26 +59,6 @@ public class TopupController {
     private final TopupAmountByCardService topupAmountByCardService;
     private final TopupMethodByCardService topupMethodByCardService;
     private final TopupStatusByCardService topupStatusByCardService;
-
-    @Autowired
-    public TopupController(
-            TopupQueryService topupQueryService,
-            TopupCommandService topupCommandService,
-            TopupAmountService topupAmountService,
-            TopupMethodService topupMethodService,
-            TopupStatusService topupStatusService,
-            TopupAmountByCardService topupAmountByCardService,
-            TopupMethodByCardService topupMethodByCardService,
-            TopupStatusByCardService topupStatusByCardService) {
-        this.topupQueryService = topupQueryService;
-        this.topupCommandService = topupCommandService;
-        this.topupAmountService = topupAmountService;
-        this.topupMethodService = topupMethodService;
-        this.topupStatusService = topupStatusService;
-        this.topupAmountByCardService = topupAmountByCardService;
-        this.topupMethodByCardService = topupMethodByCardService;
-        this.topupStatusByCardService = topupStatusByCardService;
-    }
 
     @GetMapping
     public ResponseEntity<ApiResponsePagination<List<TopupResponse>>> findAll(

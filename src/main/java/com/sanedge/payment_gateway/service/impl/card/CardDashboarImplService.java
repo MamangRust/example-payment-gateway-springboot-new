@@ -1,6 +1,5 @@
 package com.sanedge.payment_gateway.service.impl.card;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.sanedge.payment_gateway.domain.responses.api.ApiResponse;
@@ -10,21 +9,15 @@ import com.sanedge.payment_gateway.repository.card.dashboard.CardDashboardByCard
 import com.sanedge.payment_gateway.repository.card.dashboard.CardDashboardRepository;
 import com.sanedge.payment_gateway.service.card.CardDashboardService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class CardDashboarImplService implements CardDashboardService {
     private CardDashboardRepository cardDashboardRepository;
     private CardDashboardByCardRepository cardDashboardByCardRepository;
-
-    @Autowired
-    public CardDashboarImplService(
-            CardDashboardRepository cardDashboardRepository,
-            CardDashboardByCardRepository cardDashboardByCardRepository) {
-        this.cardDashboardRepository = cardDashboardRepository;
-        this.cardDashboardByCardRepository = cardDashboardByCardRepository;
-    }
 
     @Override
     public ApiResponse<CardDashboard> dashboard() {

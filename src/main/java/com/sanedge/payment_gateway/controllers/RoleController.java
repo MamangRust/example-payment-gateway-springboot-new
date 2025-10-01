@@ -2,7 +2,6 @@ package com.sanedge.payment_gateway.controllers;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,18 +23,15 @@ import com.sanedge.payment_gateway.domain.responses.role.RoleResponseDeleteAt;
 import com.sanedge.payment_gateway.service.role.RoleCommandService;
 import com.sanedge.payment_gateway.service.role.RoleQueryService;
 
+import lombok.RequiredArgsConstructor;
+
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/roles")
 public class RoleController {
 
     private final RoleQueryService roleQueryService;
     private final RoleCommandService roleCommandService;
-
-    @Autowired
-    public RoleController(RoleQueryService roleQueryService, RoleCommandService roleCommandService) {
-        this.roleQueryService = roleQueryService;
-        this.roleCommandService = roleCommandService;
-    }
 
     @GetMapping
     public ResponseEntity<ApiResponsePagination<List<RoleResponse>>> findAllRoles(

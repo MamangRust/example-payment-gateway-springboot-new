@@ -2,37 +2,32 @@ package com.sanedge.payment_gateway.service.impl.withdraw.stats;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.sanedge.payment_gateway.domain.responses.api.ApiResponse;
 import com.sanedge.payment_gateway.domain.responses.withdraw.stats.amount.WithdrawMonthlyAmountResponse;
 import com.sanedge.payment_gateway.domain.responses.withdraw.stats.amount.WithdrawYearlyAmountResponse;
-import com.sanedge.payment_gateway.exception.ResourceNotFoundException;
 import com.sanedge.payment_gateway.models.withdraw.WithdrawMonthlyAmount;
 import com.sanedge.payment_gateway.models.withdraw.WithdrawYearlyAmount;
 import com.sanedge.payment_gateway.repository.withdraw.stats.WithdrawAmountRepository;
 import com.sanedge.payment_gateway.service.withdraw.stats.amount.WithdrawAmountService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class WithdrawAmountImplService implements WithdrawAmountService {
-    private WithdrawAmountRepository withdrawAmountRepository;
 
-    @Autowired
-    public WithdrawAmountImplService(WithdrawAmountRepository withdrawAmountRepository) {
-        this.withdrawAmountRepository = withdrawAmountRepository;
-    }
+    private final WithdrawAmountRepository withdrawAmountRepository;
 
     @Override
     public ApiResponse<List<WithdrawMonthlyAmountResponse>> findMonthlyWithdraws(Integer year) {
         log.info("📊 Fetching monthly withdraw amounts for year={}", year);
 
-        validateYear(year);
-
         try {
+            validateYear(year);
 
             List<WithdrawMonthlyAmount> amounts = withdrawAmountRepository.findMonthlyWithdraws(year);
 
@@ -48,9 +43,21 @@ public class WithdrawAmountImplService implements WithdrawAmountService {
                     .data(response)
                     .build();
 
+        } catch (IllegalArgumentException e) {
+            log.warn("⚠️ Invalid input year={}", year);
+            return ApiResponse.<List<WithdrawMonthlyAmountResponse>>builder()
+                    .status("error")
+                    .message("Invalid year provided")
+                    .data(null)
+                    .build();
+
         } catch (Exception e) {
             log.error("❌ Failed to fetch monthly withdraw amounts for year={}", year, e);
-            throw new ResourceNotFoundException("Failed to fetch monthly withdraw amounts", e);
+            return ApiResponse.<List<WithdrawMonthlyAmountResponse>>builder()
+                    .status("error")
+                    .message("Failed to retrieve monthly withdraw amounts")
+                    .data(null)
+                    .build();
         }
     }
 
@@ -58,9 +65,9 @@ public class WithdrawAmountImplService implements WithdrawAmountService {
     public ApiResponse<List<WithdrawYearlyAmountResponse>> findYearlyWithdraws(Integer year) {
         log.info("📊 Fetching yearly withdraw amounts until year={}", year);
 
-        validateYear(year);
-
         try {
+            validateYear(year);
+
             List<WithdrawYearlyAmount> amounts = withdrawAmountRepository.findYearlyWithdraws(year);
 
             log.info("✅ Retrieved {} yearly withdraw amount records until year={}", amounts.size(), year);
@@ -75,15 +82,26 @@ public class WithdrawAmountImplService implements WithdrawAmountService {
                     .data(response)
                     .build();
 
+        } catch (IllegalArgumentException e) {
+            log.warn("⚠️ Invalid input year={}", year);
+            return ApiResponse.<List<WithdrawYearlyAmountResponse>>builder()
+                    .status("error")
+                    .message("Invalid year provided")
+                    .data(null)
+                    .build();
+
         } catch (Exception e) {
             log.error("❌ Failed to fetch yearly withdraw amounts until year={}", year, e);
-            throw new ResourceNotFoundException("Failed to fetch yearly withdraw amounts", e);
+            return ApiResponse.<List<WithdrawYearlyAmountResponse>>builder()
+                    .status("error")
+                    .message("Failed to retrieve yearly withdraw amounts")
+                    .data(null)
+                    .build();
         }
     }
 
     private void validateYear(Integer year) {
         if (year == null || year < 1 || year > 9999) {
-            log.error("❌ Invalid year: {}", year);
             throw new IllegalArgumentException("Invalid year");
         }
     }

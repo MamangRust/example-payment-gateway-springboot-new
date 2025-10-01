@@ -2,7 +2,6 @@ package com.sanedge.payment_gateway.config;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -25,21 +24,20 @@ import com.sanedge.payment_gateway.security.AuthTokenEntryPoint;
 import com.sanedge.payment_gateway.security.AuthTokenFilter;
 import com.sanedge.payment_gateway.service.impl.UserDetailImplService;
 
+import lombok.RequiredArgsConstructor;
+
 @Configuration
+@RequiredArgsConstructor
 @EnableMethodSecurity
 public class SecurityConfig {
 
-        @Autowired
-        UserDetailImplService userService;
+        private final UserDetailImplService userService;
 
-        @Autowired
-        private AuthTokenEntryPoint unauthorizedHandler;
+        private final AuthTokenEntryPoint unauthorizedHandler;
 
-        @Autowired
-        private AuthAccessDenied authAccessDenied;
+        private final AuthAccessDenied authAccessDenied;
 
-        @Autowired
-        private AuthTokenFilter authTokenFilter;
+        private final AuthTokenFilter authTokenFilter;
 
         private static final String[] PUBLIC_ENDPOINTS = {
                         "/api/test/**",
@@ -97,7 +95,7 @@ public class SecurityConfig {
                 configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
                 configuration.setAllowedHeaders(List.of("*"));
                 configuration.setAllowCredentials(true);
-                configuration.setExposedHeaders(List.of("Authorization")); // Expose Authorization header
+                configuration.setExposedHeaders(List.of("Authorization"));
 
                 var source = new UrlBasedCorsConfigurationSource();
                 source.registerCorsConfiguration("/**", configuration);

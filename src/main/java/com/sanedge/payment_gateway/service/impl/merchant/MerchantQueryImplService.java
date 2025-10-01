@@ -1,5 +1,6 @@
 package com.sanedge.payment_gateway.service.impl.merchant;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -23,7 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 public class MerchantQueryImplService implements MerchantQueryService {
-        private MerchantQueryRepository merchantQueryRepository;
+        private final MerchantQueryRepository merchantQueryRepository;
 
         public MerchantQueryImplService(MerchantQueryRepository merchantQueryRepository) {
                 this.merchantQueryRepository = merchantQueryRepository;
@@ -31,149 +32,192 @@ public class MerchantQueryImplService implements MerchantQueryService {
 
         @Override
         public ApiResponsePagination<List<MerchantResponse>> findAll(FindAllMerchants req) {
-                int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
-                int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
-                String keyword = (req.getSearch() != null && !req.getSearch().isEmpty()) ? req.getSearch() : "";
+                try {
+                        int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
+                        int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
+                        String keyword = (req.getSearch() != null && !req.getSearch().isEmpty()) ? req.getSearch() : "";
 
-                log.info("🔍 Searching all merchants | Page: {}, Size: {}, Search: {}", page + 1, pageSize,
-                                keyword.isEmpty() ? "None" : keyword);
+                        log.info("🔍 Searching all merchants | Page: {}, Size: {}, Search: {}", page + 1, pageSize,
+                                        keyword.isEmpty() ? "None" : keyword);
 
-                Pageable pageable = PageRequest.of(page, pageSize);
-                Page<Merchant> merchantPage = merchantQueryRepository.findMerchants(keyword, pageable);
+                        Pageable pageable = PageRequest.of(page, pageSize);
+                        Page<Merchant> merchantPage = merchantQueryRepository.findMerchants(keyword, pageable);
 
-                List<MerchantResponse> merchantResponses = merchantPage.getContent()
-                                .stream()
-                                .map(MerchantResponse::from)
-                                .toList();
+                        List<MerchantResponse> merchantResponses = merchantPage.getContent()
+                                        .stream()
+                                        .map(MerchantResponse::from)
+                                        .toList();
 
-                log.info("✅ Found {} merchants", merchantResponses.size());
+                        log.info("✅ Found {} merchants", merchantResponses.size());
 
-                return ApiResponsePagination.<List<MerchantResponse>>builder()
-                                .status("success")
-                                .message("Merchants retrieved successfully")
-                                .data(merchantResponses)
-                                .pagination(PaginationMeta.fromSpringPage(merchantPage))
-                                .build();
+                        return ApiResponsePagination.<List<MerchantResponse>>builder()
+                                        .status("success")
+                                        .data(merchantResponses)
+                                        .message("Found " + merchantResponses.size() + " merchants")
+                                        .pagination(PaginationMeta.fromSpringPage(merchantPage))
+                                        .build();
+
+                } catch (Exception e) {
+                        log.error("💥 Failed to retrieve all merchants", e);
+                        return ApiResponsePagination.<List<MerchantResponse>>builder()
+                                        .status("error")
+                                        .data(Collections.emptyList())
+                                        .message("Failed to retrieve all merchants")
+                                        .pagination(null)
+                                        .build();
+                }
         }
 
         @Override
         public ApiResponsePagination<List<MerchantResponseDeleteAt>> findByActive(FindAllMerchants req) {
-                int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
-                int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
-                String keyword = (req.getSearch() != null && !req.getSearch().isEmpty()) ? req.getSearch() : "";
+                try {
+                        int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
+                        int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
+                        String keyword = (req.getSearch() != null && !req.getSearch().isEmpty()) ? req.getSearch() : "";
 
-                log.info("🔍 Searching active merchants | Page: {}, Size: {}, Search: {}", page + 1, pageSize,
-                                keyword.isEmpty() ? "None" : keyword);
+                        log.info("🔍 Searching active merchants | Page: {}, Size: {}, Search: {}", page + 1, pageSize,
+                                        keyword.isEmpty() ? "None" : keyword);
 
-                Pageable pageable = PageRequest.of(page, pageSize);
-                Page<Merchant> merchantPage = merchantQueryRepository.findActiveMerchants(keyword, pageable);
+                        Pageable pageable = PageRequest.of(page, pageSize);
+                        Page<Merchant> merchantPage = merchantQueryRepository.findActiveMerchants(keyword, pageable);
 
-                List<MerchantResponseDeleteAt> merchantResponses = merchantPage.getContent()
-                                .stream()
-                                .map(MerchantResponseDeleteAt::from)
-                                .toList();
+                        List<MerchantResponseDeleteAt> merchantResponses = merchantPage.getContent()
+                                        .stream()
+                                        .map(MerchantResponseDeleteAt::from)
+                                        .toList();
 
-                log.info("✅ Found {} active merchants", merchantResponses.size());
+                        log.info("✅ Found {} active merchants", merchantResponses.size());
 
-                return ApiResponsePagination.<List<MerchantResponseDeleteAt>>builder()
-                                .status("success")
-                                .message("Active merchants retrieved successfully")
-                                .data(merchantResponses)
-                                .pagination(PaginationMeta.fromSpringPage(merchantPage))
-                                .build();
+                        return ApiResponsePagination.<List<MerchantResponseDeleteAt>>builder()
+                                        .status("success")
+                                        .data(merchantResponses)
+                                        .message("Found " + merchantResponses.size() + " active merchants")
+                                        .pagination(PaginationMeta.fromSpringPage(merchantPage))
+                                        .build();
 
+                } catch (Exception e) {
+                        log.error("💥 Failed to retrieve active merchants", e);
+                        return ApiResponsePagination.<List<MerchantResponseDeleteAt>>builder()
+                                        .status("error")
+                                        .data(Collections.emptyList())
+                                        .message("Failed to retrieve active merchants")
+                                        .pagination(null)
+                                        .build();
+                }
         }
 
         @Override
         public ApiResponsePagination<List<MerchantResponseDeleteAt>> findByTrashed(FindAllMerchants req) {
-                int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
-                int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
-                String keyword = (req.getSearch() != null && !req.getSearch().isEmpty()) ? req.getSearch() : "";
+                try {
+                        int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
+                        int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
+                        String keyword = (req.getSearch() != null && !req.getSearch().isEmpty()) ? req.getSearch() : "";
 
-                log.info("🔍 Searching trashed merchants | Page: {}, Size: {}, Search: {}", page + 1, pageSize,
-                                keyword.isEmpty() ? "None" : keyword);
+                        log.info("🔍 Searching trashed merchants | Page: {}, Size: {}, Search: {}", page + 1, pageSize,
+                                        keyword.isEmpty() ? "None" : keyword);
 
-                Pageable pageable = PageRequest.of(page, pageSize);
-                Page<Merchant> merchantPage = merchantQueryRepository.findTrashedMerchants(keyword, pageable);
+                        Pageable pageable = PageRequest.of(page, pageSize);
+                        Page<Merchant> merchantPage = merchantQueryRepository.findTrashedMerchants(keyword, pageable);
 
-                List<MerchantResponseDeleteAt> merchantResponses = merchantPage.getContent()
-                                .stream()
-                                .map(MerchantResponseDeleteAt::from)
-                                .toList();
+                        List<MerchantResponseDeleteAt> merchantResponses = merchantPage.getContent()
+                                        .stream()
+                                        .map(MerchantResponseDeleteAt::from)
+                                        .toList();
 
-                log.info("✅ Found {} trashed merchants", merchantResponses.size());
+                        log.info("✅ Found {} trashed merchants", merchantResponses.size());
 
-                return ApiResponsePagination.<List<MerchantResponseDeleteAt>>builder()
-                                .status("success")
-                                .message("Trashed merchants retrieved successfully")
-                                .data(merchantResponses)
-                                .pagination(PaginationMeta.fromSpringPage(merchantPage))
-                                .build();
+                        return ApiResponsePagination.<List<MerchantResponseDeleteAt>>builder()
+                                        .status("success")
+                                        .data(merchantResponses)
+                                        .message("Found " + merchantResponses.size() + " trashed merchants")
+                                        .pagination(PaginationMeta.fromSpringPage(merchantPage))
+                                        .build();
+
+                } catch (Exception e) {
+                        log.error("💥 Failed to retrieve trashed merchants", e);
+                        return ApiResponsePagination.<List<MerchantResponseDeleteAt>>builder()
+                                        .status("error")
+                                        .data(Collections.emptyList())
+                                        .message("Failed to retrieve trashed merchants")
+                                        .pagination(null)
+                                        .build();
+                }
         }
 
         @Override
         public ApiResponse<MerchantResponse> findById(Integer merchantId) {
                 log.info("🔍 Finding merchant by ID: {}", merchantId);
-
                 try {
                         Merchant merchant = merchantQueryRepository.findMerchantById(merchantId.longValue())
-                                        .orElseThrow(() -> new ResourceNotFoundException(
-                                                        "Merchant not found with id: " + merchantId));
+                                        .orElseThrow(() -> {
+                                                log.error("❌ Merchant not found with id {}", merchantId);
+                                                return new ResourceNotFoundException("❌ Merchant not found with id");
+                                        });
 
                         return ApiResponse.<MerchantResponse>builder()
                                         .status("success")
-                                        .message("Merchant retrieved successfully")
                                         .data(MerchantResponse.from(merchant))
+                                        .message("Found merchant with id " + merchantId)
                                         .build();
 
                 } catch (Exception e) {
                         log.error("💥 Failed to find merchant by id={}", merchantId, e);
-                        throw new ResourceNotFoundException("Failed to retrieve merchant by ID", e);
+                        return ApiResponse.<MerchantResponse>builder()
+                                        .status("error")
+                                        .data(null)
+                                        .message("Failed to find merchant with id " + merchantId)
+                                        .build();
                 }
         }
 
         @Override
         public ApiResponse<MerchantResponse> findByApiKey(String apiKey) {
                 log.info("🔑 Finding merchant by API key: {}", apiKey);
-
                 try {
                         Merchant merchant = merchantQueryRepository.findByApiKey(apiKey)
-                                        .orElseThrow(() -> new ResourceNotFoundException(
-                                                        "Merchant not found with API key: " + apiKey));
+                                        .orElseThrow(() -> {
+                                                log.error("❌ Merchant not found with API key {}", apiKey);
+                                                return new ResourceNotFoundException("Merchant not found with API key");
+                                        });
 
                         return ApiResponse.<MerchantResponse>builder()
                                         .status("success")
-                                        .message("Merchant retrieved successfully by API key")
                                         .data(MerchantResponse.from(merchant))
+                                        .message("Found merchant with API key")
                                         .build();
 
                 } catch (Exception e) {
                         log.error("💥 Failed to find merchant by apiKey={}", apiKey, e);
-                        throw new ResourceNotFoundException("Failed to retrieve merchant by API key", e);
+                        return ApiResponse.<MerchantResponse>builder()
+                                        .status("error")
+                                        .data(null)
+                                        .message("Failed to find merchant with API key")
+                                        .build();
                 }
         }
 
         @Override
         public ApiResponse<List<MerchantResponse>> findByUserId(Integer userId) {
                 log.info("👤 Finding merchants by userId: {}", userId);
-
                 try {
                         List<Merchant> merchants = merchantQueryRepository.findByUserId(userId.longValue());
-
                         List<MerchantResponse> responses = merchants.stream()
                                         .map(MerchantResponse::from)
                                         .toList();
 
                         return ApiResponse.<List<MerchantResponse>>builder()
                                         .status("success")
-                                        .message("Merchants retrieved successfully by userId")
                                         .data(responses)
+                                        .message("Found " + responses.size() + " merchants")
                                         .build();
 
                 } catch (Exception e) {
                         log.error("💥 Failed to find merchants by userId={}", userId, e);
-                        throw new ResourceNotFoundException("Failed to retrieve merchants by userId", e);
+                        return ApiResponse.<List<MerchantResponse>>builder()
+                                        .status("error")
+                                        .data(Collections.emptyList())
+                                        .message("Failed to find merchants with userId " + userId)
+                                        .build();
                 }
         }
-
 }

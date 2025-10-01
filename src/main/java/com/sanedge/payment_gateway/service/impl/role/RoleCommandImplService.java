@@ -4,7 +4,6 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.Set;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.sanedge.payment_gateway.domain.requests.role.CreateRoleRequest;
@@ -21,167 +20,190 @@ import com.sanedge.payment_gateway.service.role.RoleCommandService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class RoleCommandImplService implements RoleCommandService {
 
-    private RoleQueryRepository roleQueryRepository;
-    private RoleCommandRepository roleCommandRepository;
-    private Validator validator;
-
-    @Autowired
-    public RoleCommandImplService(RoleQueryRepository roleQueryRepository,
-            RoleCommandRepository roleCommandRepository,
-            Validator validator) {
-        this.roleQueryRepository = roleQueryRepository;
-        this.roleCommandRepository = roleCommandRepository;
-        this.validator = validator;
-    }
+    private final RoleQueryRepository roleQueryRepository;
+    private final RoleCommandRepository roleCommandRepository;
+    private final Validator validator;
 
     @Override
     public ApiResponse<RoleResponse> create(CreateRoleRequest request) {
-        validateRequest(request);
+        try {
+            validateRequest(request);
+            log.info("🆕 Creating role name={}", request.getName());
 
-        log.info("🆕 Creating role name={}", request.getName());
+            roleQueryRepository.findByRoleName(request.getName())
+                    .ifPresent(r -> {
+                        log.warn("❌ Role creation failed. Role name '{}' already exists", request.getName());
+                        throw new IllegalArgumentException("Role already exists");
+                    });
 
-        roleQueryRepository.findByRoleName(request.getName())
-                .ifPresent(r -> {
-                    log.warn("❌ Role creation failed. Role name '{}' already exists", request.getName());
-                    throw new IllegalArgumentException("Role with name '" + request.getName() + "' already exists");
-                });
+            Role role = new Role();
+            role.setRoleName(request.getName());
+            role.setCreatedAt(Timestamp.valueOf(LocalDateTime.now()));
+            role.setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
 
-        Role role = new Role();
-        role.setRoleName(request.getName());
-        role.setCreatedAt(Timestamp.valueOf(LocalDateTime.now()));
-        role.setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
+            Role savedRole = roleCommandRepository.save(role);
+            log.info("✅ Role created successfully with id={}", savedRole.getRoleId());
 
-        Role savedRole = roleCommandRepository.save(role);
-        RoleResponse response = RoleResponse.from(savedRole);
+            return ApiResponse.<RoleResponse>builder()
+                    .status("success")
+                    .message("Role created successfully")
+                    .data(RoleResponse.from(savedRole))
+                    .build();
 
-        log.info("✅ Role created successfully with id={}", response.getId());
-
-        return ApiResponse.<RoleResponse>builder()
-                .status("success")
-                .message("✅ Role created successfully!")
-                .data(response)
-                .build();
+        } catch (Exception e) {
+            log.error("💥 Failed to create role name={}", request.getName(), e);
+            return ApiResponse.<RoleResponse>builder()
+                    .status("error")
+                    .message("Role creation failed")
+                    .data(null)
+                    .build();
+        }
     }
 
     @Override
     public ApiResponse<RoleResponse> update(UpdateRoleRequest request) {
-        validateRequest(request);
+        try {
+            validateRequest(request);
+            if (request.getId() == null) {
+                log.error("❌ Role update failed. role_id is null");
+                throw new ResourceNotFoundException("role_id is required");
+            }
 
-        if (request.getId() == null) {
-            throw new ResourceNotFoundException("role_id is required");
+            log.info("🔄 Updating role id={}", request.getId());
+
+            Role role = roleCommandRepository.findById(request.getId().longValue())
+                    .orElseThrow(() -> {
+                        log.error("❌ Role with id {} not found", request.getId());
+                        return new ResourceNotFoundException("Role not found");
+                    });
+
+            role.setRoleName(request.getName());
+            role.setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
+
+            Role updatedRole = roleCommandRepository.save(role);
+            log.info("✅ Role updated successfully with id={}", updatedRole.getRoleId());
+
+            return ApiResponse.<RoleResponse>builder()
+                    .status("success")
+                    .data(RoleResponse.from(updatedRole))
+                    .message("Role updated successfully")
+                    .build();
+
+        } catch (Exception e) {
+            log.error("💥 Failed to update role id={}", request.getId(), e);
+            return ApiResponse.<RoleResponse>builder()
+                    .status("error")
+                    .data(null)
+                    .message("Role update failed")
+                    .build();
         }
-
-        log.info("🔄 Updating role id={}", request.getId());
-
-        Role role = roleCommandRepository.findById(request.getId().longValue())
-                .orElseThrow(() -> {
-                    log.error("❌ Role with id {} not found", request.getId());
-                    return new ResourceNotFoundException("Role not found");
-                });
-
-        role.setRoleName(request.getName());
-        role.setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
-
-        Role updatedRole = roleCommandRepository.save(role);
-        RoleResponse response = RoleResponse.from(updatedRole);
-
-        log.info("✅ Role updated successfully with id={}", response.getId());
-
-        return ApiResponse.<RoleResponse>builder()
-                .status("success")
-                .message("✅ Role updated successfully!")
-                .data(response)
-                .build();
     }
 
     @Override
     public ApiResponse<RoleResponseDeleteAt> trash(Integer id) {
-        log.info("🗑️ Trashing role id={}", id);
-
         try {
+            log.info("🗑️ Trashing role id={}", id);
             Role role = roleCommandRepository.trashed(id.longValue());
             return ApiResponse.<RoleResponseDeleteAt>builder()
                     .status("success")
-                    .message("🗑️ Role trashed successfully!")
                     .data(RoleResponseDeleteAt.from(role))
+                    .message("Role trashed successfully")
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to trash role id={}", id, e);
-            throw new ResourceNotFoundException("Failed to trash role", e);
+            return ApiResponse.<RoleResponseDeleteAt>builder()
+                    .status("error")
+                    .data(null)
+                    .message("Role trashing failed")
+                    .build();
         }
     }
 
     @Override
     public ApiResponse<RoleResponseDeleteAt> restore(Integer id) {
-        log.info("♻️ Restoring role id={}", id);
-
         try {
+            log.info("♻️ Restoring role id={}", id);
             Role role = roleCommandRepository.restore(id.longValue());
             return ApiResponse.<RoleResponseDeleteAt>builder()
                     .status("success")
-                    .message("♻️ Role restored successfully!")
                     .data(RoleResponseDeleteAt.from(role))
+                    .message("Role restored successfully")
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to restore role id={}", id, e);
-            throw new ResourceNotFoundException("Failed to restore role", e);
+            return ApiResponse.<RoleResponseDeleteAt>builder()
+                    .status("error")
+                    .data(null)
+                    .message("Role restoring failed")
+                    .build();
         }
     }
 
     @Override
     public ApiResponse<Boolean> delete(Integer id) {
-        log.info("🧨 Permanently deleting role id={}", id);
-
         try {
+            log.info("🧨 Permanently deleting role id={}", id);
             roleCommandRepository.deletePermanent(id.longValue());
             return ApiResponse.<Boolean>builder()
                     .status("success")
-                    .message("🧨 Role permanently deleted!")
                     .data(true)
+                    .message("Role permanently deleted")
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to permanently delete role id={}", id, e);
-            throw new ResourceNotFoundException("Failed to permanently delete role", e);
+            return ApiResponse.<Boolean>builder()
+                    .status("error")
+                    .data(false)
+                    .message("Role deletion failed")
+                    .build();
         }
     }
 
     @Override
     public ApiResponse<Boolean> restoreAll() {
-        log.info("🔄 Restoring ALL trashed roles");
-
         try {
+            log.info("🔄 Restoring ALL trashed roles");
             roleCommandRepository.restoreAllDeleted();
             return ApiResponse.<Boolean>builder()
                     .status("success")
-                    .message("🔄 All roles restored successfully!")
                     .data(true)
+                    .message("Restored all trashed roles")
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to restore all roles", e);
-            throw new ResourceNotFoundException("Failed to restore all roles", e);
+            return ApiResponse.<Boolean>builder()
+                    .status("error")
+                    .data(false)
+                    .message("Failed to restore all roles")
+                    .build();
         }
     }
 
     @Override
     public ApiResponse<Boolean> deleteAll() {
-        log.info("💣 Permanently deleting ALL trashed roles");
-
         try {
+            log.info("💣 Permanently deleting ALL trashed roles");
             roleCommandRepository.deleteAllDeleted();
             return ApiResponse.<Boolean>builder()
                     .status("success")
-                    .message("💣 All roles permanently deleted!")
                     .data(true)
+                    .message("Deleted all trashed roles")
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to delete all roles", e);
-            throw new ResourceNotFoundException("Failed to delete all roles", e);
+            return ApiResponse.<Boolean>builder()
+                    .status("error")
+                    .data(false)
+                    .message("Failed to delete all roles")
+                    .build();
         }
     }
 
@@ -193,7 +215,7 @@ public class RoleCommandImplService implements RoleCommandService {
                 sb.append(violation.getPropertyPath()).append(": ").append(violation.getMessage()).append("; ");
             }
             log.error("Validation failed: {}", sb);
-            throw new ConstraintViolationException("Validation failed: " + sb, violations);
+            throw new ConstraintViolationException("Validation failed", violations);
         }
     }
 }

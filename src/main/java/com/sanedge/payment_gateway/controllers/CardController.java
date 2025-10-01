@@ -2,7 +2,6 @@ package com.sanedge.payment_gateway.controllers;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,8 +42,10 @@ import com.sanedge.payment_gateway.service.card.stats.withdraw.CardWithdrawAmoun
 import com.sanedge.payment_gateway.service.card.stats.withdraw.CardWithdrawAmountService;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/cards")
 public class CardController {
     private CardQueryService cardQueryService;
@@ -62,36 +63,6 @@ public class CardController {
     private CardTransactionAmountByCardService cardTransactionAmountByCardService;
     private CardTransferAmountByCardService cardTransferAmountByCardService;
     private CardWithdrawAmountByCardService cardWithdrawAmountByCardService;
-
-    @Autowired
-    public CardController(
-            CardQueryService cardQueryService,
-            CardCommandService cardCommandService,
-            CardBalanceService cardBalanceService,
-            CardTopupAmountService cardTopupAmountService,
-            CardTransactionAmountService cardTransactionAmountService,
-            CardTransferAmountService cardTransferAmountService,
-            CardWithdrawAmountService cardWithdrawAmountService,
-            CardBalanceByCardService cardBalanceByCardService,
-            CardTopupAmountByCardService cardTopupAmountByCardService,
-            CardTransactionAmountByCardService cardTransactionAmountByCardService,
-            CardTransferAmountByCardService cardTransferAmountByCardService,
-            CardWithdrawAmountByCardService cardWithdrawAmountByCardService,
-            CardDashboardService cardDashboardService) {
-        this.cardQueryService = cardQueryService;
-        this.cardCommandService = cardCommandService;
-        this.cardBalanceService = cardBalanceService;
-        this.cardTopupAmountService = cardTopupAmountService;
-        this.cardTransactionAmountService = cardTransactionAmountService;
-        this.cardTransferAmountService = cardTransferAmountService;
-        this.cardWithdrawAmountService = cardWithdrawAmountService;
-        this.cardBalanceByCardService = cardBalanceByCardService;
-        this.cardTopupAmountByCardService = cardTopupAmountByCardService;
-        this.cardTransactionAmountByCardService = cardTransactionAmountByCardService;
-        this.cardTransferAmountByCardService = cardTransferAmountByCardService;
-        this.cardWithdrawAmountByCardService = cardWithdrawAmountByCardService;
-        this.cardDashboardService = cardDashboardService;
-    }
 
     @GetMapping
     public ResponseEntity<ApiResponsePagination<List<CardResponse>>> findCards(
@@ -165,7 +136,6 @@ public class CardController {
         return ResponseEntity.ok(cardCommandService.restoreAll());
     }
 
-    // --- Stats: Balance ---
     @GetMapping("/stats/balance/monthly")
     public ResponseEntity<ApiResponse<List<CardResponseMonthBalance>>> findMonthlyBalance(
             @RequestParam Integer year) {
@@ -178,7 +148,6 @@ public class CardController {
         return ResponseEntity.ok(cardBalanceService.findYearBalance(year));
     }
 
-    // --- Stats: Topup ---
     @GetMapping("/stats/topup/monthly")
     public ResponseEntity<ApiResponse<List<CardResponseMonthAmount>>> findMonthlyTopupAmount(
             @RequestParam Integer year) {
@@ -191,7 +160,6 @@ public class CardController {
         return ResponseEntity.ok(cardTopupAmountService.findYearAmount(year));
     }
 
-    // --- Stats: Transaction ---
     @GetMapping("/stats/transaction/monthly")
     public ResponseEntity<ApiResponse<List<CardResponseMonthAmount>>> findMonthlyTransactionAmount(
             @RequestParam Integer year) {
@@ -204,7 +172,6 @@ public class CardController {
         return ResponseEntity.ok(cardTransactionAmountService.findYearAmount(year));
     }
 
-    // --- Stats: Transfer (Sender/Receiver) ---
     @GetMapping("/stats/transfer/monthly/sender")
     public ResponseEntity<ApiResponse<List<CardResponseMonthAmount>>> findMonthlyTransferAmountSender(
             @RequestParam Integer year) {
@@ -229,7 +196,6 @@ public class CardController {
         return ResponseEntity.ok(cardTransferAmountService.findYearAmountReceiver(year));
     }
 
-    // --- Stats: Withdraw ---
     @GetMapping("/stats/withdraw/monthly")
     public ResponseEntity<ApiResponse<List<CardResponseMonthAmount>>> findMonthlyWithdrawAmount(
             @RequestParam Integer year) {
@@ -242,7 +208,6 @@ public class CardController {
         return ResponseEntity.ok(cardWithdrawAmountService.findYearAmount(year));
     }
 
-    // --- Stats By Card: Balance ---
     @GetMapping("/stats/balance/monthly/by-card")
     public ResponseEntity<ApiResponse<List<CardResponseMonthBalance>>> getMonthlyBalanceByCard(
             @RequestParam Integer year,
@@ -259,7 +224,6 @@ public class CardController {
         return ResponseEntity.ok(cardBalanceByCardService.findYearBalanceByCard(req));
     }
 
-    // --- Stats By Card: Topup ---
     @GetMapping("/stats/topup/monthly/by-card")
     public ResponseEntity<ApiResponse<List<CardResponseMonthAmount>>> getMonthlyTopupAmountByCard(
             @RequestParam Integer year,
@@ -276,7 +240,6 @@ public class CardController {
         return ResponseEntity.ok(cardTopupAmountByCardService.findYearAmountByCard(req));
     }
 
-    // --- Stats By Card: Transaction ---
     @GetMapping("/stats/transaction/monthly/by-card")
     public ResponseEntity<ApiResponse<List<CardResponseMonthAmount>>> getMonthlyTransactionAmountByCard(
             @RequestParam Integer year,
@@ -293,7 +256,6 @@ public class CardController {
         return ResponseEntity.ok(cardTransactionAmountByCardService.findYearAmountByCard(req));
     }
 
-    // --- Stats By Card: Transfer (Sender/Receiver) ---
     @GetMapping("/stats/transfer/monthly/by-card/sender")
     public ResponseEntity<ApiResponse<List<CardResponseMonthAmount>>> getMonthlyTransferAmountByCardSender(
             @RequestParam Integer year,

@@ -1,65 +1,67 @@
 package com.sanedge.payment_gateway.service.impl.transaction.statsbycard;
 
+import java.util.Collections;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.sanedge.payment_gateway.domain.requests.transaction.stats.MonthYearPaymentMethod;
 import com.sanedge.payment_gateway.domain.responses.api.ApiResponse;
 import com.sanedge.payment_gateway.domain.responses.transaction.stats.method.TransactionMonthMethodResponse;
 import com.sanedge.payment_gateway.domain.responses.transaction.stats.method.TransactionYearMethodResponse;
-import com.sanedge.payment_gateway.exception.ResourceNotFoundException;
 import com.sanedge.payment_gateway.models.transaction.TransactionMonthMethod;
 import com.sanedge.payment_gateway.models.transaction.TransactionYearMethod;
 import com.sanedge.payment_gateway.repository.transaction.statsbycard.TransactionMethodByCardRepository;
 import com.sanedge.payment_gateway.service.transaction.stats.method.TransactionMethodByCardService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class TransactionMethodByCardImplService implements TransactionMethodByCardService {
-    private TransactionMethodByCardRepository transactionMethodByCardRepository;
-
-    @Autowired
-    public TransactionMethodByCardImplService(TransactionMethodByCardRepository transactionMethodByCardRepository) {
-        this.transactionMethodByCardRepository = transactionMethodByCardRepository;
-    }
+    private final TransactionMethodByCardRepository transactionMethodByCardRepository;
 
     @Override
     public ApiResponse<List<TransactionMonthMethodResponse>> findMonthlyMethod(MonthYearPaymentMethod req) {
         String cardNumber = req.getCardNumber();
         int year = req.getYear();
 
-        log.info("📊 Fetching monthly transaction methods for cardNumber={}, year={}",
-                cardNumber, year);
+        log.info("📊 Fetching monthly transaction methods for cardNumber={}, year={}", cardNumber, year);
 
-        validateYear(year);
-        validateCardNumber(cardNumber);
+        if (!isValidYear(year) || !isValidCard(cardNumber)) {
+            log.error("❌ Invalid input: year={}, cardNumber={}", year, cardNumber);
+            return ApiResponse.<List<TransactionMonthMethodResponse>>builder()
+                    .status("error")
+                    .message("Invalid input - year, cardNumber")
+                    .data(Collections.emptyList())
+                    .build();
+        }
 
         try {
             List<TransactionMonthMethod> methods = transactionMethodByCardRepository
                     .findMonthlyPaymentMethodsByCard(cardNumber, year);
 
-            log.info(
-                    "✅ Retrieved {} monthly treq.getCardNumber(), startOfYearransaction method records for cardNumber={}, year={}",
-                    methods.size(), cardNumber, year);
-
             List<TransactionMonthMethodResponse> response = methods.stream()
                     .map(TransactionMonthMethodResponse::from)
                     .toList();
 
+            log.info("✅ Retrieved {} monthly transaction method records for cardNumber={}, year={}",
+                    response.size(), cardNumber, year);
+
             return ApiResponse.<List<TransactionMonthMethodResponse>>builder()
                     .status("success")
-                    .message("Monthly transaction methods by card retrieved successfully!")
                     .data(response)
+                    .message("Monthly Transactio methods retrieved successfully!")
                     .build();
 
         } catch (Exception e) {
-            log.error("❌ Failed to fetch monthly transaction methods for cardNumber={}, year={}",
-                    cardNumber, year, e);
-            throw new ResourceNotFoundException("Failed to fetch monthly transaction methods by card", e);
+            log.error("💥 Failed to fetch monthly transaction methods for cardNumber={}, year={}", cardNumber, year, e);
+            return ApiResponse.<List<TransactionMonthMethodResponse>>builder()
+                    .status("error")
+                    .data(Collections.emptyList())
+                    .build();
         }
     }
 
@@ -68,47 +70,49 @@ public class TransactionMethodByCardImplService implements TransactionMethodByCa
         String cardNumber = req.getCardNumber();
         int year = req.getYear();
 
-        log.info("📊 Fetching yearly transaction methods for cardNumber={}, until year={}",
-                cardNumber, year);
+        log.info("📊 Fetching yearly transaction methods for cardNumber={}, until year={}", cardNumber, year);
 
-        validateYear(year);
-        validateCardNumber(cardNumber);
+        if (!isValidYear(year) || !isValidCard(cardNumber)) {
+            log.error("❌ Invalid input: year={}, cardNumber={}", year, cardNumber);
+            return ApiResponse.<List<TransactionYearMethodResponse>>builder()
+                    .status("error")
+                    .message("Invalid input - year, cardNumber")
+                    .data(Collections.emptyList())
+                    .build();
+        }
 
         try {
             List<TransactionYearMethod> methods = transactionMethodByCardRepository
                     .findYearlyPaymentMethodsByCard(cardNumber, year);
 
-            log.info("✅ Retrieved {} yearly transaction method records for cardNumber={}, until year={}",
-                    methods.size(), cardNumber, year);
-
             List<TransactionYearMethodResponse> response = methods.stream()
                     .map(TransactionYearMethodResponse::from)
                     .toList();
 
+            log.info("✅ Retrieved {} yearly transaction method records for cardNumber={}, until year={}",
+                    response.size(), cardNumber, year);
+
             return ApiResponse.<List<TransactionYearMethodResponse>>builder()
                     .status("success")
-                    .message("Yearly transaction methods by card retrieved successfully!")
                     .data(response)
+                    .message("Yearly Transactio methods retrieved successfully!")
                     .build();
 
         } catch (Exception e) {
-            log.error("❌ Failed to fetch yearly transaction methods for cardNumber={}, until year={}",
-                    cardNumber, year, e);
-            throw new ResourceNotFoundException("Failed to fetch yearly transaction methods by card", e);
+            log.error("💥 Failed to fetch yearly transaction methods for cardNumber={}, year={}", cardNumber, year, e);
+            return ApiResponse.<List<TransactionYearMethodResponse>>builder()
+                    .status("error")
+                    .message("Failed to fetch yearly transaction methods for cardNumber")
+                    .data(Collections.emptyList())
+                    .build();
         }
     }
 
-    private void validateYear(Integer year) {
-        if (year == null || year < 1 || year > 9999) {
-            log.error("❌ Invalid year: {}", year);
-            throw new IllegalArgumentException("Invalid year");
-        }
+    private boolean isValidYear(Integer year) {
+        return year != null && year >= 1 && year <= 9999;
     }
 
-    private void validateCardNumber(String cardNumber) {
-        if (cardNumber == null || cardNumber.isBlank()) {
-            log.error("❌ Card number is null or empty");
-            throw new IllegalArgumentException("Card number cannot be null or empty");
-        }
+    private boolean isValidCard(String cardNumber) {
+        return cardNumber != null && !cardNumber.isBlank();
     }
 }

@@ -1,8 +1,8 @@
 package com.sanedge.payment_gateway.service.impl.merchant.stats;
 
+import java.util.Collections;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.sanedge.payment_gateway.domain.responses.api.ApiResponse;
@@ -13,58 +13,74 @@ import com.sanedge.payment_gateway.models.merchants.MerchantYearlyPaymentMethod;
 import com.sanedge.payment_gateway.repository.merchants.stats.MerchantMethodRepository;
 import com.sanedge.payment_gateway.service.merchant.stats.method.MerchantMethodService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class MerchantMethodImplService implements MerchantMethodService {
-    private MerchantMethodRepository merchantMethodRepository;
-
-    @Autowired
-    public MerchantMethodImplService(MerchantMethodRepository merchantMethodRepository) {
-        this.merchantMethodRepository = merchantMethodRepository;
-    }
+    private final MerchantMethodRepository merchantMethodRepository;
 
     @Override
     public ApiResponse<List<MerchantResponseMonthlyPaymentMethod>> findMonthMethod(Integer year) {
         log.info("📊 Fetching monthly payment method stats for year: {}", year);
 
-        validateYear(year);
+        try {
+            validateYear(year);
 
-        List<MerchantMonthlyPaymentMethod> monthlyMethods = merchantMethodRepository.findMonthlyPaymentMethods(year);
+            List<MerchantMonthlyPaymentMethod> monthlyMethods = merchantMethodRepository
+                    .findMonthlyPaymentMethods(year);
 
-        log.info("✅ Found {} monthly payment method records for year {}", monthlyMethods.size(), year);
+            List<MerchantResponseMonthlyPaymentMethod> response = monthlyMethods.stream()
+                    .map(MerchantResponseMonthlyPaymentMethod::from)
+                    .toList();
 
-        List<MerchantResponseMonthlyPaymentMethod> response = monthlyMethods.stream()
-                .map(MerchantResponseMonthlyPaymentMethod::from)
-                .toList();
+            log.info("✅ Found {} monthly payment method records for year {}", response.size(), year);
 
-        return ApiResponse.<List<MerchantResponseMonthlyPaymentMethod>>builder()
-                .status("success")
-                .message("Monthly merchant payment methods fetched successfully")
-                .data(response)
-                .build();
+            return ApiResponse.<List<MerchantResponseMonthlyPaymentMethod>>builder()
+                    .status("success")
+                    .data(response)
+                    .message("Successfully fetched monthly payment method stats for year=" + year)
+                    .build();
+        } catch (Exception e) {
+            log.error("❌ Failed to fetch monthly payment method stats for year={}", year, e);
+            return ApiResponse.<List<MerchantResponseMonthlyPaymentMethod>>builder()
+                    .status("error")
+                    .data(Collections.emptyList())
+                    .message("Failed to fetch monthly payment method stats for year=" + year)
+                    .build();
+        }
     }
 
     @Override
     public ApiResponse<List<MerchantResponseYearlyPaymentMethod>> findYearMethod(Integer year) {
         log.info("📊 Fetching yearly payment method stats for year: {}", year);
 
-        validateYear(year);
+        try {
+            validateYear(year);
 
-        List<MerchantYearlyPaymentMethod> yearlyMethods = merchantMethodRepository.findYearlyPaymentMethods(year);
+            List<MerchantYearlyPaymentMethod> yearlyMethods = merchantMethodRepository.findYearlyPaymentMethods(year);
 
-        log.info("✅ Found {} yearly payment method records for year {}", yearlyMethods.size(), year);
+            List<MerchantResponseYearlyPaymentMethod> response = yearlyMethods.stream()
+                    .map(MerchantResponseYearlyPaymentMethod::from)
+                    .toList();
 
-        List<MerchantResponseYearlyPaymentMethod> response = yearlyMethods.stream()
-                .map(MerchantResponseYearlyPaymentMethod::from)
-                .toList();
+            log.info("✅ Found {} yearly payment method records for year {}", response.size(), year);
 
-        return ApiResponse.<List<MerchantResponseYearlyPaymentMethod>>builder()
-                .status("success")
-                .message("Yearly merchant payment methods fetched successfully")
-                .data(response)
-                .build();
+            return ApiResponse.<List<MerchantResponseYearlyPaymentMethod>>builder()
+                    .status("success")
+                    .data(response)
+                    .message("Successfully fetched yearly payment method stats for year=" + year)
+                    .build();
+        } catch (Exception e) {
+            log.error("❌ Failed to fetch yearly payment method stats for year={}", year, e);
+            return ApiResponse.<List<MerchantResponseYearlyPaymentMethod>>builder()
+                    .status("error")
+                    .data(Collections.emptyList())
+                    .message("Failed to fetch yearly payment method stats for year=" + year)
+                    .build();
+        }
     }
 
     private void validateYear(Integer year) {
