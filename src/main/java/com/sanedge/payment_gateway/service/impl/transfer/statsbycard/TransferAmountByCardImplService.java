@@ -20,7 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Service
 public class TransferAmountByCardImplService implements TransferAmountByCardService {
-        private TransferAmountByCardRepository transferAmountByCardRepository;
+        private final TransferAmountByCardRepository transferAmountByCardRepository;
 
         @Override
         public ApiResponse<List<TransferMonthAmountResponse>> findMonthlyAmountsBySender(MonthYearCardNumber req) {

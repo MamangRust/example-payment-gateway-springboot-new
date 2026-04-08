@@ -26,7 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Service
 public class TransferQueryImplService implements TransferQueryService {
-        private TransferQueryRepository transferQueryRepository;
+        private final TransferQueryRepository transferQueryRepository;
 
         @Override
         public ApiResponsePagination<List<TransferResponse>> findAll(FindAllTransfers req) {

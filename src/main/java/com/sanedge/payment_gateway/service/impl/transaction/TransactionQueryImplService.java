@@ -28,7 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Service
 public class TransactionQueryImplService implements TransactionQueryService {
-        private TransactionQueryRepository transactionQueryRepository;
+        private final TransactionQueryRepository transactionQueryRepository;
 
         @Override
         public ApiResponsePagination<List<TransactionResponse>> findAll(FindAllTransactions req) {

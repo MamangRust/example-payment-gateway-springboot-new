@@ -49,6 +49,7 @@ public class SaldoCommandImplService implements SaldoCommandService {
 
             return ApiResponse.<SaldoResponse>builder()
                     .status("success")
+                    .message("Create saldo success")
                     .data(SaldoResponse.from(savedSaldo))
                     .build();
 
@@ -56,6 +57,7 @@ public class SaldoCommandImplService implements SaldoCommandService {
             log.error("💥 Failed to create saldo for card_number={}", request.getCardNumber(), e);
             return ApiResponse.<SaldoResponse>builder()
                     .status("error")
+                    .message("Failed to create saldo")
                     .data(null)
                     .build();
         }
@@ -90,6 +92,7 @@ public class SaldoCommandImplService implements SaldoCommandService {
 
             return ApiResponse.<SaldoResponse>builder()
                     .status("success")
+                    .message("Update saldo success")
                     .data(SaldoResponse.from(updateSaldo))
                     .build();
 
@@ -97,6 +100,7 @@ public class SaldoCommandImplService implements SaldoCommandService {
             log.error("💥 Failed to update saldo id={} for card={}", request.getSaldoId(), request.getCardNumber(), e);
             return ApiResponse.<SaldoResponse>builder()
                     .status("error")
+                    .message("Failed to update saldo")
                     .data(null)
                     .build();
         }
@@ -109,12 +113,14 @@ public class SaldoCommandImplService implements SaldoCommandService {
             Saldo saldo = saldoCommandRepository.trashed(id.longValue());
             return ApiResponse.<SaldoResponseDeleteAt>builder()
                     .status("success")
+                    .message("Trash saldo success")
                     .data(SaldoResponseDeleteAt.from(saldo))
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to trash saldo id={}", id, e);
             return ApiResponse.<SaldoResponseDeleteAt>builder()
                     .status("error")
+                    .message("Failed to trash saldo")
                     .data(null)
                     .build();
         }
@@ -127,12 +133,14 @@ public class SaldoCommandImplService implements SaldoCommandService {
             Saldo saldo = saldoCommandRepository.restore(id.longValue());
             return ApiResponse.<SaldoResponseDeleteAt>builder()
                     .status("success")
+                    .message("Restore saldo success")
                     .data(SaldoResponseDeleteAt.from(saldo))
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to restore saldo id={}", id, e);
             return ApiResponse.<SaldoResponseDeleteAt>builder()
                     .status("error")
+                    .message("Failed to restore saldo")
                     .data(null)
                     .build();
         }
@@ -145,12 +153,14 @@ public class SaldoCommandImplService implements SaldoCommandService {
             saldoCommandRepository.deletePermanent(id.longValue());
             return ApiResponse.<Boolean>builder()
                     .status("success")
+                    .message("Delete saldo success")
                     .data(true)
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to permanently delete saldo id={}", id, e);
             return ApiResponse.<Boolean>builder()
                     .status("error")
+                    .message("Failed to delete saldo")
                     .data(false)
                     .build();
         }
@@ -163,12 +173,14 @@ public class SaldoCommandImplService implements SaldoCommandService {
             saldoCommandRepository.restoreAllDeleted();
             return ApiResponse.<Boolean>builder()
                     .status("success")
+                    .message("Restore all saldo success")
                     .data(true)
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to restore all saldos", e);
             return ApiResponse.<Boolean>builder()
                     .status("error")
+                    .message("Failed to restore all saldo")
                     .data(false)
                     .build();
         }
@@ -181,12 +193,14 @@ public class SaldoCommandImplService implements SaldoCommandService {
             saldoCommandRepository.deleteAllDeleted();
             return ApiResponse.<Boolean>builder()
                     .status("success")
+                    .message("Delete all saldo success")
                     .data(true)
                     .build();
         } catch (Exception e) {
             log.error("💥 Failed to delete all saldos", e);
             return ApiResponse.<Boolean>builder()
                     .status("error")
+                    .message("Failed to delete all saldo")
                     .data(false)
                     .build();
         }

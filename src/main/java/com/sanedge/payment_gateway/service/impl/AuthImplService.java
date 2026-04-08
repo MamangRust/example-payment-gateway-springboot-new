@@ -124,7 +124,7 @@ public class AuthImplService implements AuthService {
                                                 .build();
                         }
 
-                        Role role = roleQueryRepository.findByRoleName("ROLE_ADMIN").orElse(null);
+                        Role role = roleQueryRepository.findByRoleName("ADMIN").orElse(null);
                         if (role == null) {
                                 return ApiResponse.<UserResponse>builder()
                                                 .status("error")

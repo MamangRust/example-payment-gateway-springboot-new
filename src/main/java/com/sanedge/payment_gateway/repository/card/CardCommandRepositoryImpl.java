@@ -18,7 +18,7 @@ public class CardCommandRepositoryImpl implements CardCommandRepositoryCustom {
     @Transactional
     public Card trashed(Long cardId) {
         return (Card) em.createNativeQuery(
-                "UPDATE card SET deleted_at = CURRENT_TIMESTAMP " +
+                "UPDATE cards SET deleted_at = CURRENT_TIMESTAMP " +
                         "WHERE card_id = :cardId AND deleted_at IS NULL " +
                         "RETURNING *",
                 Card.class)
@@ -30,7 +30,7 @@ public class CardCommandRepositoryImpl implements CardCommandRepositoryCustom {
     @Transactional
     public Card restore(Long cardId) {
         return (Card) em.createNativeQuery(
-                "UPDATE card SET deleted_at = NULL " +
+                "UPDATE cards SET deleted_at = NULL " +
                         "WHERE card_id = :cardId AND deleted_at IS NOT NULL " +
                         "RETURNING *",
                 Card.class)
@@ -42,7 +42,7 @@ public class CardCommandRepositoryImpl implements CardCommandRepositoryCustom {
     @Transactional
     public boolean deletePermanent(Long cardId) {
         int deleted = em.createNativeQuery(
-                "DELETE FROM card WHERE card_id = :cardId AND deleted_at IS NOT NULL")
+                "DELETE FROM cards WHERE card_id = :cardId AND deleted_at IS NOT NULL")
                 .setParameter("cardId", cardId)
                 .executeUpdate();
         return deleted > 0;
@@ -52,7 +52,7 @@ public class CardCommandRepositoryImpl implements CardCommandRepositoryCustom {
     @Transactional
     public boolean restoreAllDeleted() {
         int updated = em.createNativeQuery(
-                "UPDATE card SET deleted_at = NULL WHERE deleted_at IS NOT NULL")
+                "UPDATE cards SET deleted_at = NULL WHERE deleted_at IS NOT NULL")
                 .executeUpdate();
         return updated > 0;
     }
@@ -61,7 +61,7 @@ public class CardCommandRepositoryImpl implements CardCommandRepositoryCustom {
     @Transactional
     public boolean deleteAllDeleted() {
         int deleted = em.createNativeQuery(
-                "DELETE FROM card WHERE deleted_at IS NOT NULL")
+                "DELETE FROM cards WHERE deleted_at IS NOT NULL")
                 .executeUpdate();
         return deleted > 0;
     }

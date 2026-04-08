@@ -1,4 +1,4 @@
-package com.sanedge.payment_gateway.models.merchants;
+package com.sanedge.entity.merchant;
 
 import java.util.UUID;
 

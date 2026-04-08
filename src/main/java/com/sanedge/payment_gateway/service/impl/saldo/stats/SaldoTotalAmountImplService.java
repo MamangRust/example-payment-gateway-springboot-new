@@ -49,6 +49,7 @@ public class SaldoTotalAmountImplService implements SaldoTotalAmountService {
 
             return ApiResponse.<List<SaldoMonthTotalBalanceResponse>>builder()
                     .status("success")
+                    .message("Get monthly total balance success")
                     .data(response)
                     .build();
 
@@ -57,6 +58,7 @@ public class SaldoTotalAmountImplService implements SaldoTotalAmountService {
                     req.getMonth(), e);
             return ApiResponse.<List<SaldoMonthTotalBalanceResponse>>builder()
                     .status("error")
+                    .message("Failed to get monthly total balance")
                     .data(Collections.emptyList())
                     .build();
         }
@@ -79,6 +81,7 @@ public class SaldoTotalAmountImplService implements SaldoTotalAmountService {
 
             return ApiResponse.<List<SaldoYearTotalBalanceResponse>>builder()
                     .status("success")
+                    .message("Get yearly total balance success")
                     .data(response)
                     .build();
 
@@ -86,6 +89,7 @@ public class SaldoTotalAmountImplService implements SaldoTotalAmountService {
             log.error("💥 Failed to fetch yearly total saldo balance for year={}", year, e);
             return ApiResponse.<List<SaldoYearTotalBalanceResponse>>builder()
                     .status("error")
+                    .message("Failed to get yearly total balance")
                     .data(Collections.emptyList())
                     .build();
         }

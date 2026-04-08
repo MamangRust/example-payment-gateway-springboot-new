@@ -30,11 +30,11 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Service
 public class TransferCommandImplService implements TransferCommandService {
-    private TransferCommandRepository transferCommandRepository;
-    private CardQueryRepository cardQueryRepository;
-    private SaldoQueryRepository saldoQueryRepository;
-    private SaldoCommandRepository saldoCommandRepository;
-    private TransferQueryRepository transferQueryRepository;
+    private final TransferCommandRepository transferCommandRepository;
+    private final CardQueryRepository cardQueryRepository;
+    private final  SaldoQueryRepository saldoQueryRepository;
+    private final SaldoCommandRepository saldoCommandRepository;
+    private final TransferQueryRepository transferQueryRepository;
 
     @Override
     @Transactional

@@ -1,4 +1,4 @@
-package com.sanedge.payment_gateway.models.withdraw;
+package com.sanedge.entity.withdraw;
 
 import java.sql.Timestamp;
 import java.util.UUID;

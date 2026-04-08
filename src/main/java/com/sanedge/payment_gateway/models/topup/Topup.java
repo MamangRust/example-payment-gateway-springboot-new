@@ -1,4 +1,4 @@
-package com.sanedge.payment_gateway.models.topup;
+package com.sanedge.entity.topup;
 
 import java.sql.Timestamp;
 import java.util.UUID;

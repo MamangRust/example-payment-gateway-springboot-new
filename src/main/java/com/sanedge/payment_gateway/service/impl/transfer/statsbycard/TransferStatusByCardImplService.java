@@ -26,7 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Service
 public class TransferStatusByCardImplService implements TransferStatusByCardService {
-        private TransferStatusByCardRepository transferStatusByCardRepository;
+        private final TransferStatusByCardRepository transferStatusByCardRepository;
 
         @Override
         public ApiResponse<List<TransferResponseMonthStatusSuccess>> findMonthStatusSuccessByCard(

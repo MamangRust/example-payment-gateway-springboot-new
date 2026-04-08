@@ -19,16 +19,14 @@ import com.sanedge.payment_gateway.models.merchants.Merchant;
 import com.sanedge.payment_gateway.repository.merchants.MerchantQueryRepository;
 import com.sanedge.payment_gateway.service.merchant.MerchantQueryService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class MerchantQueryImplService implements MerchantQueryService {
         private final MerchantQueryRepository merchantQueryRepository;
-
-        public MerchantQueryImplService(MerchantQueryRepository merchantQueryRepository) {
-                this.merchantQueryRepository = merchantQueryRepository;
-        }
 
         @Override
         public ApiResponsePagination<List<MerchantResponse>> findAll(FindAllMerchants req) {

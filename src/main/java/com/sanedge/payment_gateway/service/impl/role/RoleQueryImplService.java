@@ -50,6 +50,7 @@ public class RoleQueryImplService implements RoleQueryService {
 
                         return ApiResponsePagination.<List<RoleResponse>>builder()
                                         .status("success")
+                                        .message("Get all roles success")
                                         .data(responses)
                                         .pagination(PaginationMeta.fromSpringPage(rolePage))
                                         .build();
@@ -58,6 +59,7 @@ public class RoleQueryImplService implements RoleQueryService {
                         log.error("💥 Failed to retrieve roles", e);
                         return ApiResponsePagination.<List<RoleResponse>>builder()
                                         .status("error")
+                                        .message("Failed to get all roles")
                                         .data(Collections.emptyList())
                                         .pagination(null)
                                         .build();
@@ -86,6 +88,7 @@ public class RoleQueryImplService implements RoleQueryService {
 
                         return ApiResponsePagination.<List<RoleResponseDeleteAt>>builder()
                                         .status("success")
+                                        .message("Get active roles success")
                                         .data(responses)
                                         .pagination(PaginationMeta.fromSpringPage(rolePage))
                                         .build();
@@ -94,6 +97,7 @@ public class RoleQueryImplService implements RoleQueryService {
                         log.error("💥 Failed to retrieve active roles", e);
                         return ApiResponsePagination.<List<RoleResponseDeleteAt>>builder()
                                         .status("error")
+                                        .message("Failed to get active roles")
                                         .data(Collections.emptyList())
                                         .pagination(null)
                                         .build();
@@ -122,6 +126,7 @@ public class RoleQueryImplService implements RoleQueryService {
 
                         return ApiResponsePagination.<List<RoleResponseDeleteAt>>builder()
                                         .status("success")
+                                        .message("Get trashed roles success")
                                         .data(responses)
                                         .pagination(PaginationMeta.fromSpringPage(rolePage))
                                         .build();
@@ -130,6 +135,7 @@ public class RoleQueryImplService implements RoleQueryService {
                         log.error("💥 Failed to retrieve trashed roles", e);
                         return ApiResponsePagination.<List<RoleResponseDeleteAt>>builder()
                                         .status("error")
+                                        .message("Failed to get trashed roles")
                                         .data(Collections.emptyList())
                                         .pagination(null)
                                         .build();
@@ -148,6 +154,7 @@ public class RoleQueryImplService implements RoleQueryService {
 
                         return ApiResponse.<RoleResponse>builder()
                                         .status("success")
+                                        .message("Get role success")
                                         .data(RoleResponse.from(role))
                                         .build();
 
@@ -155,6 +162,7 @@ public class RoleQueryImplService implements RoleQueryService {
                         log.error("💥 Failed to retrieve role id={}", id, e);
                         return ApiResponse.<RoleResponse>builder()
                                         .status("error")
+                                        .message("Failed to get role")
                                         .data(null)
                                         .build();
                 }
@@ -172,6 +180,7 @@ public class RoleQueryImplService implements RoleQueryService {
 
                         return ApiResponse.<List<RoleResponse>>builder()
                                         .status("success")
+                                        .message("Get roles by user success")
                                         .data(responses)
                                         .build();
 
@@ -179,6 +188,7 @@ public class RoleQueryImplService implements RoleQueryService {
                         log.error("💥 Failed to retrieve roles by user_id={}", userId, e);
                         return ApiResponse.<List<RoleResponse>>builder()
                                         .status("error")
+                                        .message("Failed to get roles by user")
                                         .data(Collections.emptyList())
                                         .build();
                 }
@@ -196,6 +206,7 @@ public class RoleQueryImplService implements RoleQueryService {
 
                         return ApiResponse.<RoleResponse>builder()
                                         .status("success")
+                                        .message("Get role success")
                                         .data(RoleResponse.from(role))
                                         .build();
 
@@ -203,6 +214,7 @@ public class RoleQueryImplService implements RoleQueryService {
                         log.error("💥 Failed to retrieve role name={}", name, e);
                         return ApiResponse.<RoleResponse>builder()
                                         .status("error")
+                                        .message("Failed to get role")
                                         .data(null)
                                         .build();
                 }

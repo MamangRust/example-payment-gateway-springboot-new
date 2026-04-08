@@ -1,4 +1,4 @@
-package com.sanedge.payment_gateway.models.saldo;
+package com.sanedge.entity.saldo;
 
 import java.sql.Timestamp;
 

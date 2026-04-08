@@ -39,7 +39,7 @@ public class AuthController {
 
     @GetMapping("/healthchecker")
     public ResponseEntity<String> healthChecker() {
-        return ResponseEntity.ok("✅ API is up and running!");
+        return ResponseEntity.ok("API is up and running!");
     }
 
     @GetMapping("/me")

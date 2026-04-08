@@ -3,6 +3,7 @@ package com.sanedge.payment_gateway.controllers;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -61,165 +62,194 @@ public class TopupController {
     private final TopupStatusByCardService topupStatusByCardService;
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponsePagination<List<TopupResponse>>> findAll(
             @ModelAttribute FindAllTopups req) {
         return ResponseEntity.ok(topupQueryService.findAll(req));
     }
 
     @GetMapping("/by-card")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponsePagination<List<TopupResponse>>> findAllByCardNumber(
             @ModelAttribute FindAllTopupsByCardNumber req) {
         return ResponseEntity.ok(topupQueryService.findAllByCardNumber(req));
     }
 
     @GetMapping("/active")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponsePagination<List<TopupResponseDeleteAt>>> findActive(
             @ModelAttribute FindAllTopups req) {
         return ResponseEntity.ok(topupQueryService.findActive(req));
     }
 
     @GetMapping("/trashed")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponsePagination<List<TopupResponseDeleteAt>>> findTrashed(
             @ModelAttribute FindAllTopups req) {
         return ResponseEntity.ok(topupQueryService.findTrashed(req));
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF', 'USER')")
     public ResponseEntity<ApiResponse<TopupResponse>> findById(@PathVariable Integer id) {
         return ResponseEntity.ok(topupQueryService.findById(id));
     }
 
     @GetMapping("/card/{cardNumber}")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF','USER')")
     public ResponseEntity<ApiResponse<List<TopupResponse>>> findByCard(@PathVariable String cardNumber) {
         return ResponseEntity.ok(topupQueryService.findByCard(cardNumber));
     }
 
     @PostMapping("/create")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF','USER')")
     public ResponseEntity<ApiResponse<TopupResponse>> create(@RequestBody CreateTopupRequest req) {
         return ResponseEntity.ok(topupCommandService.create(req));
     }
 
     @PostMapping("/update")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF','USER')")
     public ResponseEntity<ApiResponse<TopupResponse>> update(@RequestBody UpdateTopupRequest req) {
         return ResponseEntity.ok(topupCommandService.update(req));
     }
 
     @PostMapping("/trash/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<ApiResponse<TopupResponseDeleteAt>> trash(@PathVariable Integer id) {
         return ResponseEntity.ok(topupCommandService.trashed(id));
     }
 
     @PostMapping("/restore/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<ApiResponse<TopupResponseDeleteAt>> restore(@PathVariable Integer id) {
         return ResponseEntity.ok(topupCommandService.restore(id));
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<ApiResponse<Boolean>> deletePermanent(@PathVariable Integer id) {
         return ResponseEntity.ok(topupCommandService.deletePermanent(id));
     }
 
     @PostMapping("/restore-all")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<ApiResponse<Boolean>> restoreAll() {
         return ResponseEntity.ok(topupCommandService.restoreAll());
     }
 
     @PostMapping("/delete-all")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<ApiResponse<Boolean>> deleteAll() {
         return ResponseEntity.ok(topupCommandService.deleteAll());
     }
 
     @GetMapping("/stats/amount/monthly")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupMonthAmountResponse>>> getMonthlyAmounts(
             @RequestParam Integer year) {
         return ResponseEntity.ok(topupAmountService.findMonthlyAmounts(year));
     }
 
     @GetMapping("/stats/amount/yearly")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupYearlyAmountResponse>>> getYearlyAmounts(
             @RequestParam Integer year) {
         return ResponseEntity.ok(topupAmountService.findYearlyAmounts(year));
     }
 
     @GetMapping("/stats/amount/monthly/by-card")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupMonthAmountResponse>>> getMonthlyAmountsByCard(
             @ModelAttribute YearMonthMethod req) {
         return ResponseEntity.ok(topupAmountByCardService.findMonthlyAmounts(req));
     }
 
     @GetMapping("/stats/amount/yearly/by-card")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupYearlyAmountResponse>>> getYearlyAmountsByCard(
             @ModelAttribute YearMonthMethod req) {
         return ResponseEntity.ok(topupAmountByCardService.findYearlyAmounts(req));
     }
 
     @GetMapping("/stats/method/monthly")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupMonthMethodResponse>>> getMonthlyMethods(
             @RequestParam Integer year) {
         return ResponseEntity.ok(topupMethodService.findMonthlyMethods(year));
     }
 
     @GetMapping("/stats/method/yearly")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupYearlyMethodResponse>>> getYearlyMethods(
             @RequestParam Integer year) {
         return ResponseEntity.ok(topupMethodService.findYearlyMethods(year));
     }
 
     @GetMapping("/stats/method/monthly/by-card")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupMonthMethodResponse>>> getMonthlyMethodsByCard(
             @ModelAttribute YearMonthMethod req) {
         return ResponseEntity.ok(topupMethodByCardService.findMonthlyMethods(req));
     }
 
     @GetMapping("/stats/method/yearly/by-card")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupYearlyMethodResponse>>> getYearlyMethodsByCard(
             @ModelAttribute YearMonthMethod req) {
         return ResponseEntity.ok(topupMethodByCardService.findYearlyMethods(req));
     }
 
     @GetMapping("/stats/status/monthly/success")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupResponseMonthStatusSuccess>>> getMonthlyStatusSuccess(
             @ModelAttribute MonthTopupStatus req) {
         return ResponseEntity.ok(topupStatusService.findMonthStatusSuccess(req));
     }
 
     @GetMapping("/stats/status/yearly/success")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupResponseYearStatusSuccess>>> getYearlyStatusSuccess(
             @RequestParam Integer year) {
         return ResponseEntity.ok(topupStatusService.findYearlyStatusSuccess(year));
     }
 
     @GetMapping("/stats/status/monthly/failed")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupResponseMonthStatusFailed>>> getMonthlyStatusFailed(
             @ModelAttribute MonthTopupStatus req) {
         return ResponseEntity.ok(topupStatusService.findMonthStatusFailed(req));
     }
 
     @GetMapping("/stats/status/yearly/failed")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupResponseYearStatusFailed>>> getYearlyStatusFailed(
             @RequestParam Integer year) {
         return ResponseEntity.ok(topupStatusService.findYearlyStatusFailed(year));
     }
 
     @GetMapping("/stats/status/monthly/success/by-card")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupResponseMonthStatusSuccess>>> getMonthlyStatusSuccessByCard(
             @ModelAttribute MonthTopupStatusCardNumber req) {
         return ResponseEntity.ok(topupStatusByCardService.findMonthStatusSuccess(req));
     }
 
     @GetMapping("/stats/status/yearly/success/by-card")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupResponseYearStatusSuccess>>> getYearlyStatusSuccessByCard(
             @ModelAttribute YearTopupStatusCardNumber req) {
         return ResponseEntity.ok(topupStatusByCardService.findYearlyStatusSuccess(req));
     }
 
     @GetMapping("/stats/status/monthly/failed/by-card")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupResponseMonthStatusFailed>>> getMonthlyStatusFailedByCard(
             @ModelAttribute MonthTopupStatusCardNumber req) {
         return ResponseEntity.ok(topupStatusByCardService.findMonthStatusFailed(req));
     }
 
     @GetMapping("/stats/status/yearly/failed/by-card")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupResponseYearStatusFailed>>> getYearlyStatusFailedByCard(
             @ModelAttribute YearTopupStatusCardNumber req) {
         return ResponseEntity.ok(topupStatusByCardService.findYearlyStatusFailed(req));

@@ -30,7 +30,7 @@ public class CardQueryImplService implements CardQueryService {
         @Override
         public ApiResponsePagination<List<CardResponse>> findAll(FindAllCards req) {
                 try {
-                        int page = req.getPage() > 0 ? req.getPage() - 1 : 0;
+                        int page = req.getPage() > 0 ? req.getPage() - 1 : 1;
                         int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 10;
                         String keyword = (req.getSearch() != null && !req.getSearch().isEmpty()) ? req.getSearch() : "";
 

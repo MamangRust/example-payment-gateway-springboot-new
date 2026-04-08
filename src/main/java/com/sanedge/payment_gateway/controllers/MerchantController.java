@@ -3,6 +3,7 @@ package com.sanedge.payment_gateway.controllers;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -49,11 +50,12 @@ import com.sanedge.payment_gateway.service.merchant.stats.totalamount.MerchantTo
 import com.sanedge.payment_gateway.service.merchant.stats.totalamount.MerchantTotalAmountService;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/merchants")
 public class MerchantController {
-
     private final MerchantQueryService merchantQueryService;
     private final MerchantCommandService merchantCommandService;
     private final MerchantTransactionService merchantTransactionService;
@@ -70,229 +72,236 @@ public class MerchantController {
     private final MerchantMethodByApiKeyService merchantMethodByApiKeyService;
     private final MerchantTotalAmountByApiKeyService merchantTotalAmountByApiKeyService;
 
-    public MerchantController(
-            MerchantQueryService merchantQueryService,
-            MerchantCommandService merchantCommandService,
-            MerchantTransactionService merchantTransactionService,
-            MerchantAmountService merchantAmountService,
-            MerchantMethodService merchantMethodService,
-            MerchantTotalAmountService merchantTotalAmountService,
-            MerchantAmountByIdService merchantAmountByIdService,
-            MerchantMethodByIdService merchantMethodByIdService,
-            MerchantTotalAmountByIdService merchantTotalAmountByIdService,
-            MerchantAmountByApiKeyService merchantAmountByApiKeyService,
-            MerchantMethodByApiKeyService merchantMethodByApiKeyService,
-            MerchantTotalAmountByApiKeyService merchantTotalAmountByApiKeyService) {
-        this.merchantQueryService = merchantQueryService;
-        this.merchantCommandService = merchantCommandService;
-        this.merchantTransactionService = merchantTransactionService;
-        this.merchantAmountService = merchantAmountService;
-        this.merchantMethodService = merchantMethodService;
-        this.merchantTotalAmountService = merchantTotalAmountService;
-        this.merchantAmountByIdService = merchantAmountByIdService;
-        this.merchantMethodByIdService = merchantMethodByIdService;
-        this.merchantTotalAmountByIdService = merchantTotalAmountByIdService;
-        this.merchantAmountByApiKeyService = merchantAmountByApiKeyService;
-        this.merchantMethodByApiKeyService = merchantMethodByApiKeyService;
-        this.merchantTotalAmountByApiKeyService = merchantTotalAmountByApiKeyService;
-    }
-
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponsePagination<List<MerchantResponse>>> findAllMerchants(
             @ModelAttribute FindAllMerchants req) {
         return ResponseEntity.ok(merchantQueryService.findAll(req));
     }
 
     @GetMapping("/active")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponsePagination<List<MerchantResponseDeleteAt>>> findActiveMerchants(
             @ModelAttribute FindAllMerchants req) {
         return ResponseEntity.ok(merchantQueryService.findByActive(req));
     }
 
     @GetMapping("/trashed")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponsePagination<List<MerchantResponseDeleteAt>>> findTrashedMerchants(
             @ModelAttribute FindAllMerchants req) {
         return ResponseEntity.ok(merchantQueryService.findByTrashed(req));
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<ApiResponse<MerchantResponse>> findMerchantById(
             @PathVariable Integer id) {
         return ResponseEntity.ok(merchantQueryService.findById(id));
     }
 
     @GetMapping("/by-api-key")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<MerchantResponse>> findMerchantByApiKey(
             @RequestParam String apiKey) {
         return ResponseEntity.ok(merchantQueryService.findByApiKey(apiKey));
     }
 
     @GetMapping("/by-user/{userId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<ApiResponse<List<MerchantResponse>>> findMerchantByUserId(
             @PathVariable Integer userId) {
         return ResponseEntity.ok(merchantQueryService.findByUserId(userId));
     }
 
     @PostMapping("/create")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<ApiResponse<MerchantResponse>> createMerchant(
             @Valid @RequestBody CreateMerchantRequest req) {
         return ResponseEntity.ok(merchantCommandService.createMerchant(req));
     }
 
     @PostMapping("/update")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<ApiResponse<MerchantResponse>> updateMerchant(
             @Valid @RequestBody UpdateMerchantRequest req) {
         return ResponseEntity.ok(merchantCommandService.updateMerchant(req));
     }
 
     @PostMapping("/trash/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<ApiResponse<MerchantResponseDeleteAt>> trashMerchant(
             @PathVariable Integer id) {
         return ResponseEntity.ok(merchantCommandService.trashMerchant(id));
     }
 
     @PostMapping("/restore/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<ApiResponse<MerchantResponseDeleteAt>> restoreMerchant(
             @PathVariable Integer id) {
         return ResponseEntity.ok(merchantCommandService.restoreMerchant(id));
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<ApiResponse<Boolean>> deleteMerchant(@PathVariable Integer id) {
         return ResponseEntity.ok(merchantCommandService.deleteMerchant(id));
     }
 
     @PostMapping("/restore-all")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<ApiResponse<Boolean>> restoreAllMerchants() {
         return ResponseEntity.ok(merchantCommandService.restoreAll());
     }
 
     @PostMapping("/delete-all")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<ApiResponse<Boolean>> deleteAllMerchants() {
         return ResponseEntity.ok(merchantCommandService.deleteAll());
     }
 
     @GetMapping("/transactions")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponsePagination<List<MerchantTransactionResponse>>> findAllTransactions(
             @ModelAttribute FindAllMerchants req) {
         return ResponseEntity.ok(merchantTransactionService.findAll(req));
     }
 
     @GetMapping("/transactions/by-id")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponsePagination<List<MerchantTransactionResponse>>> findTransactionsById(
             @ModelAttribute FindAllMerchantTransactionsById req) {
         return ResponseEntity.ok(merchantTransactionService.findById(req));
     }
 
     @GetMapping("/transactions/by-api-key")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponsePagination<List<MerchantTransactionResponse>>> findTransactionsByApiKey(
             @ModelAttribute FindAllMerchantTransactionsByApiKey req) {
         return ResponseEntity.ok(merchantTransactionService.findByApiKey(req));
     }
 
     @GetMapping("/stats/amount/monthly")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseMonthlyAmount>>> getMonthlyAmount(
             @RequestParam Integer year) {
         return ResponseEntity.ok(merchantAmountService.findMonthAmount(year));
     }
 
     @GetMapping("/stats/amount/yearly")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseYearlyAmount>>> getYearlyAmount(
             @RequestParam Integer year) {
         return ResponseEntity.ok(merchantAmountService.findYearAmount(year));
     }
 
     @GetMapping("/stats/amount/by-id")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseMonthlyAmount>>> getMonthlyAmountById(
             @ModelAttribute MonthYearAmountMerchant req) {
         return ResponseEntity.ok(merchantAmountByIdService.findMonthAmountById(req));
     }
 
     @GetMapping("/stats/amount/yearly/by-id")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseYearlyAmount>>> getYearlyAmountById(
             @ModelAttribute MonthYearAmountMerchant req) {
         return ResponseEntity.ok(merchantAmountByIdService.findYearAmountById(req));
     }
 
     @GetMapping("/stats/amount/by-api-key")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseMonthlyAmount>>> getMonthlyAmountByApiKey(
             @ModelAttribute MonthYearAmountApiKey req) {
         return ResponseEntity.ok(merchantAmountByApiKeyService.findMonthAmountByApiKey(req));
     }
 
     @GetMapping("/stats/amount/yearly/by-api-key")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseYearlyAmount>>> getYearlyAmountByApiKey(
             @ModelAttribute MonthYearAmountApiKey req) {
         return ResponseEntity.ok(merchantAmountByApiKeyService.findYearAmountByApiKey(req));
     }
 
     @GetMapping("/stats/method/monthly")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseMonthlyPaymentMethod>>> getMonthlyMethod(
             @RequestParam Integer year) {
         return ResponseEntity.ok(merchantMethodService.findMonthMethod(year));
     }
 
     @GetMapping("/stats/method/yearly")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseYearlyPaymentMethod>>> getYearlyMethod(
             @RequestParam Integer year) {
         return ResponseEntity.ok(merchantMethodService.findYearMethod(year));
     }
 
     @GetMapping("/stats/method/monthly/by-id")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseMonthlyPaymentMethod>>> getMonthlyMethodById(
             @ModelAttribute MonthYearPaymentMethodMerchant req) {
         return ResponseEntity.ok(merchantMethodByIdService.findMonthMethodById(req));
     }
 
     @GetMapping("/stats/method/yearly/by-id")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseYearlyPaymentMethod>>> getYearlyMethodById(
             @ModelAttribute MonthYearPaymentMethodMerchant req) {
         return ResponseEntity.ok(merchantMethodByIdService.findYearMethodById(req));
     }
 
     @GetMapping("/stats/method/monthly/by-api-key")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseMonthlyPaymentMethod>>> getMonthlyMethodByApiKey(
             @ModelAttribute MonthYearPaymentMethodApiKey req) {
         return ResponseEntity.ok(merchantMethodByApiKeyService.findMonthMethod(req));
     }
 
     @GetMapping("/stats/method/yearly/by-api-key")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseYearlyPaymentMethod>>> getYearlyMethodByApiKey(
             @ModelAttribute MonthYearPaymentMethodApiKey req) {
         return ResponseEntity.ok(merchantMethodByApiKeyService.findYearMethod(req));
     }
 
     @GetMapping("/stats/total-amount/monthly")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseMonthlyTotalAmount>>> getMonthlyTotalAmount(
             @RequestParam Integer year) {
         return ResponseEntity.ok(merchantTotalAmountService.findMonthTotalAmount(year));
     }
 
     @GetMapping("/stats/total-amount/yearly")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseYearlyTotalAmount>>> getYearlyTotalAmount(
             @RequestParam Integer year) {
         return ResponseEntity.ok(merchantTotalAmountService.findYearTotalAmount(year));
     }
 
     @GetMapping("/stats/total-amount/monthly/by-id")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseMonthlyTotalAmount>>> getMonthlyTotalAmountById(
             @ModelAttribute MonthYearTotalAmountMerchant req) {
         return ResponseEntity.ok(merchantTotalAmountByIdService.findMonthTotalAmountById(req));
     }
 
     @GetMapping("/stats/total-amount/yearly/by-id")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseYearlyTotalAmount>>> getYearlyTotalAmountById(
             @ModelAttribute MonthYearTotalAmountMerchant req) {
         return ResponseEntity.ok(merchantTotalAmountByIdService.findYearTotalAmountById(req));
     }
 
     @GetMapping("/stats/total-amount/monthly/by-api-key")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseMonthlyTotalAmount>>> getMonthlyTotalAmountByApiKey(
             @ModelAttribute MonthYearTotalAmountApiKey req) {
         return ResponseEntity.ok(merchantTotalAmountByApiKeyService.findMonthTotalAmountByApiKey(req));
     }
 
     @GetMapping("/stats/total-amount/yearly/by-api-key")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseYearlyTotalAmount>>> getYearlyTotalAmountByApiKey(
             @ModelAttribute MonthYearTotalAmountApiKey req) {
         return ResponseEntity.ok(merchantTotalAmountByApiKeyService.findYearTotalAmountByApiKey(req));

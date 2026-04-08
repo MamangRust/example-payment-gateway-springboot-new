@@ -50,6 +50,7 @@ public class SaldoQueryImplService implements SaldoQueryService {
 
                         return ApiResponsePagination.<List<SaldoResponse>>builder()
                                         .status("success")
+                                        .message("Get all saldos success")
                                         .data(saldoResponses)
                                         .pagination(PaginationMeta.fromSpringPage(saldoPage))
                                         .build();
@@ -58,6 +59,7 @@ public class SaldoQueryImplService implements SaldoQueryService {
                         log.error("💥 Failed to fetch all saldos", e);
                         return ApiResponsePagination.<List<SaldoResponse>>builder()
                                         .status("error")
+                                        .message("Failed to get all saldos")
                                         .data(Collections.emptyList())
                                         .pagination(null)
                                         .build();
@@ -86,6 +88,7 @@ public class SaldoQueryImplService implements SaldoQueryService {
 
                         return ApiResponsePagination.<List<SaldoResponseDeleteAt>>builder()
                                         .status("success")
+                                        .message("Get active saldos success")
                                         .data(saldoResponses)
                                         .pagination(PaginationMeta.fromSpringPage(saldoPage))
                                         .build();
@@ -94,6 +97,7 @@ public class SaldoQueryImplService implements SaldoQueryService {
                         log.error("💥 Failed to fetch active saldos", e);
                         return ApiResponsePagination.<List<SaldoResponseDeleteAt>>builder()
                                         .status("error")
+                                        .message("Failed to get active saldos")
                                         .data(Collections.emptyList())
                                         .pagination(null)
                                         .build();
@@ -122,6 +126,7 @@ public class SaldoQueryImplService implements SaldoQueryService {
 
                         return ApiResponsePagination.<List<SaldoResponseDeleteAt>>builder()
                                         .status("success")
+                                        .message("Get trashed saldos success")
                                         .data(saldoResponses)
                                         .pagination(PaginationMeta.fromSpringPage(saldoPage))
                                         .build();
@@ -130,6 +135,7 @@ public class SaldoQueryImplService implements SaldoQueryService {
                         log.error("💥 Failed to fetch trashed saldos", e);
                         return ApiResponsePagination.<List<SaldoResponseDeleteAt>>builder()
                                         .status("error")
+                                        .message("Failed to get trashed saldos")
                                         .data(Collections.emptyList())
                                         .pagination(null)
                                         .build();
@@ -150,6 +156,7 @@ public class SaldoQueryImplService implements SaldoQueryService {
                         log.info("✅ Saldo fetched successfully for card number {}", cardNumber);
                         return ApiResponse.<SaldoResponse>builder()
                                         .status("success")
+                                        .message("Get saldo success")
                                         .data(SaldoResponse.from(saldo))
                                         .build();
 
@@ -157,6 +164,7 @@ public class SaldoQueryImplService implements SaldoQueryService {
                         log.error("💥 Failed to fetch saldo for card number {}", cardNumber, e);
                         return ApiResponse.<SaldoResponse>builder()
                                         .status("error")
+                                        .message("Failed to get saldo")
                                         .data(null)
                                         .build();
                 }
@@ -176,6 +184,7 @@ public class SaldoQueryImplService implements SaldoQueryService {
                         log.info("✅ Saldo fetched successfully for id {}", id);
                         return ApiResponse.<SaldoResponse>builder()
                                         .status("success")
+                                        .message("Get saldo success")
                                         .data(SaldoResponse.from(saldo))
                                         .build();
 
@@ -183,6 +192,7 @@ public class SaldoQueryImplService implements SaldoQueryService {
                         log.error("💥 Failed to fetch saldo for id {}", id, e);
                         return ApiResponse.<SaldoResponse>builder()
                                         .status("error")
+                                        .message("Failed to get saldo")
                                         .data(null)
                                         .build();
                 }

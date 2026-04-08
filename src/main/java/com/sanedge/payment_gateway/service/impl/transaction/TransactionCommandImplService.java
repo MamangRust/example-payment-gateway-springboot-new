@@ -37,13 +37,13 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Service
 public class TransactionCommandImplService implements TransactionCommandService {
-    private TransactionQueryRepository transactionQueryRepository;
-    private TransactionCommandRepository transactionCommandRepository;
-    private MerchantQueryRepository merchantQueryRepository;
-    private SaldoQueryRepository saldoQueryRepository;
-    private SaldoCommandRepository saldoCommandRepository;
-    private CardQueryRepository cardQueryRepository;
-    private Validator validator;
+    private final TransactionQueryRepository transactionQueryRepository;
+    private final TransactionCommandRepository transactionCommandRepository;
+    private final MerchantQueryRepository merchantQueryRepository;
+    private final SaldoQueryRepository saldoQueryRepository;
+    private final SaldoCommandRepository saldoCommandRepository;
+    private final CardQueryRepository cardQueryRepository;
+    private final Validator validator;
 
     @Override
     public ApiResponse<TransactionResponse> create(String apiKey, CreateTransactionRequest req) {

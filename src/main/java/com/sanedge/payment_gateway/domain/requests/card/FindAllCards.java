@@ -6,7 +6,6 @@ import lombok.Data;
 
 @Data
 public class FindAllCards {
-
     @Parameter(description = "Halaman data", example = "1")
     @Min(value = 1, message = "Page minimal 1")
     private Integer page = 1;
