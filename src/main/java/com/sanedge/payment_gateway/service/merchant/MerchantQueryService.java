@@ -15,9 +15,9 @@ public interface MerchantQueryService {
 
     ApiResponsePagination<List<MerchantResponseDeleteAt>> findByTrashed(FindAllMerchants req);
 
-    ApiResponse<MerchantResponse> findById(Integer cardId);
+    ApiResponse<MerchantResponse> findById(Long cardId);
 
     ApiResponse<MerchantResponse> findByApiKey(String api_key);
 
-    ApiResponse<List<MerchantResponse>> findByUserId(Integer user_id);
+    ApiResponse<List<MerchantResponse>> findByUserId(Long user_id);
 }

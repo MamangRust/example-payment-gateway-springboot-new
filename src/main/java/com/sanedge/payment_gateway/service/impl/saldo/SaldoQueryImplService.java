@@ -171,11 +171,11 @@ public class SaldoQueryImplService implements SaldoQueryService {
         }
 
         @Override
-        public ApiResponse<SaldoResponse> findById(Integer id) {
+        public ApiResponse<SaldoResponse> findById(Long id) {
                 try {
                         log.info("🔍 Fetching saldo by id: {}", id);
 
-                        Saldo saldo = saldoQueryRepository.findById(id.longValue())
+                        Saldo saldo = saldoQueryRepository.findById(id)
                                         .orElseThrow(() -> {
                                                 log.error("Saldo not found with id: {}", id);
                                                 return new ResourceNotFoundException("Saldo not found");

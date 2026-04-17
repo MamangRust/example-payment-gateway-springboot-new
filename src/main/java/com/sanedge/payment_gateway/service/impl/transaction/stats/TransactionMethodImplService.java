@@ -23,7 +23,7 @@ public class TransactionMethodImplService implements TransactionMethodService {
     private final TransactionMethodRepository transactionMethodRepository;
 
     @Override
-    public ApiResponse<List<TransactionMonthMethodResponse>> findMonthlyMethod(Integer year) {
+    public ApiResponse<List<TransactionMonthMethodResponse>> findMonthlyMethod(Long year) {
         log.info("📊 Fetching monthly transaction methods for year={}", year);
 
         if (year == null || year < 1 || year > 9999) {
@@ -61,7 +61,7 @@ public class TransactionMethodImplService implements TransactionMethodService {
     }
 
     @Override
-    public ApiResponse<List<TransactionYearMethodResponse>> findYearlyMethod(Integer year) {
+    public ApiResponse<List<TransactionYearMethodResponse>> findYearlyMethod(Long year) {
         log.info("📊 Fetching yearly transaction methods until year={}", year);
 
         if (year == null || year < 1 || year > 9999) {

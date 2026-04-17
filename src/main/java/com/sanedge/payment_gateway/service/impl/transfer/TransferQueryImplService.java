@@ -65,8 +65,8 @@ public class TransferQueryImplService implements TransferQueryService {
         }
 
         @Override
-        public ApiResponse<TransferResponse> findById(Integer transferId) {
-                Transfer transfer = transferQueryRepository.findById(transferId.longValue())
+        public ApiResponse<TransferResponse> findById(Long transferId) {
+                Transfer transfer = transferQueryRepository.findById(transferId)
                                 .orElseThrow(() -> new ResourceNotFoundException(
                                                 "Transfer not found with id " + transferId));
                 return ApiResponse.<TransferResponse>builder()

@@ -12,13 +12,13 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MerchantResponseYearlyPaymentMethod {
-    private String year;
+    private String reportYear;
     private String paymentMethod;
     private Long totalAmount;
 
     public static MerchantResponseYearlyPaymentMethod from(MerchantYearlyPaymentMethod model) {
         return MerchantResponseYearlyPaymentMethod.builder()
-                .year(model.getYear())
+                .reportYear(model.getReportYear())
                 .paymentMethod(model.getPaymentMethod())
                 .totalAmount(model.getTotalAmount())
                 .build();

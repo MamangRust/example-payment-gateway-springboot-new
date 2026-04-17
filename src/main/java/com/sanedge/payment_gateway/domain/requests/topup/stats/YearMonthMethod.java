@@ -15,5 +15,5 @@ public class YearMonthMethod {
 
     @Min(value = 2000, message = "Tahun tidak valid")
     @Max(value = 2100, message = "Tahun tidak valid")
-    private Integer year;
+    private Long year;
 }

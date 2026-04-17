@@ -26,7 +26,7 @@ public class TransactionAmountByCardImplService implements TransactionAmountByCa
     @Override
     public ApiResponse<List<TransactionMonthAmountResponse>> findMonthlyAmounts(MonthYearPaymentMethod req) {
         String cardNumber = req.getCardNumber();
-        int year = req.getYear();
+        Long year = (long) req.getYear();
 
         log.info("📊 Fetching monthly transaction amounts for cardNumber={}, year={}", cardNumber, year);
 
@@ -69,7 +69,7 @@ public class TransactionAmountByCardImplService implements TransactionAmountByCa
     @Override
     public ApiResponse<List<TransactionYearlyAmountResponse>> findYearlyAmounts(MonthYearPaymentMethod req) {
         String cardNumber = req.getCardNumber();
-        int year = req.getYear();
+        Long year = (long) req.getYear();
 
         log.info("📊 Fetching yearly transaction amounts for cardNumber={}, until year={}", cardNumber, year);
 
@@ -109,7 +109,7 @@ public class TransactionAmountByCardImplService implements TransactionAmountByCa
         }
     }
 
-    private boolean isValidYear(Integer year) {
+    private boolean isValidYear(Long year) {
         return year != null && year >= 1 && year <= 9999;
     }
 

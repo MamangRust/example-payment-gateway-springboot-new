@@ -17,44 +17,60 @@ public class WithdrawCommandRepositoryImpl implements WithdrawCommandRepositoryC
         @Override
         @Transactional
         public Withdraw updateStatus(Long withdrawId, String status) {
-                return (Withdraw) em.createNativeQuery(
-                                "UPDATE withdraws SET status = :status, updated_at = CURRENT_TIMESTAMP " +
-                                                "WHERE withdraw_id = :withdrawId AND deleted_at IS NULL RETURNING *",
-                                Withdraw.class)
-                                .setParameter("withdrawId", withdrawId)
-                                .setParameter("status", status)
-                                .getSingleResult();
+                Withdraw withdraw = em.find(Withdraw.class, withdrawId);
+                if (withdraw != null) {
+                        em.createNativeQuery(
+                                        "UPDATE withdraws SET status = :status, updated_at = CURRENT_TIMESTAMP " +
+                                                        "WHERE withdraw_id = :withdrawId AND deleted_at IS NULL")
+                                        .setParameter("withdrawId", withdrawId)
+                                        .setParameter("status", status)
+                                        .executeUpdate();
+                        em.refresh(withdraw);
+                }
+                return withdraw;
         }
 
         @Override
         @Transactional
         public Withdraw trashed(Long withdrawId) {
-                return (Withdraw) em.createNativeQuery(
-                                "UPDATE withdraws SET deleted_at = CURRENT_TIMESTAMP " +
-                                                "WHERE withdraw_id = :withdrawId AND deleted_at IS NULL RETURNING *",
-                                Withdraw.class)
-                                .setParameter("withdrawId", withdrawId)
-                                .getSingleResult();
+                Withdraw withdraw = em.find(Withdraw.class, withdrawId);
+                if (withdraw != null) {
+                        em.createNativeQuery(
+                                        "UPDATE withdraws SET deleted_at = CURRENT_TIMESTAMP " +
+                                                        "WHERE withdraw_id = :withdrawId AND deleted_at IS NULL")
+                                        .setParameter("withdrawId", withdrawId)
+                                        .executeUpdate();
+                        em.refresh(withdraw);
+                }
+                return withdraw;
         }
 
         @Override
         @Transactional
         public Withdraw restore(Long withdrawId) {
-                return (Withdraw) em.createNativeQuery(
-                                "UPDATE withdraws SET deleted_at = NULL " +
-                                                "WHERE withdraw_id = :withdrawId AND deleted_at IS NOT NULL RETURNING *",
-                                Withdraw.class)
-                                .setParameter("withdrawId", withdrawId)
-                                .getSingleResult();
+                Withdraw withdraw = em.find(Withdraw.class, withdrawId);
+                if (withdraw != null) {
+                        em.createNativeQuery(
+                                        "UPDATE withdraws SET deleted_at = NULL " +
+                                                        "WHERE withdraw_id = :withdrawId AND deleted_at IS NOT NULL")
+                                        .setParameter("withdrawId", withdrawId)
+                                        .executeUpdate();
+                        em.refresh(withdraw);
+                }
+                return withdraw;
         }
 
         @Override
         @Transactional
         public boolean deletePermanent(Long withdrawId) {
+                Withdraw withdraw = em.find(Withdraw.class, withdrawId);
                 int deleted = em.createNativeQuery(
-                                "DELETE FROM withdraws WHERE withdraw_id = :withdrawId AND deleted_at IS NOT NULL")
+                                "DELETE FROM withdraws WHERE withdraw_id = :withdrawId")
                                 .setParameter("withdrawId", withdrawId)
                                 .executeUpdate();
+                if (withdraw != null) {
+                        em.detach(withdraw);
+                }
                 return deleted > 0;
         }
 
@@ -64,6 +80,7 @@ public class WithdrawCommandRepositoryImpl implements WithdrawCommandRepositoryC
                 int updated = em.createNativeQuery(
                                 "UPDATE withdraws SET deleted_at = NULL WHERE deleted_at IS NOT NULL")
                                 .executeUpdate();
+                em.clear();
                 return updated > 0;
         }
 
@@ -73,6 +90,7 @@ public class WithdrawCommandRepositoryImpl implements WithdrawCommandRepositoryC
                 int deleted = em.createNativeQuery(
                                 "DELETE FROM withdraws WHERE deleted_at IS NOT NULL")
                                 .executeUpdate();
+                em.clear();
                 return deleted > 0;
         }
 }

@@ -12,5 +12,5 @@ public class CreateMerchantRequest {
     private String name;
 
     @Min(value = 1, message = "User ID minimal 1")
-    private Integer userId;
+    private Long userId;
 }

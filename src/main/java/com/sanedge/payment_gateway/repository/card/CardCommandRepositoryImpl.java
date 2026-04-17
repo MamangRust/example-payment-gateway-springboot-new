@@ -17,34 +17,44 @@ public class CardCommandRepositoryImpl implements CardCommandRepositoryCustom {
     @Override
     @Transactional
     public Card trashed(Long cardId) {
-        return (Card) em.createNativeQuery(
-                "UPDATE cards SET deleted_at = CURRENT_TIMESTAMP " +
-                        "WHERE card_id = :cardId AND deleted_at IS NULL " +
-                        "RETURNING *",
-                Card.class)
-                .setParameter("cardId", cardId)
-                .getSingleResult();
+        Card card = em.find(Card.class, cardId);
+        if (card != null) {
+            em.createNativeQuery(
+                    "UPDATE cards SET deleted_at = CURRENT_TIMESTAMP " +
+                            "WHERE card_id = :cardId AND deleted_at IS NULL")
+                    .setParameter("cardId", cardId)
+                    .executeUpdate();
+            em.refresh(card);
+        }
+        return card;
     }
 
     @Override
     @Transactional
     public Card restore(Long cardId) {
-        return (Card) em.createNativeQuery(
-                "UPDATE cards SET deleted_at = NULL " +
-                        "WHERE card_id = :cardId AND deleted_at IS NOT NULL " +
-                        "RETURNING *",
-                Card.class)
-                .setParameter("cardId", cardId)
-                .getSingleResult();
+        Card card = em.find(Card.class, cardId);
+        if (card != null) {
+            em.createNativeQuery(
+                    "UPDATE cards SET deleted_at = NULL " +
+                            "WHERE card_id = :cardId AND deleted_at IS NOT NULL")
+                    .setParameter("cardId", cardId)
+                    .executeUpdate();
+            em.refresh(card);
+        }
+        return card;
     }
 
     @Override
     @Transactional
     public boolean deletePermanent(Long cardId) {
+        Card card = em.find(Card.class, cardId);
         int deleted = em.createNativeQuery(
-                "DELETE FROM cards WHERE card_id = :cardId AND deleted_at IS NOT NULL")
+                "DELETE FROM cards WHERE card_id = :cardId")
                 .setParameter("cardId", cardId)
                 .executeUpdate();
+        if (card != null) {
+            em.detach(card);
+        }
         return deleted > 0;
     }
 

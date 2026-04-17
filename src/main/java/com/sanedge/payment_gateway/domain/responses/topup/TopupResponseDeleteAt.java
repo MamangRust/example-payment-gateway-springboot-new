@@ -12,10 +12,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TopupResponseDeleteAt {
-    private Integer id;
+    private Long id;
     private String cardNumber;
     private String topupNo;
-    private Integer topupAmount;
+    private Long topupAmount;
     private String topupMethod;
     private String topupTime;
     private String createdAt;
@@ -24,7 +24,7 @@ public class TopupResponseDeleteAt {
 
     public static TopupResponseDeleteAt from(Topup topup) {
         return TopupResponseDeleteAt.builder()
-                .id(topup.getTopupId().intValue())
+                .id(topup.getTopupId())
                 .cardNumber(topup.getCardNumber())
                 .topupNo(topup.getTopupNo().toString())
                 .topupAmount(topup.getTopupAmount())

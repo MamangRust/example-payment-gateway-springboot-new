@@ -83,7 +83,7 @@ public class MerchantCommandImplService implements MerchantCommandService {
         log.info("🛠️ Updating merchant | Id: {}", req.getMerchantId());
 
         try {
-            Merchant merchant = merchantQueryRepository.findById(req.getMerchantId().longValue())
+            Merchant merchant = merchantQueryRepository.findById(req.getMerchantId())
                     .orElseThrow(() -> {
                         log.error("❌ Merchant not found with id {}", req.getMerchantId());
                         return new ResourceNotFoundException("Merchant not found");
@@ -122,10 +122,10 @@ public class MerchantCommandImplService implements MerchantCommandService {
     }
 
     @Override
-    public ApiResponse<MerchantResponseDeleteAt> trashMerchant(Integer id) {
+    public ApiResponse<MerchantResponseDeleteAt> trashMerchant(Long id) {
         log.info("🗑️ Trashing merchant id={}", id);
         try {
-            Merchant merchant = merchantCommandRepository.trashed(id.longValue());
+            Merchant merchant = merchantCommandRepository.trashed(id);
             return ApiResponse.<MerchantResponseDeleteAt>builder()
                     .status("success")
                     .data(MerchantResponseDeleteAt.from(merchant))
@@ -142,10 +142,10 @@ public class MerchantCommandImplService implements MerchantCommandService {
     }
 
     @Override
-    public ApiResponse<MerchantResponseDeleteAt> restoreMerchant(Integer id) {
+    public ApiResponse<MerchantResponseDeleteAt> restoreMerchant(Long id) {
         log.info("♻️ Restoring merchant id={}", id);
         try {
-            Merchant merchant = merchantCommandRepository.restore(id.longValue());
+            Merchant merchant = merchantCommandRepository.restore(id);
             return ApiResponse.<MerchantResponseDeleteAt>builder()
                     .status("success")
                     .data(MerchantResponseDeleteAt.from(merchant))
@@ -162,10 +162,10 @@ public class MerchantCommandImplService implements MerchantCommandService {
     }
 
     @Override
-    public ApiResponse<Boolean> deleteMerchant(Integer id) {
+    public ApiResponse<Boolean> deleteMerchant(Long id) {
         log.info("🧨 Permanently deleting merchant id={}", id);
         try {
-            merchantCommandRepository.deletePermanent(id.longValue());
+            merchantCommandRepository.deletePermanent(id);
             return ApiResponse.<Boolean>builder()
                     .status("success")
                     .data(true)

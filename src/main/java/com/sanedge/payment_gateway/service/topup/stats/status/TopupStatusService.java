@@ -12,9 +12,9 @@ import com.sanedge.payment_gateway.domain.responses.topup.stats.status.TopupResp
 public interface TopupStatusService {
     ApiResponse<List<TopupResponseMonthStatusSuccess>> findMonthStatusSuccess(MonthTopupStatus req);
 
-    ApiResponse<List<TopupResponseYearStatusSuccess>> findYearlyStatusSuccess(Integer year);
+    ApiResponse<List<TopupResponseYearStatusSuccess>> findYearlyStatusSuccess(Long year);
 
     ApiResponse<List<TopupResponseMonthStatusFailed>> findMonthStatusFailed(MonthTopupStatus req);
 
-    ApiResponse<List<TopupResponseYearStatusFailed>> findYearlyStatusFailed(Integer year);
+    ApiResponse<List<TopupResponseYearStatusFailed>> findYearlyStatusFailed(Long year);
 }

@@ -26,7 +26,7 @@ public class TopupMethodByCardImplService implements TopupMethodByCardService {
     @Override
     public ApiResponse<List<TopupMonthMethodResponse>> findMonthlyMethods(YearMonthMethod req) {
         String cardNumber = req.getCardNumber();
-        int year = req.getYear();
+        Long year = (long) req.getYear();
         log.info("📊 Fetching monthly topup methods for card={} year={}", cardNumber, year);
 
         validateCard(cardNumber);
@@ -61,7 +61,7 @@ public class TopupMethodByCardImplService implements TopupMethodByCardService {
     @Override
     public ApiResponse<List<TopupYearlyMethodResponse>> findYearlyMethods(YearMonthMethod req) {
         String cardNumber = req.getCardNumber();
-        int year = req.getYear();
+        Long year = (long) req.getYear();
         log.info("📊 Fetching yearly topup methods for card={} until year={}", cardNumber, year);
 
         validateCard(cardNumber);
@@ -100,7 +100,7 @@ public class TopupMethodByCardImplService implements TopupMethodByCardService {
         }
     }
 
-    private void validateYear(Integer year) {
+    private void validateYear(Long year) {
         if (year == null || year < 1 || year > 9999) {
             log.error("❌ Invalid year: {}", year);
             throw new IllegalArgumentException("Invalid year");

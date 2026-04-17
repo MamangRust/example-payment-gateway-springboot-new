@@ -12,7 +12,7 @@ public interface TransferQueryService {
 
     ApiResponsePagination<List<TransferResponse>> findAll(FindAllTransfers req);
 
-    ApiResponse<TransferResponse> findById(Integer transferId);
+    ApiResponse<TransferResponse> findById(Long transferId);
 
     ApiResponsePagination<List<TransferResponseDeleteAt>> findByActive(FindAllTransfers req);
 

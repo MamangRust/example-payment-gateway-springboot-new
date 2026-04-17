@@ -19,7 +19,7 @@ public interface TransactionQueryService {
 
     ApiResponsePagination<List<TransactionResponseDeleteAt>> findByTrashed(FindAllTransactions req);
 
-    ApiResponse<TransactionResponse> findById(Integer transactionId);
+    ApiResponse<TransactionResponse> findById(Long transactionId);
 
-    ApiResponse<List<TransactionResponse>> findByMerchantId(Integer merchantId);
+    ApiResponse<List<TransactionResponse>> findByMerchantId(Long merchantId);
 }

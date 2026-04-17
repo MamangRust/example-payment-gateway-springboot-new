@@ -12,9 +12,9 @@ import com.sanedge.payment_gateway.domain.responses.withdraw.stats.status.Withdr
 public interface WithdrawStatusService {
     ApiResponse<List<WithdrawResponseMonthStatusSuccess>> findMonthStatusSuccess(MonthStatusWithdraw req);
 
-    ApiResponse<List<WithdrawResponseYearStatusSuccess>> findYearlyStatusSuccess(Integer year);
+    ApiResponse<List<WithdrawResponseYearStatusSuccess>> findYearlyStatusSuccess(Long year);
 
     ApiResponse<List<WithdrawResponseMonthStatusFailed>> findMonthStatusFailed(MonthStatusWithdraw req);
 
-    ApiResponse<List<WithdrawResponseYearStatusFailed>> findYearlyStatusFailed(Integer year);
+    ApiResponse<List<WithdrawResponseYearStatusFailed>> findYearlyStatusFailed(Long year);
 }

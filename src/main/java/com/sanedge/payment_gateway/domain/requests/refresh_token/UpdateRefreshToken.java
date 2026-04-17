@@ -9,7 +9,7 @@ import lombok.Data;
 @Schema(description = "Request untuk update refresh token")
 public class UpdateRefreshToken {
     @Min(value = 1, message = "User ID wajib >= 1")
-    private Integer userId;
+    private Long userId;
 
     @NotBlank(message = "Token wajib diisi")
     private String token;

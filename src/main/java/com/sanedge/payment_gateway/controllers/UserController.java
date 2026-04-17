@@ -41,7 +41,7 @@ public class UserController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF','USER')")
-    public ResponseEntity<ApiResponse<UserResponse>> findById(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<UserResponse>> findById(@PathVariable Long id) {
         return ResponseEntity.ok(userQueryService.findById(id));
     }
 
@@ -73,19 +73,19 @@ public class UserController {
 
     @PostMapping("/trash/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<UserResponseDeleteAt>> trash(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<UserResponseDeleteAt>> trash(@PathVariable Long id) {
         return ResponseEntity.ok(userCommandService.trashed(id));
     }
 
     @PostMapping("/restore/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<UserResponseDeleteAt>> restore(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<UserResponseDeleteAt>> restore(@PathVariable Long id) {
         return ResponseEntity.ok(userCommandService.restore(id));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Boolean>> deletePermanent(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<Boolean>> deletePermanent(@PathVariable Long id) {
         return ResponseEntity.ok(userCommandService.deletePermanent(id));
     }
 

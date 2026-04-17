@@ -23,7 +23,7 @@ public class MerchantAmountImplService implements MerchantAmountService {
     private final MerchantAmountRepository merchantAmountRepository;
 
     @Override
-    public ApiResponse<List<MerchantResponseMonthlyAmount>> findMonthAmount(Integer year) {
+    public ApiResponse<List<MerchantResponseMonthlyAmount>> findMonthAmount(Long year) {
         log.info("📊 Fetching monthly merchant amounts for year: {}", year);
 
         try {
@@ -53,7 +53,7 @@ public class MerchantAmountImplService implements MerchantAmountService {
     }
 
     @Override
-    public ApiResponse<List<MerchantResponseYearlyAmount>> findYearAmount(Integer year) {
+    public ApiResponse<List<MerchantResponseYearlyAmount>> findYearAmount(Long year) {
         log.info("📊 Fetching yearly merchant amounts for year: {}", year);
 
         try {
@@ -82,7 +82,7 @@ public class MerchantAmountImplService implements MerchantAmountService {
         }
     }
 
-    private void validateYear(Integer year) {
+    private void validateYear(Long year) {
         if (year == null || year < 1 || year > 9999) {
             log.error("❌ Invalid year: {}", year);
             throw new IllegalArgumentException("Invalid year");

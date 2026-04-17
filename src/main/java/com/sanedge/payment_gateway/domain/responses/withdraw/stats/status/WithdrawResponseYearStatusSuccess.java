@@ -12,13 +12,13 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class WithdrawResponseYearStatusSuccess {
-    private String year;
+    private String reportYear;
     private Long totalAmount;
-    private Integer totalSuccess;
+    private Long totalSuccess;
 
     public static WithdrawResponseYearStatusSuccess from(WithdrawYearStatusSuccess dto) {
         return WithdrawResponseYearStatusSuccess.builder()
-                .year(dto.getYear())
+                .reportYear(dto.getReportYear())
                 .totalAmount(dto.getTotalAmount())
                 .totalSuccess(dto.getTotalSuccess())
                 .build();

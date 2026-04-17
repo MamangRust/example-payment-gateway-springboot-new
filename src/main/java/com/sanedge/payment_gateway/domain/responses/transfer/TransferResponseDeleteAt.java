@@ -12,11 +12,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TransferResponseDeleteAt {
-    private Integer id;
+    private Long id;
     private String transferNo;
     private String transferFrom;
     private String transferTo;
-    private Integer transferAmount;
+    private Long transferAmount;
     private String transferTime;
     private String createdAt;
     private String updatedAt;
@@ -24,7 +24,7 @@ public class TransferResponseDeleteAt {
 
     public static TransferResponseDeleteAt from(Transfer t) {
         return TransferResponseDeleteAt.builder()
-                .id(t.getTransferId().intValue())
+                .id(t.getTransferId())
                 .transferNo(t.getTransferNo().toString())
                 .transferFrom(t.getTransferFrom())
                 .transferTo(t.getTransferTo())

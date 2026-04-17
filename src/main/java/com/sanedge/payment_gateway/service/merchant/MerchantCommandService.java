@@ -11,11 +11,11 @@ public interface MerchantCommandService {
 
     ApiResponse<MerchantResponse> updateMerchant(UpdateMerchantRequest req);
 
-    ApiResponse<MerchantResponseDeleteAt> trashMerchant(Integer id);
+    ApiResponse<MerchantResponseDeleteAt> trashMerchant(Long id);
 
-    ApiResponse<MerchantResponseDeleteAt> restoreMerchant(Integer id);
+    ApiResponse<MerchantResponseDeleteAt> restoreMerchant(Long id);
 
-    ApiResponse<Boolean> deleteMerchant(Integer id);
+    ApiResponse<Boolean> deleteMerchant(Long id);
 
     ApiResponse<Boolean> restoreAll();
 

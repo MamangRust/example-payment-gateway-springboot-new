@@ -1,4 +1,4 @@
-package com.sanedge.entity.topup;
+package com.sanedge.payment_gateway.models.topup;
 
 import java.sql.Timestamp;
 import java.util.UUID;
@@ -38,7 +38,7 @@ public class Topup extends BaseModel {
     private String cardNumber;
 
     @Column(name = "topup_amount", nullable = false)
-    private Integer topupAmount;
+    private Long topupAmount;
 
     @Column(name = "topup_method", nullable = false)
     private String topupMethod;

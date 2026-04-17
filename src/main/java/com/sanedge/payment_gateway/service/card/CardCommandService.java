@@ -11,11 +11,11 @@ public interface CardCommandService {
 
     ApiResponse<CardResponse> updateCard(UpdateCardRequest req);
 
-    ApiResponse<CardResponseDeleteAt> trashCard(Integer id);
+    ApiResponse<CardResponseDeleteAt> trashCard(Long id);
 
-    ApiResponse<CardResponseDeleteAt> restoreCard(Integer id);
+    ApiResponse<CardResponseDeleteAt> restoreCard(Long id);
 
-    ApiResponse<Boolean> deleteCard(Integer id);
+    ApiResponse<Boolean> deleteCard(Long id);
 
     ApiResponse<Boolean> restoreAll();
 

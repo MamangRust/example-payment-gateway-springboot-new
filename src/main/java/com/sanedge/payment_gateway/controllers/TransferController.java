@@ -60,7 +60,7 @@ public class TransferController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
-    public ResponseEntity<ApiResponse<TransferResponse>> findById(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<TransferResponse>> findById(@PathVariable Long id) {
         return ResponseEntity.ok(transferQueryService.findById(id));
     }
 
@@ -106,19 +106,19 @@ public class TransferController {
 
     @PostMapping("/trash/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
-    public ResponseEntity<ApiResponse<TransferResponseDeleteAt>> trash(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<TransferResponseDeleteAt>> trash(@PathVariable Long id) {
         return ResponseEntity.ok(transferCommandService.trashed(id));
     }
 
     @PostMapping("/restore/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
-    public ResponseEntity<ApiResponse<TransferResponseDeleteAt>> restore(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<TransferResponseDeleteAt>> restore(@PathVariable Long id) {
         return ResponseEntity.ok(transferCommandService.restore(id));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
-    public ResponseEntity<ApiResponse<Boolean>> deletePermanent(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<Boolean>> deletePermanent(@PathVariable Long id) {
         return ResponseEntity.ok(transferCommandService.deletePermanent(id));
     }
 
@@ -137,14 +137,14 @@ public class TransferController {
     @GetMapping("/stats/amount/monthly")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<TransferMonthAmountResponse>>> findMonthlyAmounts(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(transferAmountService.findMonthlyAmounts(year));
     }
 
     @GetMapping("/stats/amount/yearly")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<TransferYearAmountResponse>>> findYearlyAmounts(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(transferAmountService.findYearlyAmounts(year));
     }
 
@@ -186,7 +186,7 @@ public class TransferController {
     @GetMapping("/stats/status/yearly/success")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<TransferResponseYearStatusSuccess>>> findYearlyStatusSuccess(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(transferStatusService.findYearlyStatusSuccess(year));
     }
 
@@ -200,7 +200,7 @@ public class TransferController {
     @GetMapping("/stats/status/yearly/failed")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<TransferResponseYearStatusFailed>>> findYearlyStatusFailed(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(transferStatusService.findYearlyStatusFailed(year));
     }
 

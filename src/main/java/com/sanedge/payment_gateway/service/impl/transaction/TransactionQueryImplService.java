@@ -185,10 +185,10 @@ public class TransactionQueryImplService implements TransactionQueryService {
         }
 
         @Override
-        public ApiResponse<TransactionResponse> findById(Integer transactionId) {
+        public ApiResponse<TransactionResponse> findById(Long transactionId) {
                 log.info("🔍 Finding transaction by id={}", transactionId);
 
-                Transaction transaction = transactionQueryRepository.findById(transactionId.longValue())
+                Transaction transaction = transactionQueryRepository.findById(transactionId)
                                 .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
 
                 log.info("✅ Transaction found, id={}", transactionId);
@@ -201,11 +201,11 @@ public class TransactionQueryImplService implements TransactionQueryService {
         }
 
         @Override
-        public ApiResponse<List<TransactionResponse>> findByMerchantId(Integer merchantId) {
+        public ApiResponse<List<TransactionResponse>> findByMerchantId(Long merchantId) {
                 log.info("🏪 Finding transactions by merchantId={}", merchantId);
 
                 List<Transaction> transactions = transactionQueryRepository
-                                .findTransactionsByMerchantId(merchantId.longValue());
+                                .findTransactionsByMerchantId(merchantId);
                 List<TransactionResponse> data = transactions.stream()
                                 .map(TransactionResponse::from)
                                 .toList();

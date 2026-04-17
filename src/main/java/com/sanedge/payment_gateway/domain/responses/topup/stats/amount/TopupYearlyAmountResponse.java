@@ -12,12 +12,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TopupYearlyAmountResponse {
-    private String year;
+    private String reportYear;
     private Long totalAmount;
 
     public static TopupYearlyAmountResponse from(TopupYearAmount dto) {
         return TopupYearlyAmountResponse.builder()
-                .year(dto.getYear())
+                .reportYear(dto.getReportYear())
                 .totalAmount(dto.getTotalAmount())
                 .build();
     }

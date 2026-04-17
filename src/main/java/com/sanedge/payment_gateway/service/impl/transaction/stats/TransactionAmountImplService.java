@@ -23,7 +23,7 @@ public class TransactionAmountImplService implements TransactionAmountService {
     private final TransactionAmountRepository transactionAmountRepository;
 
     @Override
-    public ApiResponse<List<TransactionMonthAmountResponse>> findMonthlyAmounts(Integer year) {
+    public ApiResponse<List<TransactionMonthAmountResponse>> findMonthlyAmounts(Long year) {
         log.info("📊 Fetching monthly transaction amounts for year={}", year);
 
         if (year == null || year < 1 || year > 9999) {
@@ -61,7 +61,7 @@ public class TransactionAmountImplService implements TransactionAmountService {
     }
 
     @Override
-    public ApiResponse<List<TransactionYearlyAmountResponse>> findYearlyAmounts(Integer year) {
+    public ApiResponse<List<TransactionYearlyAmountResponse>> findYearlyAmounts(Long year) {
         log.info("📊 Fetching yearly transaction amounts until year={}", year);
 
         if (year == null || year < 1 || year > 9999) {

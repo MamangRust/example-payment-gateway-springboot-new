@@ -12,11 +12,11 @@ public interface WithdrawCommandService {
 
     ApiResponse<WithdrawResponse> update(UpdateWithdrawRequest req);
 
-    ApiResponse<WithdrawResponseDeleteAt> trashed(Integer withdrawId);
+    ApiResponse<WithdrawResponseDeleteAt> trashed(Long withdrawId);
 
-    ApiResponse<WithdrawResponseDeleteAt> restore(Integer withdrawId);
+    ApiResponse<WithdrawResponseDeleteAt> restore(Long withdrawId);
 
-    ApiResponse<Boolean> deletePermanent(Integer withdrawId);
+    ApiResponse<Boolean> deletePermanent(Long withdrawId);
 
     ApiResponse<Boolean> restoreAll();
 

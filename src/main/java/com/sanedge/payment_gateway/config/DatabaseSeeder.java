@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +45,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
+@Profile("!test")
 @RequiredArgsConstructor
 public class DatabaseSeeder implements CommandLineRunner {
 
@@ -70,9 +72,9 @@ public class DatabaseSeeder implements CommandLineRunner {
     public void run(String... args) throws Exception {
         log.info("Starting database seeding...");
 
-        Role adminRole = createRoleIfNotFound("ADMIN");
-        Role userRole = createRoleIfNotFound("USER");
-        Role staffRole = createRoleIfNotFound("STAFF");
+        Role adminRole = createRoleIfNotFound("ROLE_ADMIN");
+        Role userRole = createRoleIfNotFound("ROLE_USER");
+        Role staffRole = createRoleIfNotFound("ROLE_STAFF");
 
         User admin = createUserIfNotFound("admin", "admin@sanedge.com", "Admin", "System",
                 new HashSet<>(List.of(adminRole, staffRole)));
@@ -89,14 +91,14 @@ public class DatabaseSeeder implements CommandLineRunner {
         Card cardUser1 = createCardIfNotFound("5555666677778888", user1, "DEBIT", "MASTERCARD");
         Card cardUser2 = createCardIfNotFound("9999000011112222", user2, "DEBIT", "VISA");
 
-        createSaldoIfNotFound(cardAdmin.getCardNumber(), 5000000);
-        createSaldoIfNotFound(cardUser1.getCardNumber(), 1000000);
-        createSaldoIfNotFound(cardUser2.getCardNumber(), 500000);
+        createSaldoIfNotFound(cardAdmin.getCardNumber(), 5000000L);
+        createSaldoIfNotFound(cardUser1.getCardNumber(), 1000000L);
+        createSaldoIfNotFound(cardUser2.getCardNumber(), 500000L);
 
-        createTopup(cardUser1.getCardNumber(), 500000);
-        createTransfer(cardUser1.getCardNumber(), cardUser2.getCardNumber(), 100000);
-        createWithdraw(cardAdmin.getCardNumber(), 500000);
-        createTransaction(cardUser1.getCardNumber(), merchant.getMerchantId().intValue(), 250000);
+        createTopup(cardUser1.getCardNumber(), 500000L);
+        createTransfer(cardUser1.getCardNumber(), cardUser2.getCardNumber(), 100000L);
+        createWithdraw(cardAdmin.getCardNumber(), 500000L);
+        createTransaction(cardUser1.getCardNumber(), merchant.getMerchantId(), 250000L);
 
         log.info("Database seeding completed.");
     }
@@ -131,7 +133,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                     newMerchant.setName(name);
                     newMerchant.setMerchantNo(UUID.randomUUID());
                     newMerchant.setApiKey(UUID.randomUUID().toString());
-                    newMerchant.setUserId(owner.getUserId().intValue());
+                    newMerchant.setUserId(owner.getUserId());
                     newMerchant.setStatus(Status.SUCCESS);
                     return merchantCommandRepository.save(newMerchant);
                 });
@@ -142,7 +144,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .orElseGet(() -> {
                     Card newCard = new Card();
                     newCard.setCardNumber(cardNumber);
-                    newCard.setUserId(user.getUserId().intValue());
+                    newCard.setUserId(user.getUserId());
                     newCard.setCardType(type);
                     newCard.setCardProvider(provider);
                     newCard.setCvv("123");
@@ -151,18 +153,18 @@ public class DatabaseSeeder implements CommandLineRunner {
                 });
     }
 
-    private void createSaldoIfNotFound(String cardNumber, int balance) {
+    private void createSaldoIfNotFound(String cardNumber, Long balance) {
         saldoQueryRepository.findByCardNumber(cardNumber)
                 .orElseGet(() -> {
                     Saldo newSaldo = new Saldo();
                     newSaldo.setCardNumber(cardNumber);
                     newSaldo.setTotalBalance(balance);
-                    newSaldo.setWithdrawAmount(0);
+                    newSaldo.setWithdrawAmount(0L);
                     return saldoCommandRepository.save(newSaldo);
                 });
     }
 
-    private void createTopup(String cardNumber, int amount) {
+    private void createTopup(String cardNumber, Long amount) {
         Topup topup = new Topup();
         topup.setTopupNo(UUID.randomUUID());
         topup.setCardNumber(cardNumber);
@@ -173,7 +175,7 @@ public class DatabaseSeeder implements CommandLineRunner {
         topupCommandRepository.save(topup);
     }
 
-    private void createTransfer(String fromCard, String toCard, int amount) {
+    private void createTransfer(String fromCard, String toCard, Long amount) {
         Transfer transfer = new Transfer();
         transfer.setTransferNo(UUID.randomUUID());
         transfer.setTransferFrom(fromCard);
@@ -184,7 +186,7 @@ public class DatabaseSeeder implements CommandLineRunner {
         transferCommandRepository.save(transfer);
     }
 
-    private void createWithdraw(String cardNumber, int amount) {
+    private void createWithdraw(String cardNumber, Long amount) {
         Withdraw withdraw = new Withdraw();
         withdraw.setWithdrawNo(UUID.randomUUID());
         withdraw.setCardNumber(cardNumber);
@@ -194,7 +196,7 @@ public class DatabaseSeeder implements CommandLineRunner {
         withdrawCommandRepository.save(withdraw);
     }
 
-    private void createTransaction(String cardNumber, int merchantId, int amount) {
+    private void createTransaction(String cardNumber, Long merchantId, Long amount) {
         Transaction trx = new Transaction();
         trx.setTransactionNo(UUID.randomUUID());
         trx.setCardNumber(cardNumber);

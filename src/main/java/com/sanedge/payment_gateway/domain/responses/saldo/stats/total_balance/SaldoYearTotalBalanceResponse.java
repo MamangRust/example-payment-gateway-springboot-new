@@ -12,12 +12,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SaldoYearTotalBalanceResponse {
-    private String year;
+    private String reportYear;
     private Long totalBalance;
 
     public static SaldoYearTotalBalanceResponse from(SaldoYearTotalBalance entity) {
         return SaldoYearTotalBalanceResponse.builder()
-                .year(entity.getYear())
+                .reportYear(entity.getReportYear())
                 .totalBalance(entity.getTotalBalance())
                 .build();
     }

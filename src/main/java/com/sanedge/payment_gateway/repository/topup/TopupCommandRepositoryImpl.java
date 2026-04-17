@@ -17,56 +17,65 @@ public class TopupCommandRepositoryImpl implements TopupCommandRepositoryCustom 
     @Override
     @Transactional
     public Topup updateTopupAmount(Long topupId, Long amount) {
-        return (Topup) em.createNativeQuery(
+        em.createNativeQuery(
                 "UPDATE topups SET topup_amount = :amount, updated_at = CURRENT_TIMESTAMP " +
-                        "WHERE topup_id = :topupId AND deleted_at IS NULL RETURNING *",
-                Topup.class)
+                        "WHERE topup_id = :topupId AND deleted_at IS NULL")
                 .setParameter("topupId", topupId)
                 .setParameter("amount", amount)
-                .getSingleResult();
+                .executeUpdate();
+        em.clear();
+
+                return em.find(Topup.class, topupId);
     }
 
     @Override
     @Transactional
     public Topup updateTopupStatus(Long topupId, String status) {
-        return (Topup) em.createNativeQuery(
+        em.createNativeQuery(
                 "UPDATE topups SET status = :status, updated_at = CURRENT_TIMESTAMP " +
-                        "WHERE topup_id = :topupId AND deleted_at IS NULL RETURNING *",
-                Topup.class)
+                        "WHERE topup_id = :topupId AND deleted_at IS NULL")
                 .setParameter("topupId", topupId)
                 .setParameter("status", status)
-                .getSingleResult();
+                .executeUpdate();
+        em.clear();
+
+                return em.find(Topup.class, topupId);
     }
 
     @Override
     @Transactional
     public Topup trashed(Long topupId) {
-        return (Topup) em.createNativeQuery(
+        em.createNativeQuery(
                 "UPDATE topups SET deleted_at = CURRENT_TIMESTAMP " +
-                        "WHERE topup_id = :topupId AND deleted_at IS NULL RETURNING *",
-                Topup.class)
+                        "WHERE topup_id = :topupId AND deleted_at IS NULL")
                 .setParameter("topupId", topupId)
-                .getSingleResult();
+                .executeUpdate();
+        em.clear();
+
+                return em.find(Topup.class, topupId);
     }
 
     @Override
     @Transactional
     public Topup restore(Long topupId) {
-        return (Topup) em.createNativeQuery(
+        em.createNativeQuery(
                 "UPDATE topups SET deleted_at = NULL " +
-                        "WHERE topup_id = :topupId AND deleted_at IS NOT NULL RETURNING *",
-                Topup.class)
+                        "WHERE topup_id = :topupId AND deleted_at IS NOT NULL")
                 .setParameter("topupId", topupId)
-                .getSingleResult();
+                .executeUpdate();
+        em.clear();
+
+                return em.find(Topup.class, topupId);
     }
 
     @Override
     @Transactional
     public boolean deletePermanent(Long topupId) {
         int deleted = em.createNativeQuery(
-                "DELETE FROM topups WHERE topup_id = :topupId AND deleted_at IS NOT NULL")
+                "DELETE FROM topups WHERE topup_id = :topupId")
                 .setParameter("topupId", topupId)
                 .executeUpdate();
+        em.clear();
         return deleted > 0;
     }
 
@@ -76,6 +85,7 @@ public class TopupCommandRepositoryImpl implements TopupCommandRepositoryCustom 
         int updated = em.createNativeQuery(
                 "UPDATE topups SET deleted_at = NULL WHERE deleted_at IS NOT NULL")
                 .executeUpdate();
+        em.clear();
         return updated > 0;
     }
 
@@ -85,6 +95,7 @@ public class TopupCommandRepositoryImpl implements TopupCommandRepositoryCustom 
         int deleted = em.createNativeQuery(
                 "DELETE FROM topups WHERE deleted_at IS NOT NULL")
                 .executeUpdate();
+        em.clear();
         return deleted > 0;
     }
 }

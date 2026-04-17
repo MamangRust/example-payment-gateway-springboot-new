@@ -7,9 +7,9 @@ import lombok.Data;
 @Data
 public class MonthYearAmountMerchant {
     @Min(1)
-    private Integer merchantId;
+    private Long merchantId;
 
     @Min(2000)
     @Max(2100)
-    private Integer year;
+    private Long year;
 }

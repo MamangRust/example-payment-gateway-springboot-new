@@ -23,13 +23,13 @@ public class CardTopupAmountImplService implements CardTopupAmountService {
     private final CardTopupAmountRepository cardTopupAmountRepository;
 
     @Override
-    public ApiResponse<List<CardResponseMonthAmount>> findMonthAmount(Integer year) {
+    public ApiResponse<List<CardResponseMonthAmount>> findMonthAmount(Long year) {
         log.info("📊 Fetching monthly top-up stats for year={}", year);
 
         try {
             validateYear(year);
 
-            LocalDate yearDate = LocalDate.of(year, 1, 1);
+            LocalDate yearDate = LocalDate.of(year.intValue(), 1, 1);
             List<CardMonthAmount> balances = cardTopupAmountRepository.getMonthlyTopupAmount(yearDate);
 
             if (balances.isEmpty()) {
@@ -71,7 +71,7 @@ public class CardTopupAmountImplService implements CardTopupAmountService {
     }
 
     @Override
-    public ApiResponse<List<CardResponseYearAmount>> findYearAmount(Integer year) {
+    public ApiResponse<List<CardResponseYearAmount>> findYearAmount(Long year) {
         log.info("📊 Fetching yearly top-up stats for year={}", year);
 
         try {
@@ -117,7 +117,7 @@ public class CardTopupAmountImplService implements CardTopupAmountService {
         }
     }
 
-    private void validateYear(Integer year) {
+    private void validateYear(Long year) {
         if (year == null || year < 1 || year > 9999) {
             throw new IllegalArgumentException("Invalid year: " + year);
         }

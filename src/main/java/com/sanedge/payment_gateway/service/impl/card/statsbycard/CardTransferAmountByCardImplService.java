@@ -26,7 +26,7 @@ public class CardTransferAmountByCardImplService implements CardTransferAmountBy
         @Override
         public ApiResponse<List<CardResponseMonthAmount>> findMonthAmountSender(MonthYearCardNumberCard req) {
                 log.info("📊 Fetching monthly transfer (sent) for card={} year={}", req.getCardNumber(), req.getYear());
-                LocalDate yearDate = LocalDate.of(req.getYear(), 1, 1);
+                LocalDate yearDate = LocalDate.of(req.getYear().intValue(), 1, 1);
 
                 try {
                         List<CardMonthAmount> amounts = cardTransferAmountByCardRepository
@@ -94,7 +94,7 @@ public class CardTransferAmountByCardImplService implements CardTransferAmountBy
         public ApiResponse<List<CardResponseMonthAmount>> findMonthAmountReceiver(MonthYearCardNumberCard req) {
                 log.info("📊 Fetching monthly transfer (received) for card={} year={}", req.getCardNumber(),
                                 req.getYear());
-                LocalDate yearDate = LocalDate.of(req.getYear(), 1, 1);
+                LocalDate yearDate = LocalDate.of(req.getYear().intValue(), 1, 1);
 
                 try {
                         List<CardMonthAmount> amounts = cardTransferAmountByCardRepository

@@ -12,17 +12,17 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class WithdrawResponse {
-    private Integer id;
+    private Long id;
     private String withdrawNo;
     private String cardNumber;
-    private Integer withdrawAmount;
+    private Long withdrawAmount;
     private String withdrawTime;
     private String createdAt;
     private String updatedAt;
 
     public static WithdrawResponse from(Withdraw w) {
         return WithdrawResponse.builder()
-                .id(w.getWithdrawId().intValue())
+                .id(w.getWithdrawId())
                 .withdrawNo(w.getWithdrawNo().toString())
                 .cardNumber(w.getCardNumber())
                 .withdrawAmount(w.getWithdrawAmount())

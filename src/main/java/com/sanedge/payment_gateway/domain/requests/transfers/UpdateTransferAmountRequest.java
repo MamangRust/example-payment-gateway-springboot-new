@@ -6,8 +6,8 @@ import lombok.Data;
 @Data
 public class UpdateTransferAmountRequest {
     @Min(value = 1, message = "Transfer ID minimal 1")
-    private Integer transferId;
+    private Long transferId;
 
     @Min(value = 1, message = "Transfer amount harus lebih dari 0")
-    private Integer transferAmount;
+    private Long transferAmount;
 }

@@ -12,19 +12,19 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TransactionResponse {
-    private Integer id;
+    private Long id;
     private String transactionNo;
     private String cardNumber;
-    private Integer amount;
+    private Long amount;
     private String paymentMethod;
-    private Integer merchantId;
+    private Long merchantId;
     private String transactionTime;
     private String createdAt;
     private String updatedAt;
 
     public static TransactionResponse from(Transaction tx) {
         return TransactionResponse.builder()
-                .id(tx.getTransactionId().intValue())
+                .id(tx.getTransactionId())
                 .transactionNo(tx.getTransactionNo().toString())
                 .cardNumber(tx.getCardNumber())
                 .amount(tx.getAmount())

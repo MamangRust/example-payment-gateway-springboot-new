@@ -27,7 +27,7 @@ public class CardBalanceByCardImplService implements CardBalanceByCardService {
         public ApiResponse<List<CardResponseMonthBalance>> findMonthBalanceByCard(MonthYearCardNumberCard req) {
                 log.info("📊 Fetching monthly balance stats for card={} year={}", req.getCardNumber(), req.getYear());
 
-                LocalDate yearDate = LocalDate.of(req.getYear(), 1, 1);
+                LocalDate yearDate = LocalDate.of(req.getYear().intValue(), 1, 1);
 
                 try {
                         List<CardMonthBalance> balances = cardBalanceByCardRepository.getMonthlyBalancesByCard(yearDate,

@@ -8,7 +8,7 @@ import com.sanedge.payment_gateway.domain.responses.withdraw.stats.amount.Withdr
 
 public interface WithdrawAmountService {
 
-    ApiResponse<List<WithdrawMonthlyAmountResponse>> findMonthlyWithdraws(Integer year);
+    ApiResponse<List<WithdrawMonthlyAmountResponse>> findMonthlyWithdraws(Long year);
 
-    ApiResponse<List<WithdrawYearlyAmountResponse>> findYearlyWithdraws(Integer year);
+    ApiResponse<List<WithdrawYearlyAmountResponse>> findYearlyWithdraws(Long year);
 }

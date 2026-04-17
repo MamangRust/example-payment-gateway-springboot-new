@@ -12,10 +12,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SaldoResponseDeleteAt {
-        private Integer id;
+        private Long id;
         private String cardNumber;
-        private Integer totalBalance;
-        private Integer withdrawAmount;
+        private Long totalBalance;
+        private Long withdrawAmount;
         private String withdrawTime;
         private String createdAt;
         private String updatedAt;
@@ -23,7 +23,7 @@ public class SaldoResponseDeleteAt {
 
         public static SaldoResponseDeleteAt from(Saldo saldo) {
                 return SaldoResponseDeleteAt.builder()
-                                .id(saldo.getSaldoId().intValue())
+                                .id(saldo.getSaldoId())
                                 .cardNumber(saldo.getCardNumber())
                                 .totalBalance(saldo.getTotalBalance())
                                 .withdrawAmount(saldo.getWithdrawAmount())

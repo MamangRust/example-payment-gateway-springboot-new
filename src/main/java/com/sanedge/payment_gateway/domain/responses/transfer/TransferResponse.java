@@ -12,18 +12,18 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TransferResponse {
-    private Integer id;
+    private Long id;
     private String transferNo;
     private String transferFrom;
     private String transferTo;
-    private Integer transferAmount;
+    private Long transferAmount;
     private String transferTime;
     private String createdAt;
     private String updatedAt;
 
     public static TransferResponse from(Transfer t) {
         return TransferResponse.builder()
-                .id(t.getTransferId().intValue())
+                .id(t.getTransferId())
                 .transferNo(t.getTransferNo().toString())
                 .transferFrom(t.getTransferFrom())
                 .transferTo(t.getTransferTo())

@@ -15,9 +15,9 @@ public interface CardQueryService {
 
     ApiResponsePagination<List<CardResponseDeleteAt>> findByTrashed(FindAllCards req);
 
-    ApiResponse<CardResponse> findById(int cardId);
+    ApiResponse<CardResponse> findById(Long cardId);
 
-    ApiResponse<CardResponse> findByUserId(int userId);
+    ApiResponse<CardResponse> findByUserId(Long userId);
 
     ApiResponse<CardResponse> findByCardNumber(String cardNumber);
 }

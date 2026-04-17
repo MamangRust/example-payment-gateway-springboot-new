@@ -15,38 +15,44 @@ import java.util.List;
 public interface TopupAmountRepository extends JpaRepository<Topup, Long> {
     @Query(value = """
             WITH months AS (
-                SELECT generate_series(
-                    date_trunc('year', make_date(:year, 1, 1)),
-                    date_trunc('year', make_date(:year, 1, 1)) + interval '1 year' - interval '1 month',
-                    interval '1 month'
-                ) AS month
+                SELECT 1 AS m UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL
+                SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL
+                SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12
             )
             SELECT
-                TO_CHAR(m.month, 'Mon') AS month,
-                COALESCE(SUM(t.topup_amount), 0)::bigint AS totalAmount
+                CASE m.m
+                    WHEN 1 THEN 'Jan' WHEN 2 THEN 'Feb' WHEN 3 THEN 'Mar' WHEN 4 THEN 'Apr'
+                    WHEN 5 THEN 'May' WHEN 6 THEN 'Jun' WHEN 7 THEN 'Jul' WHEN 8 THEN 'Aug'
+                    WHEN 9 THEN 'Sep' WHEN 10 THEN 'Oct' WHEN 11 THEN 'Nov' WHEN 12 THEN 'Dec'
+                END AS monthName,
+                CAST(COALESCE(SUM(t.topup_amount), 0) AS BIGINT) AS totalAmount
             FROM months m
             LEFT JOIN topups t
-                ON EXTRACT(MONTH FROM t.topup_time) = EXTRACT(MONTH FROM m.month)
-                AND EXTRACT(YEAR FROM t.topup_time) = EXTRACT(YEAR FROM m.month)
+                ON EXTRACT(MONTH FROM t.topup_time) = m.m
+                AND EXTRACT(YEAR FROM t.topup_time) = :year
                 AND t.deleted_at IS NULL
-            GROUP BY m.month
-            ORDER BY m.month
+            GROUP BY m.m
+            ORDER BY m.m
             """, nativeQuery = true)
-    List<TopupMonthAmount> findMonthlyTopupAmounts(@Param("year") int year);
+    List<TopupMonthAmount> findMonthlyTopupAmounts(@Param("year") Long year);
 
     @Query(value = """
-            WITH yearly AS (
-                SELECT generate_series(:year - 4, :year, 1) AS year
+            WITH years AS (
+                SELECT :year - 4 AS y UNION ALL
+                SELECT :year - 3 AS y UNION ALL
+                SELECT :year - 2 AS y UNION ALL
+                SELECT :year - 1 AS y UNION ALL
+                SELECT :year AS y
             )
             SELECT
-                y.year::text AS year,
-                COALESCE(SUM(t.topup_amount), 0)::bigint AS totalAmount
-            FROM yearly y
+                CAST(y.y AS VARCHAR) AS reportYear,
+                CAST(COALESCE(SUM(t.topup_amount), 0) AS BIGINT) AS totalAmount
+            FROM years y
             LEFT JOIN topups t
-                ON EXTRACT(YEAR FROM t.topup_time) = y.year
+                ON EXTRACT(YEAR FROM t.topup_time) = y.y
                 AND t.deleted_at IS NULL
-            GROUP BY y.year
-            ORDER BY y.year
+            GROUP BY y.y
+            ORDER BY y.y
             """, nativeQuery = true)
-    List<TopupYearAmount> findYearlyTopupAmounts(@Param("year") int year);
+    List<TopupYearAmount> findYearlyTopupAmounts(@Param("year") Long year);
 }

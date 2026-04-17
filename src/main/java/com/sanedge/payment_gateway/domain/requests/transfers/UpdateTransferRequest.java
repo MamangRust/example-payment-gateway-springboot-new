@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 public class UpdateTransferRequest {
-    private Integer transferId;
+    private Long transferId;
 
     @NotBlank(message = "Transfer from wajib diisi")
     private String transferFrom;
@@ -15,5 +15,5 @@ public class UpdateTransferRequest {
     private String transferTo;
 
     @Min(value = 50000, message = "Minimal transfer 50000")
-    private Integer transferAmount;
+    private Long transferAmount;
 }

@@ -15,7 +15,7 @@ public interface WithdrawQueryService {
 
     ApiResponsePagination<List<WithdrawResponse>> findAllByCardNumber(FindAllWithdrawCardNumber req);
 
-    ApiResponse<WithdrawResponse> findById(Integer withdrawId);
+    ApiResponse<WithdrawResponse> findById(Long withdrawId);
 
     ApiResponse<List<WithdrawResponse>> findByCard(String cardNumber);
 

@@ -48,7 +48,7 @@ import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/transaction")
+@RequestMapping("/api/transactions")
 public class TransactionController {
     private final TransactionQueryService transactionQueryService;
     private final TransactionCommandService transactionCommandService;
@@ -91,14 +91,14 @@ public class TransactionController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF','USER')")
-    public ResponseEntity<ApiResponse<TransactionResponse>> findById(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<TransactionResponse>> findById(@PathVariable Long id) {
         return ResponseEntity.ok(transactionQueryService.findById(id));
     }
 
     @GetMapping("/merchant/{merchantId}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF','USER')")
     public ResponseEntity<ApiResponse<List<TransactionResponse>>> findByMerchantId(
-            @PathVariable Integer merchantId) {
+            @PathVariable Long merchantId) {
         return ResponseEntity.ok(transactionQueryService.findByMerchantId(merchantId));
     }
 
@@ -120,19 +120,19 @@ public class TransactionController {
 
     @PostMapping("/trash/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<TransactionResponseDeleteAt>> trash(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<TransactionResponseDeleteAt>> trash(@PathVariable Long id) {
         return ResponseEntity.ok(transactionCommandService.trashed(id));
     }
 
     @PostMapping("/restore/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<TransactionResponseDeleteAt>> restore(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<TransactionResponseDeleteAt>> restore(@PathVariable Long id) {
         return ResponseEntity.ok(transactionCommandService.restore(id));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Boolean>> deletePermanent(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<Boolean>> deletePermanent(@PathVariable Long id) {
         return ResponseEntity.ok(transactionCommandService.deletePermanent(id));
     }
 
@@ -151,14 +151,14 @@ public class TransactionController {
     @GetMapping("/stats/amount/monthly")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<TransactionMonthAmountResponse>>> findMonthlyAmounts(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(transactionAmountService.findMonthlyAmounts(year));
     }
 
     @GetMapping("/stats/amount/yearly")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<TransactionYearlyAmountResponse>>> findYearlyAmounts(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(transactionAmountService.findYearlyAmounts(year));
     }
 
@@ -179,14 +179,14 @@ public class TransactionController {
     @GetMapping("/stats/method/monthly")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<TransactionMonthMethodResponse>>> findMonthlyMethods(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(transactionMethodService.findMonthlyMethod(year));
     }
 
     @GetMapping("/stats/method/yearly")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<TransactionYearMethodResponse>>> findYearlyMethods(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(transactionMethodService.findYearlyMethod(year));
     }
 
@@ -214,7 +214,7 @@ public class TransactionController {
     @GetMapping("/stats/status/yearly/success")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<TransactionResponseYearStatusSuccess>>> findYearlyStatusSuccess(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(transactionStatusService.findYearlyStatusSuccess(year));
     }
 
@@ -228,7 +228,7 @@ public class TransactionController {
     @GetMapping("/stats/status/yearly/failed")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<TransactionResponseYearStatusFailed>>> findYearlyStatusFailed(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(transactionStatusService.findYearlyStatusFailed(year));
     }
 

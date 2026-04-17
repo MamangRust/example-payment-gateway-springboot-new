@@ -141,21 +141,21 @@ public class TransferCommandImplService implements TransferCommandService {
             throw new IllegalArgumentException("transfer_id is required");
         }
 
-        var transfer = transferQueryRepository.findTransferById(req.getTransferId().longValue())
+        var transfer = transferQueryRepository.findTransferById(req.getTransferId())
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Transfer " + req.getTransferId() + " not found"));
 
-        Integer amountDifference = req.getTransferAmount() - transfer.getTransferAmount();
+        Long amountDifference = req.getTransferAmount() - transfer.getTransferAmount();
 
         try {
             var senderSaldo = saldoQueryRepository.findByCardNumber(transfer.getTransferFrom())
                     .orElseThrow(() -> new ResourceNotFoundException(
                             "Sender card " + transfer.getTransferFrom() + " not found"));
 
-            Integer newSenderBalance = senderSaldo.getTotalBalance() - amountDifference;
+            Long newSenderBalance = senderSaldo.getTotalBalance() - amountDifference;
             if (newSenderBalance < 0) {
                 log.error("❌ Insufficient balance for sender {}", transfer.getTransferFrom());
-                transferCommandRepository.updateTransferStatus(req.getTransferId().longValue(),
+                transferCommandRepository.updateTransferStatus(req.getTransferId(),
                         Status.FAILED.toString());
                 throw new IllegalStateException("Insufficient balance");
             }
@@ -167,7 +167,7 @@ public class TransferCommandImplService implements TransferCommandService {
             var receiverSaldo = saldoQueryRepository.findByCardNumber(transfer.getTransferTo())
                     .orElseThrow(() -> {
                         rollbackSenderSaldo(senderSaldo, amountDifference);
-                        transferCommandRepository.updateTransferStatus(req.getTransferId().longValue(),
+                        transferCommandRepository.updateTransferStatus(req.getTransferId(),
                                 Status.FAILED.toString());
                         return new ResourceNotFoundException(
                                 "Receiver card " + transfer.getTransferTo() + " not found");
@@ -178,10 +178,10 @@ public class TransferCommandImplService implements TransferCommandService {
                 saldoCommandRepository.updateBalanceByCardNumber(receiverSaldo.getCardNumber(),
                         receiverSaldo.getTotalBalance());
             } catch (Exception e) {
-                log.error("❌ Failed to update receiver saldo, rolling back...");
+                log.error("❌ Failed to update receiver saldo, rolling back..");
                 rollbackSenderSaldo(senderSaldo, amountDifference);
                 rollbackReceiverSaldo(receiverSaldo, amountDifference);
-                transferCommandRepository.updateTransferStatus(req.getTransferId().longValue(),
+                transferCommandRepository.updateTransferStatus(req.getTransferId(),
                         Status.FAILED.toString());
                 return ApiResponse.<TransferResponse>builder()
                         .status("error")
@@ -194,7 +194,7 @@ public class TransferCommandImplService implements TransferCommandService {
             transfer.setTransferTo(req.getTransferTo());
             var updatedTransfer = transferCommandRepository.save(transfer);
 
-            transferCommandRepository.updateTransferStatus(req.getTransferId().longValue(), Status.SUCCESS.toString());
+            transferCommandRepository.updateTransferStatus(req.getTransferId(), Status.SUCCESS.toString());
 
             log.info("✅ Successfully updated transfer {}", req.getTransferId());
 
@@ -214,11 +214,11 @@ public class TransferCommandImplService implements TransferCommandService {
     }
 
     @Override
-    public ApiResponse<TransferResponseDeleteAt> trashed(Integer transferId) {
+    public ApiResponse<TransferResponseDeleteAt> trashed(Long transferId) {
         log.info("🗑️ Trashing transfer id={}", transferId);
 
         try {
-            Transfer transfer = transferCommandRepository.trashed(transferId.longValue());
+            Transfer transfer = transferCommandRepository.trashed(transferId);
             return ApiResponse.<TransferResponseDeleteAt>builder()
                     .status("success")
                     .message("🗑️ Transfer trashed successfully!")
@@ -235,11 +235,11 @@ public class TransferCommandImplService implements TransferCommandService {
     }
 
     @Override
-    public ApiResponse<TransferResponseDeleteAt> restore(Integer transferId) {
+    public ApiResponse<TransferResponseDeleteAt> restore(Long transferId) {
         log.info("♻️ Restoring transfer id={}", transferId);
 
         try {
-            Transfer transfer = transferCommandRepository.restore(transferId.longValue());
+            Transfer transfer = transferCommandRepository.restore(transferId);
             return ApiResponse.<TransferResponseDeleteAt>builder()
                     .status("success")
                     .message("♻️ Transfer restored successfully!")
@@ -255,11 +255,11 @@ public class TransferCommandImplService implements TransferCommandService {
     }
 
     @Override
-    public ApiResponse<Boolean> deletePermanent(Integer transferId) {
+    public ApiResponse<Boolean> deletePermanent(Long transferId) {
         log.info("🧨 Permanently deleting transfer id={}", transferId);
 
         try {
-            transferCommandRepository.deletePermanent(transferId.longValue());
+            transferCommandRepository.deletePermanent(transferId);
             return ApiResponse.<Boolean>builder()
                     .status("success")
                     .message("🧨 Transfer permanently deleted!")
@@ -317,7 +317,7 @@ public class TransferCommandImplService implements TransferCommandService {
         }
     }
 
-    private void rollbackSenderSaldo(Saldo sender, Integer amountDifference) {
+    private void rollbackSenderSaldo(Saldo sender, Long amountDifference) {
         try {
             sender.setTotalBalance(sender.getTotalBalance() + amountDifference);
             saldoCommandRepository.updateBalanceByCardNumber(sender.getCardNumber(), sender.getTotalBalance());
@@ -326,7 +326,7 @@ public class TransferCommandImplService implements TransferCommandService {
         }
     }
 
-    private void rollbackReceiverSaldo(Saldo receiver, Integer amountDifference) {
+    private void rollbackReceiverSaldo(Saldo receiver, Long amountDifference) {
         try {
             receiver.setTotalBalance(receiver.getTotalBalance() - amountDifference);
             saldoCommandRepository.updateBalanceByCardNumber(receiver.getCardNumber(), receiver.getTotalBalance());

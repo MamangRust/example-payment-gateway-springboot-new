@@ -33,23 +33,23 @@ public class TransferStatusByCardImplService implements TransferStatusByCardServ
                         MonthStatusTransferCardNumber req) {
                 try {
                         String cardNumber = req.getCardNumber();
-                        int year = req.getYear();
+                        Long year = (long) req.getYear();
                         int month = req.getMonth();
 
                         log.info("📊 Fetching monthly SUCCESS transfer status for card: {}, year: {}, month: {}",
                                         cardNumber, year, month);
 
                         validateYearMonth(year, month);
-                        LocalDate currentMonth = LocalDate.of(year, month, 1);
+                        LocalDate currentMonth = LocalDate.of(year.intValue(), month, 1);
                         LocalDate nextMonth = currentMonth.plusMonths(1);
 
                         log.debug("🗓️ Querying data for: {}/{} and {}/{}",
                                         year, month,
-                                        nextMonth.getYear(), nextMonth.getMonthValue());
+                                        (long) nextMonth.getYear(), nextMonth.getMonthValue());
 
                         List<TransferMonthStatusSuccess> results = transferStatusByCardRepository
                                         .findMonthTransferStatusSuccessByCard(cardNumber, year, month,
-                                                        nextMonth.getYear(),
+                                                        (long) nextMonth.getYear(),
                                                         nextMonth.getMonthValue());
 
                         List<TransferResponseMonthStatusSuccess> response = results.stream()
@@ -76,7 +76,7 @@ public class TransferStatusByCardImplService implements TransferStatusByCardServ
                         YearStatusTransferCardNumber req) {
                 try {
                         String cardNumber = req.getCardNumber();
-                        int year = req.getYear();
+                        Long year = (long) req.getYear();
 
                         log.info("📊 Fetching yearly SUCCESS transfer status for card: {}, year: {}", cardNumber, year);
 
@@ -110,7 +110,7 @@ public class TransferStatusByCardImplService implements TransferStatusByCardServ
                 try {
 
                         String cardNumber = req.getCardNumber();
-                        int year = req.getYear();
+                        Long year = (long) req.getYear();
                         int month = req.getMonth();
 
                         log.info("📊 Fetching monthly FAILED transfer status for card: {}, year: {}, month: {}",
@@ -118,16 +118,16 @@ public class TransferStatusByCardImplService implements TransferStatusByCardServ
 
                         validateYearMonth(year, month);
 
-                        LocalDate currentMonth = LocalDate.of(year, month, 1);
+                        LocalDate currentMonth = LocalDate.of(year.intValue(), month, 1);
                         LocalDate nextMonth = currentMonth.plusMonths(1);
 
                         log.debug("🗓️ Querying data for: {}/{} and {}/{}",
                                         year, month,
-                                        nextMonth.getYear(), nextMonth.getMonthValue());
+                                        (long) nextMonth.getYear(), nextMonth.getMonthValue());
 
                         List<TransferMonthStatusFailed> results = transferStatusByCardRepository
                                         .findMonthTransferStatusFailedByCard(cardNumber, year, month,
-                                                        nextMonth.getYear(),
+                                                        (long) nextMonth.getYear(),
                                                         nextMonth.getMonthValue());
 
                         List<TransferResponseMonthStatusFailed> response = results.stream()
@@ -153,7 +153,7 @@ public class TransferStatusByCardImplService implements TransferStatusByCardServ
                         YearStatusTransferCardNumber req) {
                 try {
                         String cardNumber = req.getCardNumber();
-                        int year = req.getYear();
+                        Long year = (long) req.getYear();
 
                         log.info("📊 Fetching yearly FAILED transfer status for card: {}, year: {}", cardNumber, year);
 
@@ -180,14 +180,14 @@ public class TransferStatusByCardImplService implements TransferStatusByCardServ
 
         }
 
-        private void validateYearMonth(Integer year, Integer month) {
+        private void validateYearMonth(Long year, Integer month) {
                 if (year < 1 || year > 9999 || month < 1 || month > 12) {
                         log.error("❌ Invalid year/month: year={}, month={}", year, month);
                         throw new IllegalArgumentException("❌ Invalid year or month");
                 }
         }
 
-        private void validateYear(Integer year) {
+        private void validateYear(Long year) {
                 if (year < 1 || year > 9999) {
                         log.error("❌ Invalid year: {}", year);
                         throw new IllegalArgumentException("❌ Invalid year");

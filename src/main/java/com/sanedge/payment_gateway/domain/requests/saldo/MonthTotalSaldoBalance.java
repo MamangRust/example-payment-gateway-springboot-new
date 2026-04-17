@@ -11,9 +11,9 @@ public class MonthTotalSaldoBalance {
 
     @Min(value = 1900, message = "Tahun tidak valid")
     @Max(value = 2100, message = "Tahun tidak valid")
-    private Integer year;
+    private Long year;
 
     @Min(value = 1, message = "Bulan harus >= 1")
     @Max(value = 12, message = "Bulan harus <= 12")
-    private Integer month;
+    private int month;
 }

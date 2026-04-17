@@ -23,13 +23,13 @@ public class CardWithdrawAmountImplService implements CardWithdrawAmountService 
     private final CardWithdrawAmountRepository cardWithdrawAmountRepository;
 
     @Override
-    public ApiResponse<List<CardResponseMonthAmount>> findMonthAmount(Integer year) {
+    public ApiResponse<List<CardResponseMonthAmount>> findMonthAmount(Long year) {
         log.info("📊 Fetching monthly withdraw stats for year={}", year);
 
         validateYear(year);
 
         try {
-            LocalDate yearDate = LocalDate.of(year, 1, 1);
+            LocalDate yearDate = LocalDate.of(year.intValue(), 1, 1);
             List<CardMonthAmount> withdrawals = cardWithdrawAmountRepository.getMonthlyWithdrawAmount(yearDate);
 
             List<CardResponseMonthAmount> response = withdrawals.stream()
@@ -56,7 +56,7 @@ public class CardWithdrawAmountImplService implements CardWithdrawAmountService 
     }
 
     @Override
-    public ApiResponse<List<CardResponseYearAmount>> findYearAmount(Integer year) {
+    public ApiResponse<List<CardResponseYearAmount>> findYearAmount(Long year) {
         log.info("📊 Fetching yearly withdraw stats for year={}", year);
 
         validateYear(year);
@@ -87,7 +87,7 @@ public class CardWithdrawAmountImplService implements CardWithdrawAmountService 
         }
     }
 
-    private void validateYear(Integer year) {
+    private void validateYear(Long year) {
         if (year == null || year < 1 || year > 9999) {
             log.error("❌ Invalid year: {}", year);
             throw new IllegalArgumentException("Invalid year");

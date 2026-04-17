@@ -30,21 +30,21 @@ public class TopupStatusImplService implements TopupStatusService {
 
     @Override
     public ApiResponse<List<TopupResponseMonthStatusSuccess>> findMonthStatusSuccess(MonthTopupStatus req) {
-        int year = req.getYear();
+        Long year = (long) req.getYear();
         int month = req.getMonth();
         log.info("📊 Fetching monthly SUCCESS topup status for year={} month={}", year, month);
 
         validateYearMonth(year, month);
 
-        LocalDate currentMonth = LocalDate.of(year, month, 1);
+        LocalDate currentMonth = LocalDate.of(year.intValue(), month, 1);
         LocalDate nextMonth = currentMonth.plusMonths(1);
 
-        log.debug("🗓️ Querying data for: {}/{} and {}/{}", year, month, nextMonth.getYear(),
+        log.debug("🗓️ Querying data for: {}/{} and {}/{}", year, month, (long) nextMonth.getYear(),
                 nextMonth.getMonthValue());
 
         try {
             List<TopupMonthStatusSuccess> data = topupStatusRepository.findMonthTopupStatusSuccess(
-                    year, month, nextMonth.getYear(), nextMonth.getMonthValue());
+                    year, month, (long) nextMonth.getYear(), nextMonth.getMonthValue());
 
             List<TopupResponseMonthStatusSuccess> response = data.stream()
                     .map(TopupResponseMonthStatusSuccess::from)
@@ -68,7 +68,7 @@ public class TopupStatusImplService implements TopupStatusService {
     }
 
     @Override
-    public ApiResponse<List<TopupResponseYearStatusSuccess>> findYearlyStatusSuccess(Integer year) {
+    public ApiResponse<List<TopupResponseYearStatusSuccess>> findYearlyStatusSuccess(Long year) {
         log.info("📊 Fetching yearly SUCCESS topup status for year={}", year);
         validateYear(year);
 
@@ -97,21 +97,21 @@ public class TopupStatusImplService implements TopupStatusService {
 
     @Override
     public ApiResponse<List<TopupResponseMonthStatusFailed>> findMonthStatusFailed(MonthTopupStatus req) {
-        int year = req.getYear();
+        Long year = (long) req.getYear();
         int month = req.getMonth();
         log.info("📊 Fetching monthly FAILED topup status for year={} month={}", year, month);
 
         validateYearMonth(year, month);
 
-        LocalDate currentMonth = LocalDate.of(year, month, 1);
+        LocalDate currentMonth = LocalDate.of(year.intValue(), month, 1);
         LocalDate nextMonth = currentMonth.plusMonths(1);
 
-        log.debug("🗓️ Querying data for: {}/{} and {}/{}", year, month, nextMonth.getYear(),
+        log.debug("🗓️ Querying data for: {}/{} and {}/{}", year, month, (long) nextMonth.getYear(),
                 nextMonth.getMonthValue());
 
         try {
             List<TopupMonthStatusFailed> data = topupStatusRepository.findMonthTopupStatusFailed(
-                    year, month, nextMonth.getYear(), nextMonth.getMonthValue());
+                    year, month, (long) nextMonth.getYear(), nextMonth.getMonthValue());
 
             List<TopupResponseMonthStatusFailed> response = data.stream()
                     .map(TopupResponseMonthStatusFailed::from)
@@ -135,7 +135,7 @@ public class TopupStatusImplService implements TopupStatusService {
     }
 
     @Override
-    public ApiResponse<List<TopupResponseYearStatusFailed>> findYearlyStatusFailed(Integer year) {
+    public ApiResponse<List<TopupResponseYearStatusFailed>> findYearlyStatusFailed(Long year) {
         log.info("📊 Fetching yearly FAILED topup status for year={}", year);
         validateYear(year);
 
@@ -162,7 +162,7 @@ public class TopupStatusImplService implements TopupStatusService {
         }
     }
 
-    private void validateYearMonth(Integer year, Integer month) {
+    private void validateYearMonth(Long year, Integer month) {
         if (year == null || year < 1 || year > 9999) {
             log.error("❌ Invalid year: {}", year);
             throw new IllegalArgumentException("Invalid year");
@@ -173,7 +173,7 @@ public class TopupStatusImplService implements TopupStatusService {
         }
     }
 
-    private void validateYear(Integer year) {
+    private void validateYear(Long year) {
         if (year == null || year < 1 || year > 9999) {
             log.error("❌ Invalid year: {}", year);
             throw new IllegalArgumentException("Invalid year");

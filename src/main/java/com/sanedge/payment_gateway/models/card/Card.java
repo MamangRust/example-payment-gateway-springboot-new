@@ -28,7 +28,7 @@ public class Card extends BaseModel {
     private Long cardId;
 
     @Column(name = "user_id", nullable = false)
-    private Integer userId;
+    private Long userId;
 
     @Column(name = "card_number", unique = true, nullable = false, length = 16)
     private String cardNumber;

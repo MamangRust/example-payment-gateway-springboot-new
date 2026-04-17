@@ -12,11 +12,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MerchantTransactionResponse {
-    private Integer id;
+    private Long id;
     private String cardNumber;
-    private Integer amount;
+    private Long amount;
     private String paymentMethod;
-    private Integer merchantId;
+    private Long merchantId;
     private String merchantName;
     private String transactionTime;
     private String createdAt;

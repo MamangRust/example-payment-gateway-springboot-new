@@ -48,7 +48,7 @@ public interface UserQueryRepository extends JpaRepository<User, Long> {
       """)
   Page<User> findTrashedUsers(@Param("keyword") String keyword, Pageable pageable);
 
-  Optional<User> findByUserId(Integer userId);
+  Optional<User> findByUserId(Long userId);
 
   Optional<User> findByEmail(String email);
 

@@ -143,10 +143,10 @@ public class MerchantQueryImplService implements MerchantQueryService {
         }
 
         @Override
-        public ApiResponse<MerchantResponse> findById(Integer merchantId) {
+        public ApiResponse<MerchantResponse> findById(Long merchantId) {
                 log.info("🔍 Finding merchant by ID: {}", merchantId);
                 try {
-                        Merchant merchant = merchantQueryRepository.findMerchantById(merchantId.longValue())
+                        Merchant merchant = merchantQueryRepository.findMerchantById(merchantId)
                                         .orElseThrow(() -> {
                                                 log.error("❌ Merchant not found with id {}", merchantId);
                                                 return new ResourceNotFoundException("❌ Merchant not found with id");
@@ -195,10 +195,10 @@ public class MerchantQueryImplService implements MerchantQueryService {
         }
 
         @Override
-        public ApiResponse<List<MerchantResponse>> findByUserId(Integer userId) {
+        public ApiResponse<List<MerchantResponse>> findByUserId(Long userId) {
                 log.info("👤 Finding merchants by userId: {}", userId);
                 try {
-                        List<Merchant> merchants = merchantQueryRepository.findByUserId(userId.longValue());
+                        List<Merchant> merchants = merchantQueryRepository.findByUserId(userId);
                         List<MerchantResponse> responses = merchants.stream()
                                         .map(MerchantResponse::from)
                                         .toList();

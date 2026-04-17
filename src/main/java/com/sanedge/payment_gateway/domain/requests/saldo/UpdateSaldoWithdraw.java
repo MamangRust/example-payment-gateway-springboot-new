@@ -15,10 +15,10 @@ public class UpdateSaldoWithdraw {
     private String cardNumber;
 
     @Min(value = 50000, message = "Minimal saldo 50.000")
-    private Integer totalBalance;
+    private Long totalBalance;
 
     @Min(value = 0, message = "Withdraw amount tidak boleh negatif")
-    private Integer withdrawAmount;
+    private Long withdrawAmount;
 
     private LocalDateTime withdrawTime;
 }

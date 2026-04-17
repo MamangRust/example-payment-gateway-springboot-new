@@ -7,7 +7,7 @@ import com.sanedge.payment_gateway.domain.responses.merchant.stats.amount.Mercha
 import com.sanedge.payment_gateway.domain.responses.merchant.stats.amount.MerchantResponseYearlyAmount;
 
 public interface MerchantAmountService {
-    ApiResponse<List<MerchantResponseMonthlyAmount>> findMonthAmount(Integer req);
+    ApiResponse<List<MerchantResponseMonthlyAmount>> findMonthAmount(Long year);
 
-    ApiResponse<List<MerchantResponseYearlyAmount>> findYearAmount(Integer req);
+    ApiResponse<List<MerchantResponseYearlyAmount>> findYearAmount(Long year);
 }

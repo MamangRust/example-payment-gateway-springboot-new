@@ -12,12 +12,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MerchantResponseMonthlyAmount {
-    private String month;
+    private String monthName;
     private Long totalAmount;
 
     public static MerchantResponseMonthlyAmount from(MerchantMonthlyAmount model) {
         return MerchantResponseMonthlyAmount.builder()
-                .month(model.getMonth())
+                .monthName(model.getMonthName())
                 .totalAmount(model.getTotalAmount())
                 .build();
     }

@@ -2,6 +2,8 @@ package com.sanedge.payment_gateway.service.impl.user;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 
@@ -33,12 +35,12 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Service
 public class UserCommandImplService implements UserCommandService {
-    private UserQueryRepository userQueryRepository;
-    private RoleQueryRepository roleQueryRepository;
-    private UserRoleRepository userRoleRepository;
-    private UserCommandRepository userCommandRepository;
-    private PasswordEncoder passwordEncoder;
-    private Validator validator;
+    private final UserQueryRepository userQueryRepository;
+    private final RoleQueryRepository roleQueryRepository;
+    private final UserRoleRepository userRoleRepository;
+    private final UserCommandRepository userCommandRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final Validator validator;
 
     @Override
     public ApiResponse<UserResponse> create(CreateUserRequest req) {
@@ -91,7 +93,7 @@ public class UserCommandImplService implements UserCommandService {
         validateRequest(req);
 
         try {
-            User user = userQueryRepository.findById(req.getId().longValue())
+            User user = userQueryRepository.findById(req.getId())
                     .orElseThrow(() -> new ResourceNotFoundException("User not found with ID " + req.getId()));
 
             if (req.getEmail() != null && !req.getEmail().equals(user.getEmail())) {
@@ -126,7 +128,7 @@ public class UserCommandImplService implements UserCommandService {
 
             Role role = roleQueryRepository.findByRoleName("ROLE_ADMIN")
                     .orElseThrow(() -> new ResourceNotFoundException("Default role not found"));
-            user.setRoles(Set.of(role));
+            user.setRoles(new HashSet<>(Collections.singleton(role)));
 
             user.setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
 
@@ -140,6 +142,7 @@ public class UserCommandImplService implements UserCommandService {
                     .data(UserResponse.from(updatedUser))
                     .build();
         } catch (Exception e) {
+            log.error("💥 Failed to update user id={}", req.getId(), e);
             return ApiResponse.<UserResponse>builder()
                     .status("error")
                     .message("Failed to update user")
@@ -148,11 +151,11 @@ public class UserCommandImplService implements UserCommandService {
     }
 
     @Override
-    public ApiResponse<UserResponseDeleteAt> trashed(Integer userId) {
+    public ApiResponse<UserResponseDeleteAt> trashed(Long userId) {
         log.info("🗑️ Trashing user id={}", userId);
 
         try {
-            User user = userCommandRepository.trashed(userId.longValue());
+            User user = userCommandRepository.trashed(userId);
             return ApiResponse.<UserResponseDeleteAt>builder()
                     .status("success")
                     .message("🗑️ User trashed successfully!")
@@ -168,11 +171,11 @@ public class UserCommandImplService implements UserCommandService {
     }
 
     @Override
-    public ApiResponse<UserResponseDeleteAt> restore(Integer userId) {
+    public ApiResponse<UserResponseDeleteAt> restore(Long userId) {
         log.info("♻️ Restoring user id={}", userId);
 
         try {
-            User user = userCommandRepository.restore(userId.longValue());
+            User user = userCommandRepository.restore(userId);
             return ApiResponse.<UserResponseDeleteAt>builder()
                     .status("success")
                     .message("♻️ User restored successfully!")
@@ -188,11 +191,11 @@ public class UserCommandImplService implements UserCommandService {
     }
 
     @Override
-    public ApiResponse<Boolean> deletePermanent(Integer userId) {
+    public ApiResponse<Boolean> deletePermanent(Long userId) {
         log.info("🧨 Permanently deleting user id={}", userId);
 
         try {
-            userCommandRepository.deletePermanent(userId.longValue());
+            userCommandRepository.deletePermanent(userId);
             return ApiResponse.<Boolean>builder()
                     .status("success")
                     .message("🧨 User permanently deleted!")

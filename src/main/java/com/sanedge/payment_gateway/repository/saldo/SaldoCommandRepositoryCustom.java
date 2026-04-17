@@ -7,9 +7,9 @@ public interface SaldoCommandRepositoryCustom {
 
     Saldo restore(Long saldoId);
 
-    int updateBalanceByCardNumber(String cardNumber, Integer newBalance);
+    int updateBalanceByCardNumber(String cardNumber, Long newBalance);
 
-    int updateWithdrawByCardNumber(String cardNumber, Integer withdrawAmount);
+    int updateWithdrawByCardNumber(String cardNumber, Long withdrawAmount);
 
     boolean deletePermanent(Long saldoId);
 

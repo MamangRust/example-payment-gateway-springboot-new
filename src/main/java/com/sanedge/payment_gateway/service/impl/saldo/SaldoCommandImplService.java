@@ -79,7 +79,7 @@ public class SaldoCommandImplService implements SaldoCommandService {
                         return new ResourceNotFoundException("Card not found");
                     });
 
-            Saldo saldo = saldoQueryRepository.findById(request.getSaldoId().longValue())
+            Saldo saldo = saldoQueryRepository.findById(request.getSaldoId())
                     .orElseThrow(() -> new ResourceNotFoundException("Saldo not found"));
 
             saldo.setCardNumber(request.getCardNumber());
@@ -107,10 +107,10 @@ public class SaldoCommandImplService implements SaldoCommandService {
     }
 
     @Override
-    public ApiResponse<SaldoResponseDeleteAt> trash(Integer id) {
+    public ApiResponse<SaldoResponseDeleteAt> trash(Long id) {
         try {
             log.info("🗑️ Trashing saldo id={}", id);
-            Saldo saldo = saldoCommandRepository.trashed(id.longValue());
+            Saldo saldo = saldoCommandRepository.trashed(id);
             return ApiResponse.<SaldoResponseDeleteAt>builder()
                     .status("success")
                     .message("Trash saldo success")
@@ -127,10 +127,10 @@ public class SaldoCommandImplService implements SaldoCommandService {
     }
 
     @Override
-    public ApiResponse<SaldoResponseDeleteAt> restore(Integer id) {
+    public ApiResponse<SaldoResponseDeleteAt> restore(Long id) {
         try {
             log.info("♻️ Restoring saldo id={}", id);
-            Saldo saldo = saldoCommandRepository.restore(id.longValue());
+            Saldo saldo = saldoCommandRepository.restore(id);
             return ApiResponse.<SaldoResponseDeleteAt>builder()
                     .status("success")
                     .message("Restore saldo success")
@@ -147,10 +147,10 @@ public class SaldoCommandImplService implements SaldoCommandService {
     }
 
     @Override
-    public ApiResponse<Boolean> delete(Integer id) {
+    public ApiResponse<Boolean> delete(Long id) {
         try {
             log.info("🧨 Permanently deleting saldo id={}", id);
-            saldoCommandRepository.deletePermanent(id.longValue());
+            saldoCommandRepository.deletePermanent(id);
             return ApiResponse.<Boolean>builder()
                     .status("success")
                     .message("Delete saldo success")

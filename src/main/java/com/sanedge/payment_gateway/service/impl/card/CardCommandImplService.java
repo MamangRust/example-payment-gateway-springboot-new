@@ -43,7 +43,7 @@ public class CardCommandImplService implements CardCommandService {
                         .build();
             }
 
-            userQueryRepository.findById(req.getUserId().longValue()).orElseThrow(() -> {
+            userQueryRepository.findById(req.getUserId()).orElseThrow(() -> {
                 log.error("👤 User with id {} not found", req.getUserId());
                 return new IllegalArgumentException("User not found");
             });
@@ -110,12 +110,12 @@ public class CardCommandImplService implements CardCommandService {
                         .build();
             }
 
-            userQueryRepository.findById(req.getUserId().longValue()).orElseThrow(() -> {
+            userQueryRepository.findById(req.getUserId()).orElseThrow(() -> {
                 log.error("👤 User with id {} not found", req.getUserId());
                 return new IllegalArgumentException("User not found");
             });
 
-            Card card = cardCommandRepository.findById(req.getCardId().longValue()).orElseThrow(() -> {
+            Card card = cardCommandRepository.findById(req.getCardId()).orElseThrow(() -> {
                 log.error("💳 Card with id {} not found", req.getCardId());
                 return new IllegalArgumentException("Card not found");
             });
@@ -146,10 +146,10 @@ public class CardCommandImplService implements CardCommandService {
     }
 
     @Override
-    public ApiResponse<CardResponseDeleteAt> trashCard(Integer id) {
+    public ApiResponse<CardResponseDeleteAt> trashCard(Long id) {
         log.info("🗑️ Trashing card id={}", id);
         try {
-            Card card = cardCommandRepository.trashed(id.longValue());
+            Card card = cardCommandRepository.trashed(id);
             return ApiResponse.<CardResponseDeleteAt>builder()
                     .status("success")
                     .message("Card trashed successfully")
@@ -166,10 +166,10 @@ public class CardCommandImplService implements CardCommandService {
     }
 
     @Override
-    public ApiResponse<CardResponseDeleteAt> restoreCard(Integer id) {
+    public ApiResponse<CardResponseDeleteAt> restoreCard(Long id) {
         log.info("♻️ Restoring card id={}", id);
         try {
-            Card card = cardCommandRepository.restore(id.longValue());
+            Card card = cardCommandRepository.restore(id);
             return ApiResponse.<CardResponseDeleteAt>builder()
                     .status("success")
                     .message("Card restored successfully")
@@ -186,10 +186,10 @@ public class CardCommandImplService implements CardCommandService {
     }
 
     @Override
-    public ApiResponse<Boolean> deleteCard(Integer id) {
+    public ApiResponse<Boolean> deleteCard(Long id) {
         log.info("🧨 Permanently deleting card id={}", id);
         try {
-            cardCommandRepository.deletePermanent(id.longValue());
+            cardCommandRepository.deletePermanent(id);
             return ApiResponse.<Boolean>builder()
                     .status("success")
                     .message("Card permanently deleted")

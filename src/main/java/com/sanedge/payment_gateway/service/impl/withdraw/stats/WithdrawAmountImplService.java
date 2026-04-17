@@ -23,7 +23,7 @@ public class WithdrawAmountImplService implements WithdrawAmountService {
     private final WithdrawAmountRepository withdrawAmountRepository;
 
     @Override
-    public ApiResponse<List<WithdrawMonthlyAmountResponse>> findMonthlyWithdraws(Integer year) {
+    public ApiResponse<List<WithdrawMonthlyAmountResponse>> findMonthlyWithdraws(Long year) {
         log.info("📊 Fetching monthly withdraw amounts for year={}", year);
 
         try {
@@ -62,7 +62,7 @@ public class WithdrawAmountImplService implements WithdrawAmountService {
     }
 
     @Override
-    public ApiResponse<List<WithdrawYearlyAmountResponse>> findYearlyWithdraws(Integer year) {
+    public ApiResponse<List<WithdrawYearlyAmountResponse>> findYearlyWithdraws(Long year) {
         log.info("📊 Fetching yearly withdraw amounts until year={}", year);
 
         try {
@@ -100,7 +100,7 @@ public class WithdrawAmountImplService implements WithdrawAmountService {
         }
     }
 
-    private void validateYear(Integer year) {
+    private void validateYear(Long year) {
         if (year == null || year < 1 || year > 9999) {
             throw new IllegalArgumentException("Invalid year");
         }

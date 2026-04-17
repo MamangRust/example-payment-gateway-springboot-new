@@ -1,4 +1,4 @@
-package com.sanedge.entity.saldo;
+package com.sanedge.payment_gateway.models.saldo;
 
 import java.sql.Timestamp;
 
@@ -31,10 +31,10 @@ public class Saldo extends BaseModel {
     private String cardNumber;
 
     @Column(name = "total_balance", nullable = false)
-    private Integer totalBalance;
+    private Long totalBalance;
 
     @Column(name = "withdraw_amount", nullable = true)
-    private Integer withdrawAmount;
+    private Long withdrawAmount;
 
     @Column(name = "withdraw_time", nullable = true)
     private Timestamp withdrawTime;

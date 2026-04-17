@@ -13,5 +13,5 @@ public class CreateSaldoRequest {
     private String cardNumber;
 
     @Min(value = 1, message = "Total balance wajib diisi")
-    private Integer totalBalance;
+    private Long totalBalance;
 }

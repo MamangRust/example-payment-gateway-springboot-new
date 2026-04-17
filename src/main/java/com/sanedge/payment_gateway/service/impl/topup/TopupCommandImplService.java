@@ -73,7 +73,7 @@ public class TopupCommandImplService implements TopupCommandService {
                         return new ResourceNotFoundException("Saldo not found");
                     });
 
-            int newBalance = saldo.getTotalBalance() + req.getTopupAmount();
+            Long newBalance = saldo.getTotalBalance() + req.getTopupAmount();
             saldo.setTotalBalance(newBalance);
             saldoCommandRepository.updateBalanceByCardNumber(saldo.getCardNumber(), newBalance);
 
@@ -108,7 +108,7 @@ public class TopupCommandImplService implements TopupCommandService {
         try {
             validateRequest(req);
 
-            Integer topupId = req.getTopupId();
+            Long topupId = req.getTopupId();
             if (topupId == null) {
                 log.error("topup_id is required");
                 return ApiResponse.<TopupResponse>builder().status("error").data(null).build();
@@ -117,18 +117,18 @@ public class TopupCommandImplService implements TopupCommandService {
             cardQueryRepository.findCardByCardNumber(req.getCardNumber())
                     .orElseThrow(() -> {
                         log.error("❌ Card not found: {}", req.getCardNumber());
-                        topupCommandRepository.updateTopupStatus(topupId.longValue(), Status.FAILED.toString());
+                        topupCommandRepository.updateTopupStatus(topupId, Status.FAILED.toString());
                         return new ResourceNotFoundException("Card not found");
                     });
 
-            Topup existingTopup = topupQueryRepository.findById(topupId.longValue())
+            Topup existingTopup = topupQueryRepository.findById(topupId)
                     .orElseThrow(() -> {
                         log.error("❌ Topup {} not found", topupId);
-                        topupCommandRepository.updateTopupStatus(topupId.longValue(), Status.FAILED.toString());
+                        topupCommandRepository.updateTopupStatus(topupId, Status.FAILED.toString());
                         return new ResourceNotFoundException("Topup not found");
                     });
 
-            int difference = req.getTopupAmount() - existingTopup.getTopupAmount();
+            Long difference = req.getTopupAmount() - existingTopup.getTopupAmount();
             existingTopup.setTopupAmount(req.getTopupAmount());
             existingTopup.setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
             topupCommandRepository.save(existingTopup);
@@ -136,11 +136,11 @@ public class TopupCommandImplService implements TopupCommandService {
             Saldo saldo = saldoQueryRepository.findByCardNumber(req.getCardNumber())
                     .orElseThrow(() -> {
                         log.error("❌ Saldo not found for card: {}", req.getCardNumber());
-                        topupCommandRepository.updateTopupStatus(topupId.longValue(), Status.FAILED.toString());
+                        topupCommandRepository.updateTopupStatus(topupId, Status.FAILED.toString());
                         return new ResourceNotFoundException("Saldo not found");
                     });
 
-            int newBalance = saldo.getTotalBalance() + difference;
+            Long newBalance = saldo.getTotalBalance() + difference;
             saldo.setTotalBalance(newBalance);
             saldoCommandRepository.updateBalanceByCardNumber(saldo.getCardNumber(), newBalance);
 
@@ -169,10 +169,10 @@ public class TopupCommandImplService implements TopupCommandService {
     }
 
     @Override
-    public ApiResponse<TopupResponseDeleteAt> trashed(Integer topupId) {
+    public ApiResponse<TopupResponseDeleteAt> trashed(Long topupId) {
         log.info("🗑️ Trashing topup id={}", topupId);
         try {
-            Topup topup = topupCommandRepository.trashed(topupId.longValue());
+            Topup topup = topupCommandRepository.trashed(topupId);
             return ApiResponse.<TopupResponseDeleteAt>builder()
                     .status("success")
                     .data(TopupResponseDeleteAt.from(topup))
@@ -189,10 +189,10 @@ public class TopupCommandImplService implements TopupCommandService {
     }
 
     @Override
-    public ApiResponse<TopupResponseDeleteAt> restore(Integer topupId) {
+    public ApiResponse<TopupResponseDeleteAt> restore(Long topupId) {
         log.info("♻️ Restoring topup id={}", topupId);
         try {
-            Topup topup = topupCommandRepository.restore(topupId.longValue());
+            Topup topup = topupCommandRepository.restore(topupId);
             return ApiResponse.<TopupResponseDeleteAt>builder()
                     .status("success")
                     .data(TopupResponseDeleteAt.from(topup))
@@ -209,10 +209,10 @@ public class TopupCommandImplService implements TopupCommandService {
     }
 
     @Override
-    public ApiResponse<Boolean> deletePermanent(Integer topupId) {
+    public ApiResponse<Boolean> deletePermanent(Long topupId) {
         log.info("🧨 Permanently deleting topup id={}", topupId);
         try {
-            topupCommandRepository.deletePermanent(topupId.longValue());
+            topupCommandRepository.deletePermanent(topupId);
             return ApiResponse.<Boolean>builder().status("success").data(true).message("Deleted topup id=" + topupId)
                     .build();
         } catch (Exception e) {

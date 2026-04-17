@@ -31,7 +31,7 @@ public class TransactionStatusImplService implements TransactionStatusService {
         @Override
         public ApiResponse<List<TransactionResponseMonthStatusSuccess>> findMonthStatusSuccess(
                         MonthStatusTransaction req) {
-                int year = req.getYear();
+                Long year = (long) req.getYear();
                 int month = req.getMonth();
 
                 log.info("📊 Fetching monthly SUCCESS transaction status for year: {}, month: {}", year, month);
@@ -46,14 +46,14 @@ public class TransactionStatusImplService implements TransactionStatusService {
                 }
 
                 try {
-                        LocalDate currentMonth = LocalDate.of(year, month, 1);
+                        LocalDate currentMonth = LocalDate.of(year.intValue(), month, 1);
                         LocalDate nextMonth = currentMonth.plusMonths(1);
 
-                        log.debug("🗓️ Querying data for: {}/{} and {}/{}", year, month, nextMonth.getYear(),
+                        log.debug("🗓️ Querying data for: {}/{} and {}/{}", year, month, (long) nextMonth.getYear(),
                                         nextMonth.getMonthValue());
 
                         List<TransactionMonthStatusSuccess> results = transactionStatusRepository
-                                        .findMonthTransactionStatusSuccess(year, month, nextMonth.getYear(),
+                                        .findMonthTransactionStatusSuccess(year, month, (long) nextMonth.getYear(),
                                                         nextMonth.getMonthValue());
 
                         List<TransactionResponseMonthStatusSuccess> response = results.stream()
@@ -81,7 +81,7 @@ public class TransactionStatusImplService implements TransactionStatusService {
         }
 
         @Override
-        public ApiResponse<List<TransactionResponseYearStatusSuccess>> findYearlyStatusSuccess(Integer year) {
+        public ApiResponse<List<TransactionResponseYearStatusSuccess>> findYearlyStatusSuccess(Long year) {
                 log.info("📊 Fetching yearly SUCCESS transaction status for year: {}", year);
 
                 if (!isValidYear(year)) {
@@ -123,7 +123,7 @@ public class TransactionStatusImplService implements TransactionStatusService {
         @Override
         public ApiResponse<List<TransactionResponseMonthStatusFailed>> findMonthStatusFailed(
                         MonthStatusTransaction req) {
-                int year = req.getYear();
+                Long year = (long) req.getYear();
                 int month = req.getMonth();
 
                 log.info("📊 Fetching monthly FAILED transaction status for year: {}, month: {}", year, month);
@@ -138,11 +138,11 @@ public class TransactionStatusImplService implements TransactionStatusService {
                 }
 
                 try {
-                        LocalDate currentMonth = LocalDate.of(year, month, 1);
+                        LocalDate currentMonth = LocalDate.of(year.intValue(), month, 1);
                         LocalDate nextMonth = currentMonth.plusMonths(1);
 
                         List<TransactionMonthStatusFailed> results = transactionStatusRepository
-                                        .findMonthTransactionStatusFailed(year, month, nextMonth.getYear(),
+                                        .findMonthTransactionStatusFailed(year, month, (long) nextMonth.getYear(),
                                                         nextMonth.getMonthValue());
 
                         List<TransactionResponseMonthStatusFailed> response = results.stream()
@@ -170,7 +170,7 @@ public class TransactionStatusImplService implements TransactionStatusService {
         }
 
         @Override
-        public ApiResponse<List<TransactionResponseYearStatusFailed>> findYearlyStatusFailed(Integer year) {
+        public ApiResponse<List<TransactionResponseYearStatusFailed>> findYearlyStatusFailed(Long year) {
                 log.info("📊 Fetching yearly FAILED transaction status for year: {}", year);
 
                 if (!isValidYear(year)) {
@@ -209,11 +209,11 @@ public class TransactionStatusImplService implements TransactionStatusService {
                 }
         }
 
-        private boolean isValidYearMonth(Integer year, Integer month) {
+        private boolean isValidYearMonth(Long year, Integer month) {
                 return year != null && month != null && year >= 1 && year <= 9999 && month >= 1 && month <= 12;
         }
 
-        private boolean isValidYear(Integer year) {
+        private boolean isValidYear(Long year) {
                 return year != null && year >= 1 && year <= 9999;
         }
 }

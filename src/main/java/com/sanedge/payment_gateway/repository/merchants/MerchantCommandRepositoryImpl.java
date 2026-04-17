@@ -17,34 +17,44 @@ public class MerchantCommandRepositoryImpl implements MerchantCommandRepositoryC
     @Override
     @Transactional
     public Merchant trashed(Long merchantId) {
-        return (Merchant) em.createNativeQuery(
-                "UPDATE merchants SET deleted_at = CURRENT_TIMESTAMP " +
-                        "WHERE merchant_id = :merchantId AND deleted_at IS NULL " +
-                        "RETURNING *",
-                Merchant.class)
-                .setParameter("merchantId", merchantId)
-                .getSingleResult();
+        Merchant merchant = em.find(Merchant.class, merchantId);
+        if (merchant != null) {
+            em.createNativeQuery(
+                    "UPDATE merchants SET deleted_at = CURRENT_TIMESTAMP " +
+                            "WHERE merchant_id = :merchantId AND deleted_at IS NULL")
+                    .setParameter("merchantId", merchantId)
+                    .executeUpdate();
+            em.refresh(merchant);
+        }
+        return merchant;
     }
 
     @Override
     @Transactional
     public Merchant restore(Long merchantId) {
-        return (Merchant) em.createNativeQuery(
-                "UPDATE merchants SET deleted_at = NULL " +
-                        "WHERE merchant_id = :merchantId AND deleted_at IS NOT NULL " +
-                        "RETURNING *",
-                Merchant.class)
-                .setParameter("merchantId", merchantId)
-                .getSingleResult();
+        Merchant merchant = em.find(Merchant.class, merchantId);
+        if (merchant != null) {
+            em.createNativeQuery(
+                    "UPDATE merchants SET deleted_at = NULL " +
+                            "WHERE merchant_id = :merchantId AND deleted_at IS NOT NULL")
+                    .setParameter("merchantId", merchantId)
+                    .executeUpdate();
+            em.refresh(merchant);
+        }
+        return merchant;
     }
 
     @Override
     @Transactional
     public boolean deletePermanent(Long merchantId) {
+        Merchant merchant = em.find(Merchant.class, merchantId);
         int deleted = em.createNativeQuery(
-                "DELETE FROM merchants WHERE merchant_id = :merchantId AND deleted_at IS NOT NULL")
+                "DELETE FROM merchants WHERE merchant_id = :merchantId")
                 .setParameter("merchantId", merchantId)
                 .executeUpdate();
+        if (merchant != null) {
+            em.detach(merchant);
+        }
         return deleted > 0;
     }
 
@@ -69,12 +79,16 @@ public class MerchantCommandRepositoryImpl implements MerchantCommandRepositoryC
     @Override
     @Transactional
     public boolean updateStatus(Long merchantId, String status) {
+        Merchant merchant = em.find(Merchant.class, merchantId);
         int updated = em.createNativeQuery(
                 "UPDATE merchants SET status = :status, updated_at = CURRENT_TIMESTAMP " +
                         "WHERE merchant_id = :merchantId AND deleted_at IS NULL")
                 .setParameter("merchantId", merchantId)
                 .setParameter("status", status)
                 .executeUpdate();
+        if (merchant != null) {
+            em.refresh(merchant);
+        }
         return updated > 0;
     }
 }

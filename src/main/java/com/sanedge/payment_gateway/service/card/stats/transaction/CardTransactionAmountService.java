@@ -7,7 +7,7 @@ import com.sanedge.payment_gateway.domain.responses.card.stats.amount.CardRespon
 import com.sanedge.payment_gateway.domain.responses.card.stats.amount.CardResponseYearAmount;
 
 public interface CardTransactionAmountService {
-    ApiResponse<List<CardResponseMonthAmount>> findMonthAmount(Integer year);
+    ApiResponse<List<CardResponseMonthAmount>> findMonthAmount(Long year);
 
-    ApiResponse<List<CardResponseYearAmount>> findYearAmount(Integer year);
+    ApiResponse<List<CardResponseYearAmount>> findYearAmount(Long year);
 }

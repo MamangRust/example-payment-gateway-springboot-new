@@ -12,15 +12,15 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TransactionResponseMonthStatusFailed {
-    private String year;
+    private String reportYear;
     private Long totalAmount;
-    private String month;
-    private Integer totalFailed;
+    private String monthName;
+    private Long totalFailed;
 
     public static TransactionResponseMonthStatusFailed from(TransactionMonthStatusFailed dto) {
         return TransactionResponseMonthStatusFailed.builder()
-                .year(dto.getYear())
-                .month(dto.getMonth())
+                .reportYear(dto.getReportYear())
+                .monthName(dto.getMonthName())
                 .totalAmount(dto.getTotalAmount())
                 .totalFailed(dto.getTotalFailed())
                 .build();

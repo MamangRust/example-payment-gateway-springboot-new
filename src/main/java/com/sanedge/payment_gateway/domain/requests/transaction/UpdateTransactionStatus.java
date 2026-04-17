@@ -8,7 +8,7 @@ import lombok.Data;
 public class UpdateTransactionStatus {
 
     @Min(value = 1, message = "Transaction ID minimal 1")
-    private Integer transactionId;
+    private Long transactionId;
 
     @NotBlank(message = "Status wajib diisi")
     private String status;

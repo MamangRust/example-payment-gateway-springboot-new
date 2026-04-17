@@ -23,7 +23,7 @@ public class SaldoBalanceImplService implements SaldoBalanceService {
     private final SaldoBalanceRepository saldoBalanceRepository;
 
     @Override
-    public ApiResponse<List<SaldoMonthBalanceResponse>> getMonthBalance(Integer year) {
+    public ApiResponse<List<SaldoMonthBalanceResponse>> getMonthBalance(Long year) {
         try {
             log.info("📊 Fetching monthly saldo balance for year: {}", year);
 
@@ -54,7 +54,7 @@ public class SaldoBalanceImplService implements SaldoBalanceService {
     }
 
     @Override
-    public ApiResponse<List<SaldoYearBalanceResponse>> getYearBalance(Integer year) {
+    public ApiResponse<List<SaldoYearBalanceResponse>> getYearBalance(Long year) {
         try {
             log.info("📊 Fetching yearly saldo balance for year: {}", year);
 
@@ -84,7 +84,7 @@ public class SaldoBalanceImplService implements SaldoBalanceService {
         }
     }
 
-    private void validateYear(Integer year) {
+    private void validateYear(Long year) {
         if (year == null || year < 1 || year > 9999) {
             log.error("❌ Invalid year: {}", year);
             throw new IllegalArgumentException("Invalid year");

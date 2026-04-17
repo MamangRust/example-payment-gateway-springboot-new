@@ -10,7 +10,7 @@ import lombok.Data;
 public class UpdateRoleRequest {
 
     @Min(value = 1, message = "ID role minimal 1")
-    private Integer id;
+    private Long id;
 
     @NotBlank(message = "Nama role wajib diisi")
     private String name;

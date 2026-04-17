@@ -12,5 +12,5 @@ public class MonthYearPaymentMethodApiKey {
 
     @Min(value = 2000, message = "Tahun harus antara 2000-2100")
     @Max(value = 2100, message = "Tahun harus antara 2000-2100")
-    private Integer year;
+    private Long year;
 }

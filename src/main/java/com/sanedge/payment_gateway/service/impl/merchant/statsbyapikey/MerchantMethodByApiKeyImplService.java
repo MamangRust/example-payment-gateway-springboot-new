@@ -27,7 +27,7 @@ public class MerchantMethodByApiKeyImplService implements MerchantMethodByApiKey
         public ApiResponse<List<MerchantResponseMonthlyPaymentMethod>> findMonthMethod(
                         MonthYearPaymentMethodApiKey req) {
                 String apiKey = req.getApiKey();
-                int year = req.getYear();
+                Long year = (long) req.getYear();
 
                 log.info("📊 Fetching monthly payment method stats for year: {} with apiKey: {}", year, apiKey);
 
@@ -63,7 +63,7 @@ public class MerchantMethodByApiKeyImplService implements MerchantMethodByApiKey
         @Override
         public ApiResponse<List<MerchantResponseYearlyPaymentMethod>> findYearMethod(MonthYearPaymentMethodApiKey req) {
                 String apiKey = req.getApiKey();
-                int year = req.getYear();
+                Long year = (long) req.getYear();
 
                 log.info("📊 Fetching yearly payment method stats for year: {} with apiKey: {}", year, apiKey);
 
@@ -96,7 +96,7 @@ public class MerchantMethodByApiKeyImplService implements MerchantMethodByApiKey
                 }
         }
 
-        private void validateYear(Integer year) {
+        private void validateYear(Long year) {
                 if (year == null || year < 1 || year > 9999) {
                         log.error("❌ Invalid year: {}", year);
                         throw new IllegalArgumentException("Invalid year");

@@ -8,8 +8,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class TopupYearMethod {
-    private String year;
+    private String reportYear;
     private String topupMethod;
-    private Integer totalTopups;
+    private Long totalTopups;
     private Long totalAmount;
 }

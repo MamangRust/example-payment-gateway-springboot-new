@@ -16,61 +16,59 @@ import java.util.List;
 public interface CardTransactionAmountByCardRepository extends JpaRepository<Card, Long> {
     @Query(value = """
             WITH months AS (
-                SELECT generate_series(
-                    date_trunc('year', CAST(:yearDate AS timestamp)),
-                    date_trunc('year', CAST(:yearDate AS timestamp)) + interval '1 year' - interval '1 month',
-                    interval '1 month'
-                ) AS month
+                SELECT 1 AS m UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL
+                SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL
+                SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12
             )
             SELECT
-                TO_CHAR(m.month, 'Mon') AS month,
-                COALESCE(SUM(t.amount), 0)::bigint AS totalAmount
-            FROM
-                months m
-            LEFT JOIN
-                transactions t ON EXTRACT(MONTH FROM t.transaction_time) = EXTRACT(MONTH FROM m.month)
-                AND EXTRACT(YEAR FROM t.transaction_time) = EXTRACT(YEAR FROM m.month)
+                CASE m.m
+                    WHEN 1 THEN 'Jan' WHEN 2 THEN 'Feb' WHEN 3 THEN 'Mar'
+                    WHEN 4 THEN 'Apr' WHEN 5 THEN 'May' WHEN 6 THEN 'Jun'
+                    WHEN 7 THEN 'Jul' WHEN 8 THEN 'Aug' WHEN 9 THEN 'Sep'
+                    WHEN 10 THEN 'Oct' WHEN 11 THEN 'Nov' WHEN 12 THEN 'Dec'
+                END AS monthName,
+                CAST(COALESCE(SUM(t.amount), 0) AS BIGINT) AS totalAmount
+            FROM months m
+            LEFT JOIN transactions t
+                ON EXTRACT(MONTH FROM t.transaction_time) = m.m
+                AND EXTRACT(YEAR FROM t.transaction_time) = EXTRACT(YEAR FROM CAST(:yearDate AS date))
                 AND t.deleted_at IS NULL
                 AND t.card_number = :cardNumber
-            LEFT JOIN
-                cards c ON t.card_number = c.card_number
-                AND c.deleted_at IS NULL
-            GROUP BY
-                m.month
-            ORDER BY
-                m.month
+            GROUP BY m.m
+            ORDER BY m.m
             """, nativeQuery = true)
     List<CardMonthAmount> getMonthlyTransactionAmountByCard(
             @Param("cardNumber") String cardNumber,
             @Param("yearDate") LocalDate yearDate);
 
     @Query(value = """
-            WITH last_five_years AS (
+            WITH yearly_data AS (
                 SELECT
-                    EXTRACT(YEAR FROM t.transaction_time)::text AS year,
-                    COALESCE(SUM(t.amount), 0)::bigint AS totalAmount
-                FROM
-                    transactions t
-                JOIN
-                    cards c ON t.card_number = c.card_number
-                WHERE
-                    t.deleted_at IS NULL
-                    AND c.deleted_at IS NULL
-                    AND t.card_number = :cardNumber
-                    AND EXTRACT(YEAR FROM t.transaction_time) >= :year - 4
-                    AND EXTRACT(YEAR FROM t.transaction_time) <= :year
-                GROUP BY
-                    EXTRACT(YEAR FROM t.transaction_time)
+                    EXTRACT(YEAR FROM t.transaction_time) AS reportYear,
+                    COALESCE(SUM(t.amount), 0) AS totalAmount
+                FROM transactions t
+                JOIN cards c ON t.card_number = c.card_number
+                WHERE t.deleted_at IS NULL
+                  AND c.deleted_at IS NULL
+                  AND t.card_number = :cardNumber
+                  AND EXTRACT(YEAR FROM t.transaction_time) >= :year - 4
+                  AND EXTRACT(YEAR FROM t.transaction_time) <= :year
+                GROUP BY EXTRACT(YEAR FROM t.transaction_time)
+            ), yearly AS (
+                SELECT :year AS reportYear UNION ALL
+                SELECT :year - 1 UNION ALL
+                SELECT :year - 2 UNION ALL
+                SELECT :year - 3 UNION ALL
+                SELECT :year - 4
             )
             SELECT
-                year,
-                totalAmount
-            FROM
-                last_five_years
-            ORDER BY
-                year
+                CAST(y.reportYear AS CHAR(4)) AS reportYear,
+                CAST(COALESCE(yd.totalAmount, 0) AS BIGINT) AS totalAmount
+            FROM yearly y
+            LEFT JOIN yearly_data yd ON y.reportYear = yd.reportYear
+            ORDER BY y.reportYear
             """, nativeQuery = true)
     List<CardYearAmount> getYearlyTransactionAmountByCard(
             @Param("cardNumber") String cardNumber,
-            @Param("year") Integer year);
+            @Param("year") Long year);
 }

@@ -23,13 +23,13 @@ public class CardTransactionAmountImplService implements CardTransactionAmountSe
     private final CardTransactionAmountRepository cardTransactionAmountRepository;
 
     @Override
-    public ApiResponse<List<CardResponseMonthAmount>> findMonthAmount(Integer year) {
+    public ApiResponse<List<CardResponseMonthAmount>> findMonthAmount(Long year) {
         log.info("📊 Fetching monthly transaction stats for year={}", year);
 
         try {
             validateYear(year);
 
-            LocalDate yearDate = LocalDate.of(year, 1, 1);
+            LocalDate yearDate = LocalDate.of(year.intValue(), 1, 1);
             List<CardMonthAmount> transactions = cardTransactionAmountRepository.getMonthlyTransactionAmount(yearDate);
 
             if (transactions.isEmpty()) {
@@ -71,7 +71,7 @@ public class CardTransactionAmountImplService implements CardTransactionAmountSe
     }
 
     @Override
-    public ApiResponse<List<CardResponseYearAmount>> findYearAmount(Integer year) {
+    public ApiResponse<List<CardResponseYearAmount>> findYearAmount(Long year) {
         log.info("📊 Fetching yearly transaction stats for year={}", year);
 
         try {
@@ -117,7 +117,7 @@ public class CardTransactionAmountImplService implements CardTransactionAmountSe
         }
     }
 
-    private void validateYear(Integer year) {
+    private void validateYear(Long year) {
         if (year == null || year < 1 || year > 9999) {
             throw new IllegalArgumentException("Invalid year: " + year);
         }

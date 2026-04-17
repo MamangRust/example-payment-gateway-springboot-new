@@ -14,62 +14,65 @@ import java.util.List;
 @Repository
 public interface SaldoTotalAmountRepository extends JpaRepository<Saldo, Long> {
     @Query(value = """
-            WITH date_range AS (
-                SELECT
-                    make_date(:startYear, :startMonth, 1) AS start_date,
-                    make_date(:endYear, :endMonth, 1) AS end_date
-            ),
-            complete_months AS (
-                SELECT
-                    EXTRACT(YEAR FROM m)::int AS year,
-                    EXTRACT(MONTH FROM m)::int AS month
-                FROM date_range,
-                LATERAL generate_series(
-                    date_range.start_date,
-                    date_range.end_date,
-                    interval '1 month'
-                ) AS m
+            WITH complete_months AS (
+                SELECT CAST(:startYear AS INTEGER) AS reportYear, 1 AS mon UNION ALL
+                SELECT CAST(:startYear AS INTEGER), 2 UNION ALL
+                SELECT CAST(:startYear AS INTEGER), 3 UNION ALL
+                SELECT CAST(:startYear AS INTEGER), 4 UNION ALL
+                SELECT CAST(:startYear AS INTEGER), 5 UNION ALL
+                SELECT CAST(:startYear AS INTEGER), 6 UNION ALL
+                SELECT CAST(:startYear AS INTEGER), 7 UNION ALL
+                SELECT CAST(:startYear AS INTEGER), 8 UNION ALL
+                SELECT CAST(:startYear AS INTEGER), 9 UNION ALL
+                SELECT CAST(:startYear AS INTEGER), 10 UNION ALL
+                SELECT CAST(:startYear AS INTEGER), 11 UNION ALL
+                SELECT CAST(:startYear AS INTEGER), 12
             ),
             monthly_totals AS (
                 SELECT
-                    EXTRACT(YEAR FROM s.created_at)::int AS year,
-                    EXTRACT(MONTH FROM s.created_at)::int AS month,
-                    COALESCE(SUM(s.total_balance), 0)::bigint AS total_balance
+                    EXTRACT(YEAR FROM s.created_at) AS reportYear,
+                    EXTRACT(MONTH FROM s.created_at) AS mon,
+                    SUM(s.total_balance) AS total_balance
                 FROM saldos s
                 WHERE s.deleted_at IS NULL
-                  AND s.created_at >= (SELECT start_date FROM date_range)
-                  AND s.created_at <= (SELECT end_date FROM date_range) + interval '1 month' - interval '1 second'
+                  AND EXTRACT(YEAR FROM s.created_at) = CAST(:startYear AS INTEGER)
                 GROUP BY EXTRACT(YEAR FROM s.created_at), EXTRACT(MONTH FROM s.created_at)
             )
             SELECT
-                cm.year::text AS year,
-                TO_CHAR(TO_DATE(cm.month::text, 'MM'), 'Mon') AS month,
-                COALESCE(mt.total_balance, 0)::bigint AS total_balance
+                CAST(cm.reportYear AS CHAR(4)) AS reportYear,
+                CASE cm.mon
+                    WHEN 1 THEN 'Jan' WHEN 2 THEN 'Feb' WHEN 3 THEN 'Mar'
+                    WHEN 4 THEN 'Apr' WHEN 5 THEN 'May' WHEN 6 THEN 'Jun'
+                    WHEN 7 THEN 'Jul' WHEN 8 THEN 'Aug' WHEN 9 THEN 'Sep'
+                    WHEN 10 THEN 'Oct' WHEN 11 THEN 'Nov' WHEN 12 THEN 'Dec'
+                END AS monthName,
+                CAST(COALESCE(mt.total_balance, 0) AS BIGINT) AS total_balance
             FROM complete_months cm
             LEFT JOIN monthly_totals mt
-                ON cm.year = mt.year
-                AND cm.month = mt.month
-            ORDER BY cm.year DESC, cm.month DESC
+                ON cm.reportYear = mt.reportYear
+                AND cm.mon = mt.mon
+            ORDER BY cm.reportYear DESC, cm.mon DESC
             """, nativeQuery = true)
     List<SaldoMonthTotalBalance> findMonthlyTotalSaldoBalance(
-            @Param("startYear") Integer startYear,
+            @Param("startYear") Long startYear,
             @Param("startMonth") Integer startMonth,
-            @Param("endYear") Integer endYear,
+            @Param("endYear") Long endYear,
             @Param("endMonth") Integer endMonth);
 
     @Query(value = """
             WITH years AS (
-                SELECT generate_series(:year - 1, :year) AS y
+                SELECT :year AS y UNION ALL
+                SELECT :year - 1
             )
             SELECT
-                y::text AS year,
-                COALESCE(SUM(s.total_balance), 0)::bigint AS totalBalance
+                CAST(y.y AS CHAR(4)) AS reportYear,
+                CAST(COALESCE(SUM(s.total_balance), 0) AS BIGINT) AS totalBalance
             FROM years y
             LEFT JOIN saldos s
-                ON EXTRACT(YEAR FROM s.created_at) = y
+                ON EXTRACT(YEAR FROM s.created_at) = y.y
                 AND s.deleted_at IS NULL
-            GROUP BY y
-            ORDER BY y DESC
+            GROUP BY y.y
+            ORDER BY y.y DESC
             """, nativeQuery = true)
-    List<SaldoYearTotalBalance> findYearlyTotalSaldoBalance(@Param("year") int year);
+    List<SaldoYearTotalBalance> findYearlyTotalSaldoBalance(@Param("year") Long year);
 }

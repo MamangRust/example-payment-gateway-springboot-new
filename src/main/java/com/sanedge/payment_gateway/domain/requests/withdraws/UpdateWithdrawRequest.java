@@ -11,10 +11,10 @@ public class UpdateWithdrawRequest {
     @NotBlank(message = "Card number wajib diisi")
     private String cardNumber;
 
-    private Integer withdrawId;
+    private Long withdrawId;
 
     @Min(value = 50000, message = "Minimal withdraw 50000")
-    private Integer withdrawAmount;
+    private Long withdrawAmount;
 
     private LocalDateTime withdrawTime;
 }

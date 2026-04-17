@@ -24,12 +24,12 @@ public class MerchantTotalAmountImplService implements MerchantTotalAmountServic
     private final MerchantTotalAmountRepository merchantTotalAmountRepository;
 
     @Override
-    public ApiResponse<List<MerchantResponseMonthlyTotalAmount>> findMonthTotalAmount(Integer year) {
+    public ApiResponse<List<MerchantResponseMonthlyTotalAmount>> findMonthTotalAmount(Long year) {
         log.info("📊 Fetching monthly total merchant amounts for year: {}", year);
 
         try {
             validateYear(year);
-            LocalDate yearDate = LocalDate.of(year, 1, 1);
+            LocalDate yearDate = LocalDate.of(year.intValue(), 1, 1);
 
             List<MerchantMonthlyTotalAmount> monthlyTotals = merchantTotalAmountRepository
                     .findMonthlyTotalAmount(yearDate);
@@ -56,12 +56,12 @@ public class MerchantTotalAmountImplService implements MerchantTotalAmountServic
     }
 
     @Override
-    public ApiResponse<List<MerchantResponseYearlyTotalAmount>> findYearTotalAmount(Integer year) {
+    public ApiResponse<List<MerchantResponseYearlyTotalAmount>> findYearTotalAmount(Long year) {
         log.info("📊 Fetching yearly total merchant amounts for year: {}", year);
 
         try {
             validateYear(year);
-            Integer prevYear = year - 1;
+            Long prevYear = year - 1L;
 
             List<MerchantYearlyTotalAmount> yearlyTotals = merchantTotalAmountRepository.findYearlyTotalAmount(year,
                     prevYear);
@@ -87,7 +87,7 @@ public class MerchantTotalAmountImplService implements MerchantTotalAmountServic
         }
     }
 
-    private void validateYear(Integer year) {
+    private void validateYear(Long year) {
         if (year == null || year < 1 || year > 9999) {
             log.error("❌ Invalid year: {}", year);
             throw new IllegalArgumentException("Invalid year");

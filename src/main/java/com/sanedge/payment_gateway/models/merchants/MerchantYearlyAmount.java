@@ -8,6 +8,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MerchantYearlyAmount {
-    private String year;
+    private String reportYear;
     private Long totalAmount;
 }

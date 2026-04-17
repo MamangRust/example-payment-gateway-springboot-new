@@ -66,7 +66,7 @@ public class SaldoController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
-    public ResponseEntity<ApiResponse<SaldoResponse>> findById(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<SaldoResponse>> findById(@PathVariable Long id) {
         return ResponseEntity.ok(saldoQueryService.findById(id));
     }
 
@@ -90,19 +90,19 @@ public class SaldoController {
 
     @PostMapping("/trash/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<SaldoResponseDeleteAt>> trash(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<SaldoResponseDeleteAt>> trash(@PathVariable Long id) {
         return ResponseEntity.ok(saldoCommandService.trash(id));
     }
 
     @PostMapping("/restore/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<SaldoResponseDeleteAt>> restore(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<SaldoResponseDeleteAt>> restore(@PathVariable Long id) {
         return ResponseEntity.ok(saldoCommandService.restore(id));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Boolean>> delete(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<Boolean>> delete(@PathVariable Long id) {
         return ResponseEntity.ok(saldoCommandService.delete(id));
     }
 
@@ -121,14 +121,14 @@ public class SaldoController {
     @GetMapping("/balance/monthly")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<SaldoMonthBalanceResponse>>> getMonthBalance(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(saldoBalanceService.getMonthBalance(year));
     }
 
     @GetMapping("/balance/yearly")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<SaldoYearBalanceResponse>>> getYearBalance(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(saldoBalanceService.getYearBalance(year));
     }
 
@@ -142,7 +142,7 @@ public class SaldoController {
     @GetMapping("/total-amount/yearly")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<SaldoYearTotalBalanceResponse>>> getYearTotalBalance(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(saldoTotalAmountService.findYearTotalBalance(year));
     }
 }

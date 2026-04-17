@@ -7,7 +7,7 @@ import lombok.Data;
 @Data
 public class FindAllMerchantTransactionsById {
     @Min(value = 1, message = "merchant_id minimal 1")
-    private Integer merchantId;
+    private Long merchantId;
 
     @Parameter(description = "Halaman data", example = "1")
     @Min(value = 1)

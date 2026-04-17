@@ -17,37 +17,46 @@ public class RoleCommandRepositoryImpl implements RoleCommandRepositoryCustom {
         @Override
         @Transactional
         public Role trashed(Long roleId) {
-                return (Role) em.createNativeQuery(
-                                "UPDATE roles SET deleted_at = CURRENT_TIMESTAMP " +
-                                                "WHERE role_id = :roleId AND deleted_at IS NULL " +
-                                                "RETURNING *",
-                                Role.class)
-                                .setParameter("roleId", roleId)
-                                .getSingleResult();
+                Role role = em.find(Role.class, roleId);
+                if (role != null) {
+                        em.createNativeQuery(
+                                        "UPDATE roles SET deleted_at = CURRENT_TIMESTAMP " +
+                                                        "WHERE role_id = :roleId AND deleted_at IS NULL")
+                                        .setParameter("roleId", roleId)
+                                        .executeUpdate();
+                        em.refresh(role);
+                }
+                return role;
         }
 
         @Override
         @Transactional
         public Role restore(Long roleId) {
-                return (Role) em.createNativeQuery(
-                                "UPDATE roles SET deleted_at = NULL " +
-                                                "WHERE role_id = :roleId AND deleted_at IS NOT NULL " +
-                                                "RETURNING *",
-                                Role.class)
-                                .setParameter("roleId", roleId)
-                                .getSingleResult();
+                Role role = em.find(Role.class, roleId);
+                if (role != null) {
+                        em.createNativeQuery(
+                                        "UPDATE roles SET deleted_at = NULL " +
+                                                        "WHERE role_id = :roleId AND deleted_at IS NOT NULL")
+                                        .setParameter("roleId", roleId)
+                                        .executeUpdate();
+                        em.refresh(role);
+                }
+                return role;
         }
 
         @Override
         @Transactional
         public Role deletePermanent(Long roleId) {
-                return (Role) em.createNativeQuery(
-                                "DELETE FROM roles " +
-                                                "WHERE role_id = :roleId AND deleted_at IS NOT NULL " +
-                                                "RETURNING *",
-                                Role.class)
-                                .setParameter("roleId", roleId)
-                                .getSingleResult();
+                Role role = em.find(Role.class, roleId);
+                if (role != null) {
+                        em.createNativeQuery(
+                                        "DELETE FROM roles " +
+                                                        "WHERE role_id = :roleId")
+                                        .setParameter("roleId", roleId)
+                                        .executeUpdate();
+                        em.detach(role);
+                }
+                return role;
         }
 
         @Override

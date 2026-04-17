@@ -25,8 +25,8 @@ public class MerchantAmountByIdImplService implements MerchantAmountByIdService 
 
         @Override
         public ApiResponse<List<MerchantResponseMonthlyAmount>> findMonthAmountById(MonthYearAmountMerchant req) {
-                Integer merchantId = req.getMerchantId();
-                int year = req.getYear();
+                Long merchantId = req.getMerchantId();
+                Long year = (long) req.getYear();
 
                 log.info("📊 Fetching monthly merchant amounts for merchantId={} and year={}", merchantId, year);
 
@@ -34,7 +34,7 @@ public class MerchantAmountByIdImplService implements MerchantAmountByIdService 
                         validateYear(year);
 
                         List<MerchantMonthlyAmount> monthlyAmounts = merchantAmountByIdRepository
-                                        .findMonthlyAmountById(merchantId.longValue(), year);
+                                        .findMonthlyAmountById(merchantId, year);
 
                         List<MerchantResponseMonthlyAmount> response = monthlyAmounts.stream()
                                         .map(MerchantResponseMonthlyAmount::from)
@@ -61,8 +61,8 @@ public class MerchantAmountByIdImplService implements MerchantAmountByIdService 
 
         @Override
         public ApiResponse<List<MerchantResponseYearlyAmount>> findYearAmountById(MonthYearAmountMerchant req) {
-                Integer merchantId = req.getMerchantId();
-                int year = req.getYear();
+                Long merchantId = req.getMerchantId();
+                Long year = (long) req.getYear();
 
                 log.info("📊 Fetching yearly merchant amounts for merchantId={} and year={}", merchantId, year);
 
@@ -70,7 +70,7 @@ public class MerchantAmountByIdImplService implements MerchantAmountByIdService 
                         validateYear(year);
 
                         List<MerchantYearlyAmount> yearlyAmounts = merchantAmountByIdRepository
-                                        .findYearlyAmountById(merchantId.longValue(), year);
+                                        .findYearlyAmountById(merchantId, year);
 
                         List<MerchantResponseYearlyAmount> response = yearlyAmounts.stream()
                                         .map(MerchantResponseYearlyAmount::from)
@@ -95,7 +95,7 @@ public class MerchantAmountByIdImplService implements MerchantAmountByIdService 
                 }
         }
 
-        private void validateYear(Integer year) {
+        private void validateYear(Long year) {
                 if (year == null || year < 1 || year > 9999) {
                         log.error("❌ Invalid year: {}", year);
                         throw new IllegalArgumentException("Invalid year");

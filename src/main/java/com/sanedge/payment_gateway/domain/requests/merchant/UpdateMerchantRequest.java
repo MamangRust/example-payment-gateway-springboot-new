@@ -8,13 +8,13 @@ import lombok.Data;
 @Data
 @Schema(description = "Request untuk update merchant")
 public class UpdateMerchantRequest {
-    private Integer merchantId;
+    private Long merchantId;
 
     @NotBlank(message = "Nama merchant wajib diisi")
     private String name;
 
     @Min(value = 1, message = "User ID minimal 1")
-    private Integer userId;
+    private Long userId;
 
     @NotBlank(message = "Status wajib diisi")
     private String status;

@@ -1,4 +1,4 @@
-package com.sanedge.entity.transaction;
+package com.sanedge.payment_gateway.models.transaction;
 
 import java.sql.Timestamp;
 import java.util.UUID;
@@ -38,13 +38,13 @@ public class Transaction extends BaseModel {
     private String cardNumber;
 
     @Column(nullable = false)
-    private Integer amount;
+    private Long amount;
 
     @Column(name = "payment_method", nullable = false)
     private String paymentMethod;
 
     @Column(name = "merchant_id", nullable = false)
-    private Integer merchantId;
+    private Long merchantId;
 
     @Column(name = "transaction_time", nullable = false)
     private Timestamp transactionTime;

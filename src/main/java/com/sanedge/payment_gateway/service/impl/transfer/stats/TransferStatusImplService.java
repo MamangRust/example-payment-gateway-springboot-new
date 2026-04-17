@@ -30,7 +30,7 @@ public class TransferStatusImplService implements TransferStatusService {
 
         @Override
         public ApiResponse<List<TransferResponseMonthStatusSuccess>> findMonthStatusSuccess(MonthStatusTransfer req) {
-                int year = req.getYear();
+                Long year = (long) req.getYear();
                 int month = req.getMonth();
 
                 log.info("📊 Fetching monthly SUCCESS transfer status for year: {}, month: {}", year, month);
@@ -38,14 +38,14 @@ public class TransferStatusImplService implements TransferStatusService {
                 validateYearMonth(year, month);
 
                 try {
-                        LocalDate currentMonth = LocalDate.of(year, month, 1);
+                        LocalDate currentMonth = LocalDate.of(year.intValue(), month, 1);
                         LocalDate nextMonth = currentMonth.plusMonths(1);
 
-                        log.debug("🗓️ Querying data for: {}/{} and {}/{}", year, month, nextMonth.getYear(),
+                        log.debug("🗓️ Querying data for: {}/{} and {}/{}", year, month, (long) nextMonth.getYear(),
                                         nextMonth.getMonthValue());
 
                         List<TransferMonthStatusSuccess> results = transferStatusRepository
-                                        .findMonthTransferStatusSuccess(year, month, nextMonth.getYear(),
+                                        .findMonthTransferStatusSuccess(year, month, (long) nextMonth.getYear(),
                                                         nextMonth.getMonthValue());
 
                         log.info("✅ Found {} monthly SUCCESS transfer status records for year={}, month={}",
@@ -75,7 +75,7 @@ public class TransferStatusImplService implements TransferStatusService {
 
         @Override
         public ApiResponse<List<TransferResponseMonthStatusFailed>> findMonthStatusFailed(MonthStatusTransfer req) {
-                int year = req.getYear();
+                Long year = (long) req.getYear();
                 int month = req.getMonth();
 
                 log.info("📊 Fetching monthly FAILED transfer status for year: {}, month: {}", year, month);
@@ -83,14 +83,14 @@ public class TransferStatusImplService implements TransferStatusService {
                 validateYearMonth(year, month);
 
                 try {
-                        LocalDate currentMonth = LocalDate.of(year, month, 1);
+                        LocalDate currentMonth = LocalDate.of(year.intValue(), month, 1);
                         LocalDate nextMonth = currentMonth.plusMonths(1);
 
-                        log.debug("🗓️ Querying data for: {}/{} and {}/{}", year, month, nextMonth.getYear(),
+                        log.debug("🗓️ Querying data for: {}/{} and {}/{}", year, month, (long) nextMonth.getYear(),
                                         nextMonth.getMonthValue());
 
                         List<TransferMonthStatusFailed> results = transferStatusRepository
-                                        .findMonthTransferStatusFailed(year, month, nextMonth.getYear(),
+                                        .findMonthTransferStatusFailed(year, month, (long) nextMonth.getYear(),
                                                         nextMonth.getMonthValue());
 
                         log.info("✅ Found {} monthly FAILED transfer status records for year={}, month={}",
@@ -119,7 +119,7 @@ public class TransferStatusImplService implements TransferStatusService {
         }
 
         @Override
-        public ApiResponse<List<TransferResponseYearStatusSuccess>> findYearlyStatusSuccess(Integer year) {
+        public ApiResponse<List<TransferResponseYearStatusSuccess>> findYearlyStatusSuccess(Long year) {
                 log.info("📊 Fetching yearly SUCCESS transfer status for year: {}", year);
                 validateYear(year);
 
@@ -151,7 +151,7 @@ public class TransferStatusImplService implements TransferStatusService {
         }
 
         @Override
-        public ApiResponse<List<TransferResponseYearStatusFailed>> findYearlyStatusFailed(Integer year) {
+        public ApiResponse<List<TransferResponseYearStatusFailed>> findYearlyStatusFailed(Long year) {
                 log.info("📊 Fetching yearly FAILED transfer status for year: {}", year);
                 validateYear(year);
 
@@ -182,14 +182,14 @@ public class TransferStatusImplService implements TransferStatusService {
                 }
         }
 
-        private void validateYearMonth(Integer year, Integer month) {
+        private void validateYearMonth(Long year, Integer month) {
                 if (year < 1 || year > 9999 || month < 1 || month > 12) {
                         log.error("❌ Invalid year/month: year={}, month={}", year, month);
                         throw new IllegalArgumentException("Invalid year or month");
                 }
         }
 
-        private void validateYear(Integer year) {
+        private void validateYear(Long year) {
                 if (year < 1 || year > 9999) {
                         log.error("❌ Invalid year: {}", year);
                         throw new IllegalArgumentException("Invalid year");

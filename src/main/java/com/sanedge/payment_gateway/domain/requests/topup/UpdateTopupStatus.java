@@ -10,7 +10,7 @@ import lombok.Data;
 public class UpdateTopupStatus {
 
     @Min(value = 1, message = "Topup ID wajib diisi")
-    private Integer topupId;
+    private Long topupId;
 
     @NotBlank(message = "Status wajib diisi")
     private String status;

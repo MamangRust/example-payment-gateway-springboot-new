@@ -10,11 +10,11 @@ import lombok.Data;
 public class UpdateSaldoRequest {
 
     @Min(value = 1, message = "Saldo ID minimal 1")
-    private Integer saldoId;
+    private Long saldoId;
 
     @NotBlank(message = "Card number wajib diisi")
     private String cardNumber;
 
     @Min(value = 1, message = "Total balance wajib diisi")
-    private Integer totalBalance;
+    private Long totalBalance;
 }

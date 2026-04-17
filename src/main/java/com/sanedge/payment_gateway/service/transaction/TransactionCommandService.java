@@ -12,11 +12,11 @@ public interface TransactionCommandService {
 
     ApiResponse<TransactionResponse> update(String apiKey, UpdateTransactionRequest req);
 
-    ApiResponse<TransactionResponseDeleteAt> trashed(Integer transactionId);
+    ApiResponse<TransactionResponseDeleteAt> trashed(Long transactionId);
 
-    ApiResponse<TransactionResponseDeleteAt> restore(Integer transactionId);
+    ApiResponse<TransactionResponseDeleteAt> restore(Long transactionId);
 
-    ApiResponse<Boolean> deletePermanent(Integer transactionId);
+    ApiResponse<Boolean> deletePermanent(Long transactionId);
 
     ApiResponse<Boolean> restoreAll();
 

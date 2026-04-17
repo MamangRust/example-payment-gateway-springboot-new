@@ -28,14 +28,14 @@ public class MerchantTotalAmountByApikeyImplService implements MerchantTotalAmou
         public ApiResponse<List<MerchantResponseMonthlyTotalAmount>> findMonthTotalAmountByApiKey(
                         MonthYearTotalAmountApiKey req) {
                 String apiKey = req.getApiKey();
-                int year = req.getYear();
+                Long year = (long) req.getYear();
 
                 log.info("📊 Fetching monthly total merchant amounts for year: {} with apiKey: {}", year, apiKey);
 
                 try {
                         validateYear(year);
 
-                        LocalDate yearDate = LocalDate.of(year, 1, 1);
+                        LocalDate yearDate = LocalDate.of(year.intValue(), 1, 1);
 
                         List<MerchantMonthlyTotalAmount> monthlyTotals = merchantTotalAmountByApiKeyRepository
                                         .findMonthlyTotalAmountByApiKey(apiKey, yearDate);
@@ -67,14 +67,14 @@ public class MerchantTotalAmountByApikeyImplService implements MerchantTotalAmou
         public ApiResponse<List<MerchantResponseYearlyTotalAmount>> findYearTotalAmountByApiKey(
                         MonthYearTotalAmountApiKey req) {
                 String apiKey = req.getApiKey();
-                int year = req.getYear();
+                Long year = (long) req.getYear();
 
                 log.info("📊 Fetching yearly total merchant amounts for year: {} with apiKey: {}", year, apiKey);
 
                 try {
                         validateYear(year);
 
-                        Integer prevYear = year - 1;
+                        Long prevYear = year - 1L;
 
                         List<MerchantYearlyTotalAmount> yearlyTotals = merchantTotalAmountByApiKeyRepository
                                         .findYearlyTotalAmountByApiKey(apiKey, year, prevYear);
@@ -102,7 +102,7 @@ public class MerchantTotalAmountByApikeyImplService implements MerchantTotalAmou
                 }
         }
 
-        private void validateYear(Integer year) {
+        private void validateYear(Long year) {
                 if (year == null || year < 1 || year > 9999) {
                         log.error("❌ Invalid year: {}", year);
                         throw new IllegalArgumentException("Invalid year");

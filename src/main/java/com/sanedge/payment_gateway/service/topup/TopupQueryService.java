@@ -21,5 +21,5 @@ public interface TopupQueryService {
 
     ApiResponse<List<TopupResponse>> findByCard(String cardNumber);
 
-    ApiResponse<TopupResponse> findById(Integer topupId);
+    ApiResponse<TopupResponse> findById(Long topupId);
 }

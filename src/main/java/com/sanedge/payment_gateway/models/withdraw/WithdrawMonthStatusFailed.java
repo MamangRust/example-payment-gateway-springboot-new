@@ -8,8 +8,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class WithdrawMonthStatusFailed {
-    private String year;
-    private String month;
-    private Integer totalFailed;
+    private String reportYear;
+    private String monthName;
+    private Long totalFailed;
     private Long totalAmount;
 }

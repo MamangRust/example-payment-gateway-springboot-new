@@ -10,5 +10,5 @@ import com.sanedge.payment_gateway.domain.responses.saldo.stats.total_balance.Sa
 public interface SaldoTotalAmountService {
     ApiResponse<List<SaldoMonthTotalBalanceResponse>> findMonthTotalBalance(MonthTotalSaldoBalance req);
 
-    ApiResponse<List<SaldoYearTotalBalanceResponse>> findYearTotalBalance(Integer year);
+    ApiResponse<List<SaldoYearTotalBalanceResponse>> findYearTotalBalance(Long year);
 }

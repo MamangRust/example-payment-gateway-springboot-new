@@ -23,7 +23,7 @@ public class MerchantMethodImplService implements MerchantMethodService {
     private final MerchantMethodRepository merchantMethodRepository;
 
     @Override
-    public ApiResponse<List<MerchantResponseMonthlyPaymentMethod>> findMonthMethod(Integer year) {
+    public ApiResponse<List<MerchantResponseMonthlyPaymentMethod>> findMonthMethod(Long year) {
         log.info("📊 Fetching monthly payment method stats for year: {}", year);
 
         try {
@@ -54,7 +54,7 @@ public class MerchantMethodImplService implements MerchantMethodService {
     }
 
     @Override
-    public ApiResponse<List<MerchantResponseYearlyPaymentMethod>> findYearMethod(Integer year) {
+    public ApiResponse<List<MerchantResponseYearlyPaymentMethod>> findYearMethod(Long year) {
         log.info("📊 Fetching yearly payment method stats for year: {}", year);
 
         try {
@@ -83,7 +83,7 @@ public class MerchantMethodImplService implements MerchantMethodService {
         }
     }
 
-    private void validateYear(Integer year) {
+    private void validateYear(Long year) {
         if (year == null || year < 1 || year > 9999) {
             log.error("❌ Invalid year: {}", year);
             throw new IllegalArgumentException("Invalid year");

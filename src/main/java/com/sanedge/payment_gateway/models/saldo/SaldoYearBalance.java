@@ -6,6 +6,6 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 public class SaldoYearBalance {
-    private String year;
+    private String reportYear;
     private Long totalBalance;
 }

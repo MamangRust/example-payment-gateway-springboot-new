@@ -12,11 +12,11 @@ public interface SaldoCommandService {
 
     ApiResponse<SaldoResponse> update(UpdateSaldoRequest request);
 
-    ApiResponse<SaldoResponseDeleteAt> trash(Integer id);
+    ApiResponse<SaldoResponseDeleteAt> trash(Long id);
 
-    ApiResponse<SaldoResponseDeleteAt> restore(Integer id);
+    ApiResponse<SaldoResponseDeleteAt> restore(Long id);
 
-    ApiResponse<Boolean> delete(Integer id);
+    ApiResponse<Boolean> delete(Long id);
 
     ApiResponse<Boolean> restoreAll();
 

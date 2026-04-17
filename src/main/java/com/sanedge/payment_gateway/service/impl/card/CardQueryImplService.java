@@ -138,10 +138,10 @@ public class CardQueryImplService implements CardQueryService {
         }
 
         @Override
-        public ApiResponse<CardResponse> findById(int cardId) {
+        public ApiResponse<CardResponse> findById(Long cardId) {
                 try {
                         log.info("🔍 Fetching card by id={}", cardId);
-                        return cardQueryRepository.findById((long) cardId)
+                        return cardQueryRepository.findById(cardId)
                                         .map(card -> ApiResponse.<CardResponse>builder()
                                                         .status("success")
                                                         .data(CardResponse.from(card))
@@ -166,10 +166,10 @@ public class CardQueryImplService implements CardQueryService {
         }
 
         @Override
-        public ApiResponse<CardResponse> findByUserId(int userId) {
+        public ApiResponse<CardResponse> findByUserId(Long userId) {
                 try {
                         log.info("🔍 Fetching card by user_id={}", userId);
-                        return cardQueryRepository.findCardByUserId((long) userId)
+                        return cardQueryRepository.findCardByUserId(userId)
                                         .map(card -> ApiResponse.<CardResponse>builder()
                                                         .status("success")
                                                         .data(CardResponse.from(card))

@@ -31,15 +31,15 @@ public class SaldoTotalAmountImplService implements SaldoTotalAmountService {
 
             validateYearMonth(req.getYear(), req.getMonth());
 
-            LocalDate currentMonth = LocalDate.of(req.getYear(), req.getMonth(), 1);
+            LocalDate currentMonth = LocalDate.of(req.getYear().intValue(), req.getMonth(), 1);
             LocalDate nextMonth = currentMonth.plusMonths(1);
 
             log.debug("🗓️ Querying data for: {}/{} and {}/{}",
-                    req.getYear(), req.getMonth(), nextMonth.getYear(), nextMonth.getMonthValue());
+                    req.getYear(), req.getMonth(), (long) nextMonth.getYear(), nextMonth.getMonthValue());
 
             List<SaldoMonthTotalBalance> monthTotals = saldoTotalAmountRepository.findMonthlyTotalSaldoBalance(
                     req.getYear(), req.getMonth(),
-                    nextMonth.getYear(), nextMonth.getMonthValue());
+                    (long) nextMonth.getYear(), nextMonth.getMonthValue());
 
             log.info("✅ Found {} monthly total balance records", monthTotals.size());
 
@@ -65,7 +65,7 @@ public class SaldoTotalAmountImplService implements SaldoTotalAmountService {
     }
 
     @Override
-    public ApiResponse<List<SaldoYearTotalBalanceResponse>> findYearTotalBalance(Integer year) {
+    public ApiResponse<List<SaldoYearTotalBalanceResponse>> findYearTotalBalance(Long year) {
         try {
             log.info("📊 Fetching yearly total saldo balance for year: {}", year);
 
@@ -95,7 +95,7 @@ public class SaldoTotalAmountImplService implements SaldoTotalAmountService {
         }
     }
 
-    private void validateYearMonth(Integer year, Integer month) {
+    private void validateYearMonth(Long year, Integer month) {
         if (year == null || month == null) {
             log.error("❌ Year or month is null | year={}, month={}", year, month);
             throw new IllegalArgumentException("Year and month cannot be null");
@@ -112,7 +112,7 @@ public class SaldoTotalAmountImplService implements SaldoTotalAmountService {
         }
     }
 
-    private void validateYear(Integer year) {
+    private void validateYear(Long year) {
         if (year == null || year < 1 || year > 9999) {
             log.error("❌ Invalid year: {}", year);
             throw new IllegalArgumentException("Invalid year");

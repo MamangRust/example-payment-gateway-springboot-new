@@ -96,7 +96,7 @@ public class MerchantController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<ApiResponse<MerchantResponse>> findMerchantById(
-            @PathVariable Integer id) {
+            @PathVariable Long id) {
         return ResponseEntity.ok(merchantQueryService.findById(id));
     }
 
@@ -110,7 +110,7 @@ public class MerchantController {
     @GetMapping("/by-user/{userId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<ApiResponse<List<MerchantResponse>>> findMerchantByUserId(
-            @PathVariable Integer userId) {
+            @PathVariable Long userId) {
         return ResponseEntity.ok(merchantQueryService.findByUserId(userId));
     }
 
@@ -131,20 +131,20 @@ public class MerchantController {
     @PostMapping("/trash/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<ApiResponse<MerchantResponseDeleteAt>> trashMerchant(
-            @PathVariable Integer id) {
+            @PathVariable Long id) {
         return ResponseEntity.ok(merchantCommandService.trashMerchant(id));
     }
 
     @PostMapping("/restore/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<ApiResponse<MerchantResponseDeleteAt>> restoreMerchant(
-            @PathVariable Integer id) {
+            @PathVariable Long id) {
         return ResponseEntity.ok(merchantCommandService.restoreMerchant(id));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Boolean>> deleteMerchant(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<Boolean>> deleteMerchant(@PathVariable Long id) {
         return ResponseEntity.ok(merchantCommandService.deleteMerchant(id));
     }
 
@@ -184,14 +184,14 @@ public class MerchantController {
     @GetMapping("/stats/amount/monthly")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseMonthlyAmount>>> getMonthlyAmount(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(merchantAmountService.findMonthAmount(year));
     }
 
     @GetMapping("/stats/amount/yearly")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseYearlyAmount>>> getYearlyAmount(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(merchantAmountService.findYearAmount(year));
     }
 
@@ -226,14 +226,14 @@ public class MerchantController {
     @GetMapping("/stats/method/monthly")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseMonthlyPaymentMethod>>> getMonthlyMethod(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(merchantMethodService.findMonthMethod(year));
     }
 
     @GetMapping("/stats/method/yearly")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseYearlyPaymentMethod>>> getYearlyMethod(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(merchantMethodService.findYearMethod(year));
     }
 
@@ -268,14 +268,14 @@ public class MerchantController {
     @GetMapping("/stats/total-amount/monthly")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseMonthlyTotalAmount>>> getMonthlyTotalAmount(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(merchantTotalAmountService.findMonthTotalAmount(year));
     }
 
     @GetMapping("/stats/total-amount/yearly")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<MerchantResponseYearlyTotalAmount>>> getYearlyTotalAmount(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(merchantTotalAmountService.findYearTotalAmount(year));
     }
 

@@ -1,4 +1,4 @@
-package com.sanedge.entity.transfer;
+package com.sanedge.payment_gateway.models.transfer;
 
 import java.sql.Timestamp;
 import java.util.UUID;
@@ -41,7 +41,7 @@ public class Transfer extends BaseModel {
     private String transferTo;
 
     @Column(name = "transfer_amount", nullable = false)
-    private Integer transferAmount;
+    private Long transferAmount;
 
     @Column(name = "transfer_time", nullable = false)
     private Timestamp transferTime;

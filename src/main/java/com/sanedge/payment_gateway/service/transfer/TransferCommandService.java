@@ -12,11 +12,11 @@ public interface TransferCommandService {
 
     ApiResponse<TransferResponse> update(UpdateTransferRequest req);
 
-    ApiResponse<TransferResponseDeleteAt> trashed(Integer transferId);
+    ApiResponse<TransferResponseDeleteAt> trashed(Long transferId);
 
-    ApiResponse<TransferResponseDeleteAt> restore(Integer transferId);
+    ApiResponse<TransferResponseDeleteAt> restore(Long transferId);
 
-    ApiResponse<Boolean> deletePermanent(Integer transferId);
+    ApiResponse<Boolean> deletePermanent(Long transferId);
 
     ApiResponse<Boolean> restoreAll();
 

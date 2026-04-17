@@ -63,7 +63,7 @@ public class WithdrawController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
-    public ResponseEntity<ApiResponse<WithdrawResponse>> findById(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<WithdrawResponse>> findById(@PathVariable Long id) {
         return ResponseEntity.ok(withdrawQueryService.findById(id));
     }
 
@@ -101,19 +101,19 @@ public class WithdrawController {
 
     @PostMapping("/trash/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<WithdrawResponseDeleteAt>> trash(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<WithdrawResponseDeleteAt>> trash(@PathVariable Long id) {
         return ResponseEntity.ok(withdrawCommandService.trashed(id));
     }
 
     @PostMapping("/restore/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<WithdrawResponseDeleteAt>> restore(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<WithdrawResponseDeleteAt>> restore(@PathVariable Long id) {
         return ResponseEntity.ok(withdrawCommandService.restore(id));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Boolean>> deletePermanent(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<Boolean>> deletePermanent(@PathVariable Long id) {
         return ResponseEntity.ok(withdrawCommandService.deletePermanent(id));
     }
 
@@ -132,14 +132,14 @@ public class WithdrawController {
     @GetMapping("/stats/amount/monthly")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<WithdrawMonthlyAmountResponse>>> findMonthlyAmounts(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(withdrawAmountService.findMonthlyWithdraws(year));
     }
 
     @GetMapping("/stats/amount/yearly")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<WithdrawYearlyAmountResponse>>> findYearlyAmounts(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(withdrawAmountService.findYearlyWithdraws(year));
     }
 
@@ -167,7 +167,7 @@ public class WithdrawController {
     @GetMapping("/stats/status/yearly/success")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<WithdrawResponseYearStatusSuccess>>> findYearlyStatusSuccess(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(withdrawStatusService.findYearlyStatusSuccess(year));
     }
 
@@ -181,7 +181,7 @@ public class WithdrawController {
     @GetMapping("/stats/status/yearly/failed")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<WithdrawResponseYearStatusFailed>>> findYearlyStatusFailed(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(withdrawStatusService.findYearlyStatusFailed(year));
     }
 

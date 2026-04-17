@@ -33,7 +33,7 @@ public class TopupStatusByCardImplService implements TopupStatusByCardService {
         public ApiResponse<List<TopupResponseMonthStatusSuccess>> findMonthStatusSuccess(
                         MonthTopupStatusCardNumber req) {
                 String cardNumber = req.getCardNumber();
-                int year = req.getYear();
+                Long year = (long) req.getYear();
                 int month = req.getMonth();
                 log.info("📊 Fetching monthly SUCCESS topup status for card={} year={} month={}", cardNumber, year,
                                 month);
@@ -41,13 +41,13 @@ public class TopupStatusByCardImplService implements TopupStatusByCardService {
                 validateCard(cardNumber);
                 validateYearMonth(year, month);
 
-                LocalDate currentMonth = LocalDate.of(year, month, 1);
+                LocalDate currentMonth = LocalDate.of(year.intValue(), month, 1);
                 LocalDate nextMonth = currentMonth.plusMonths(1);
 
                 try {
                         List<TopupMonthStatusSuccess> data = topupStatusByCardRepository
                                         .findMonthTopupStatusSuccessByCard(
-                                                        cardNumber, year, month, nextMonth.getYear(),
+                                                        cardNumber, year, month, (long) nextMonth.getYear(),
                                                         nextMonth.getMonthValue());
                         List<TopupResponseMonthStatusSuccess> response = data.stream()
                                         .map(TopupResponseMonthStatusSuccess::from)
@@ -79,7 +79,7 @@ public class TopupStatusByCardImplService implements TopupStatusByCardService {
         public ApiResponse<List<TopupResponseYearStatusSuccess>> findYearlyStatusSuccess(
                         YearTopupStatusCardNumber req) {
                 String cardNumber = req.getCardNumber();
-                int year = req.getYear();
+                Long year = (long) req.getYear();
 
                 log.info("📊 Fetching yearly SUCCESS topup status for card={} year={}", cardNumber, year);
 
@@ -116,7 +116,7 @@ public class TopupStatusByCardImplService implements TopupStatusByCardService {
         @Override
         public ApiResponse<List<TopupResponseMonthStatusFailed>> findMonthStatusFailed(MonthTopupStatusCardNumber req) {
                 String cardNumber = req.getCardNumber();
-                int year = req.getYear();
+                Long year = (long) req.getYear();
                 int month = req.getMonth();
                 log.info("📊 Fetching monthly FAILED topup status for card={} year={} month={}", cardNumber, year,
                                 month);
@@ -124,13 +124,13 @@ public class TopupStatusByCardImplService implements TopupStatusByCardService {
                 validateCard(cardNumber);
                 validateYearMonth(year, month);
 
-                LocalDate currentMonth = LocalDate.of(year, month, 1);
+                LocalDate currentMonth = LocalDate.of(year.intValue(), month, 1);
                 LocalDate nextMonth = currentMonth.plusMonths(1);
 
                 try {
                         List<TopupMonthStatusFailed> data = topupStatusByCardRepository
                                         .findMonthTopupStatusFailedByCard(
-                                                        cardNumber, year, month, nextMonth.getYear(),
+                                                        cardNumber, year, month, (long) nextMonth.getYear(),
                                                         nextMonth.getMonthValue());
                         List<TopupResponseMonthStatusFailed> response = data.stream()
                                         .map(TopupResponseMonthStatusFailed::from)
@@ -161,7 +161,7 @@ public class TopupStatusByCardImplService implements TopupStatusByCardService {
         @Override
         public ApiResponse<List<TopupResponseYearStatusFailed>> findYearlyStatusFailed(YearTopupStatusCardNumber req) {
                 String cardNumber = req.getCardNumber();
-                int year = req.getYear();
+                Long year = (long) req.getYear();
                 log.info("📊 Fetching yearly FAILED topup status for card={} year={}", cardNumber, year);
 
                 validateCard(cardNumber);
@@ -202,14 +202,14 @@ public class TopupStatusByCardImplService implements TopupStatusByCardService {
                 }
         }
 
-        private void validateYearMonth(Integer year, Integer month) {
+        private void validateYearMonth(Long year, Integer month) {
                 if (year < 1 || year > 9999)
                         throw new IllegalArgumentException("Invalid year");
                 if (month < 1 || month > 12)
                         throw new IllegalArgumentException("Invalid month");
         }
 
-        private void validateYear(Integer year) {
+        private void validateYear(Long year) {
                 if (year == null || year < 1 || year > 9999) {
                         log.error("❌ Invalid year: {}", year);
                         throw new IllegalArgumentException("Invalid year");

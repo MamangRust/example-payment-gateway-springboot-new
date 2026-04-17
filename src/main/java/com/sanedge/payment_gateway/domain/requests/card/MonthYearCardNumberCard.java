@@ -18,5 +18,5 @@ public class MonthYearCardNumberCard {
     @Parameter(description = "Tahun")
     @Min(value = 2000, message = "Tahun harus antara 2000 dan 2100")
     @Max(value = 2100, message = "Tahun harus antara 2000 dan 2100")
-    private Integer year;
+    private Long year;
 }

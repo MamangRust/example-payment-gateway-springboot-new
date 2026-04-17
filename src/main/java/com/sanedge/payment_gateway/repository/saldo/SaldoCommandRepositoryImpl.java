@@ -17,57 +17,81 @@ public class SaldoCommandRepositoryImpl implements SaldoCommandRepositoryCustom 
         @Override
         @Transactional
         public Saldo trashed(Long saldoId) {
-                return (Saldo) em.createNativeQuery(
-                                "UPDATE saldos SET deleted_at = CURRENT_TIMESTAMP " +
-                                                "WHERE saldo_id = :saldoId AND deleted_at IS NULL " +
-                                                "RETURNING *",
-                                Saldo.class)
-                                .setParameter("saldoId", saldoId)
-                                .getSingleResult();
+                Saldo saldo = em.find(Saldo.class, saldoId);
+                if (saldo != null) {
+                        em.createNativeQuery(
+                                        "UPDATE saldos SET deleted_at = CURRENT_TIMESTAMP " +
+                                                        "WHERE saldo_id = :saldoId AND deleted_at IS NULL")
+                                        .setParameter("saldoId", saldoId)
+                                        .executeUpdate();
+                        em.refresh(saldo);
+                }
+                return saldo;
         }
 
         @Override
         @Transactional
         public Saldo restore(Long saldoId) {
-                return (Saldo) em.createNativeQuery(
-                                "UPDATE saldos SET deleted_at = NULL " +
-                                                "WHERE saldo_id = :saldoId AND deleted_at IS NOT NULL " +
-                                                "RETURNING *",
-                                Saldo.class)
-                                .setParameter("saldoId", saldoId)
-                                .getSingleResult();
+                Saldo saldo = em.find(Saldo.class, saldoId);
+                if (saldo != null) {
+                        em.createNativeQuery(
+                                        "UPDATE saldos SET deleted_at = NULL " +
+                                                        "WHERE saldo_id = :saldoId AND deleted_at IS NOT NULL")
+                                        .setParameter("saldoId", saldoId)
+                                        .executeUpdate();
+                        em.refresh(saldo);
+                }
+                return saldo;
         }
 
         @Override
         @Transactional
-        public int updateBalanceByCardNumber(String cardNumber, Integer newBalance) {
-                return em.createNativeQuery(
+        public int updateBalanceByCardNumber(String cardNumber, Long newBalance) {
+                int updated = em.createNativeQuery(
                                 "UPDATE saldos SET total_balance = :newBalance, updated_at = CURRENT_TIMESTAMP " +
                                                 "WHERE card_number = :cardNumber AND deleted_at IS NULL")
                                 .setParameter("cardNumber", cardNumber)
                                 .setParameter("newBalance", newBalance)
                                 .executeUpdate();
+
+                var saldoOpt = em.createQuery("SELECT s FROM Saldo s WHERE s.cardNumber = :cardNumber AND s.deletedAt IS NULL", Saldo.class)
+                                .setParameter("cardNumber", cardNumber)
+                                .getResultList().stream().findFirst();
+                saldoOpt.ifPresent(em::refresh);
+
+                return updated;
         }
 
         @Override
         @Transactional
-        public int updateWithdrawByCardNumber(String cardNumber, Integer withdrawAmount) {
-                return em.createNativeQuery(
+        public int updateWithdrawByCardNumber(String cardNumber, Long withdrawAmount) {
+                int updated = em.createNativeQuery(
                                 "UPDATE saldos SET withdraw_amount = :withdrawAmount, withdraw_time = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP "
                                                 +
                                                 "WHERE card_number = :cardNumber AND deleted_at IS NULL")
                                 .setParameter("cardNumber", cardNumber)
                                 .setParameter("withdrawAmount", withdrawAmount)
                                 .executeUpdate();
+
+                var saldoOpt = em.createQuery("SELECT s FROM Saldo s WHERE s.cardNumber = :cardNumber AND s.deletedAt IS NULL", Saldo.class)
+                                .setParameter("cardNumber", cardNumber)
+                                .getResultList().stream().findFirst();
+                saldoOpt.ifPresent(em::refresh);
+
+                return updated;
         }
 
         @Override
         @Transactional
         public boolean deletePermanent(Long saldoId) {
+                Saldo saldo = em.find(Saldo.class, saldoId);
                 int deleted = em.createNativeQuery(
                                 "DELETE FROM saldos WHERE saldo_id = :saldoId")
                                 .setParameter("saldoId", saldoId)
                                 .executeUpdate();
+                if (saldo != null) {
+                        em.detach(saldo);
+                }
                 return deleted > 0;
         }
 

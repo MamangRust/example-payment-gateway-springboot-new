@@ -12,9 +12,9 @@ import com.sanedge.payment_gateway.domain.responses.transfer.stats.status.Transf
 public interface TransferStatusService {
     ApiResponse<List<TransferResponseMonthStatusSuccess>> findMonthStatusSuccess(MonthStatusTransfer req);
 
-    ApiResponse<List<TransferResponseYearStatusSuccess>> findYearlyStatusSuccess(Integer year);
+    ApiResponse<List<TransferResponseYearStatusSuccess>> findYearlyStatusSuccess(Long year);
 
     ApiResponse<List<TransferResponseMonthStatusFailed>> findMonthStatusFailed(MonthStatusTransfer req);
 
-    ApiResponse<List<TransferResponseYearStatusFailed>> findYearlyStatusFailed(Integer year);
+    ApiResponse<List<TransferResponseYearStatusFailed>> findYearlyStatusFailed(Long year);
 }

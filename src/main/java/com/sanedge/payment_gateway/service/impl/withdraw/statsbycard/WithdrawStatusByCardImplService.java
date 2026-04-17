@@ -33,7 +33,7 @@ public class WithdrawStatusByCardImplService implements WithdrawStatusByCardServ
                         MonthStatusWithdrawCardNumber req) {
                 try {
                         String cardNumber = req.getCardNumber();
-                        int year = req.getYear();
+                        Long year = (long) req.getYear();
                         int month = req.getMonth();
 
                         log.info("📊 Fetching monthly SUCCESS withdraw status for card={}, year={}, month={}",
@@ -42,12 +42,12 @@ public class WithdrawStatusByCardImplService implements WithdrawStatusByCardServ
                         validateYearMonth(year, month);
                         validateCardNumber(cardNumber);
 
-                        LocalDate currentMonth = LocalDate.of(year, month, 1);
+                        LocalDate currentMonth = LocalDate.of(year.intValue(), month, 1);
                         LocalDate nextMonth = currentMonth.plusMonths(1);
 
                         List<WithdrawMonthStatusSuccess> results = withdrawStatusByCardRepository
                                         .findMonthWithdrawStatusSuccessByCard(cardNumber, year, month,
-                                                        nextMonth.getYear(), nextMonth.getMonthValue());
+                                                        (long) nextMonth.getYear(), nextMonth.getMonthValue());
 
                         List<WithdrawResponseMonthStatusSuccess> response = results.stream()
                                         .map(WithdrawResponseMonthStatusSuccess::from)
@@ -82,7 +82,7 @@ public class WithdrawStatusByCardImplService implements WithdrawStatusByCardServ
                         YearStatusWithdrawCardNumber req) {
                 try {
                         String cardNumber = req.getCardNumber();
-                        int year = req.getYear();
+                        Long year = (long) req.getYear();
 
                         log.info("📊 Fetching yearly SUCCESS withdraw status for card={}, year={}", cardNumber, year);
 
@@ -125,7 +125,7 @@ public class WithdrawStatusByCardImplService implements WithdrawStatusByCardServ
                         MonthStatusWithdrawCardNumber req) {
                 try {
                         String cardNumber = req.getCardNumber();
-                        int year = req.getYear();
+                        Long year = (long) req.getYear();
                         int month = req.getMonth();
 
                         log.info("📊 Fetching monthly FAILED withdraw status for card={}, year={}, month={}",
@@ -134,12 +134,12 @@ public class WithdrawStatusByCardImplService implements WithdrawStatusByCardServ
                         validateYearMonth(year, month);
                         validateCardNumber(cardNumber);
 
-                        LocalDate currentMonth = LocalDate.of(year, month, 1);
+                        LocalDate currentMonth = LocalDate.of(year.intValue(), month, 1);
                         LocalDate nextMonth = currentMonth.plusMonths(1);
 
                         List<WithdrawMonthStatusFailed> results = withdrawStatusByCardRepository
                                         .findMonthWithdrawStatusFailedByCard(cardNumber, year, month,
-                                                        nextMonth.getYear(), nextMonth.getMonthValue());
+                                                        (long) nextMonth.getYear(), nextMonth.getMonthValue());
 
                         List<WithdrawResponseMonthStatusFailed> response = results.stream()
                                         .map(WithdrawResponseMonthStatusFailed::from)
@@ -174,7 +174,7 @@ public class WithdrawStatusByCardImplService implements WithdrawStatusByCardServ
                         YearStatusWithdrawCardNumber req) {
                 try {
                         String cardNumber = req.getCardNumber();
-                        int year = req.getYear();
+                        Long year = (long) req.getYear();
 
                         log.info("📊 Fetching yearly FAILED withdraw status for card={}, year={}", cardNumber, year);
 
@@ -212,14 +212,14 @@ public class WithdrawStatusByCardImplService implements WithdrawStatusByCardServ
                 }
         }
 
-        private void validateYearMonth(Integer year, Integer month) {
+        private void validateYearMonth(Long year, Integer month) {
                 if (year < 1 || year > 9999)
                         throw new IllegalArgumentException("Invalid year");
                 if (month < 1 || month > 12)
                         throw new IllegalArgumentException("Invalid month");
         }
 
-        private void validateYear(Integer year) {
+        private void validateYear(Long year) {
                 if (year < 1 || year > 9999)
                         throw new IllegalArgumentException("Invalid year");
         }

@@ -1,4 +1,4 @@
-package com.sanedge.entity.merchant;
+package com.sanedge.payment_gateway.models.merchants;
 
 import java.util.UUID;
 
@@ -39,7 +39,7 @@ public class Merchant extends BaseModel {
     private String apiKey;
 
     @Column(name = "user_id", nullable = false)
-    private Integer userId;
+    private Long userId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

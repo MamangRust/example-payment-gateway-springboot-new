@@ -12,7 +12,7 @@ import java.time.LocalDate;
 public class CreateCardRequest {
 
     @Min(value = 1, message = "User ID minimal 1")
-    private Integer userId;
+    private Long userId;
 
     @NotBlank(message = "Card type wajib diisi")
     private String cardType;

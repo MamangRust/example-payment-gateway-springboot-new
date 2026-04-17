@@ -15,10 +15,10 @@ public class MonthStatusWithdraw {
     @Schema(description = "Tahun transaksi withdraw", example = "2025", minimum = "2000", maximum = "2100")
     @Min(value = 2000, message = "Tahun tidak valid (minimal 2000)")
     @Max(value = 2100, message = "Tahun tidak valid (maksimal 2100)")
-    private Integer year;
+    private Long year;
 
     @Schema(description = "Bulan transaksi withdraw (1-12)", example = "9", minimum = "1", maximum = "12")
     @Min(value = 1, message = "Bulan harus antara 1 - 12")
     @Max(value = 12, message = "Bulan harus antara 1 - 12")
-    private Integer month;
+    private int month;
 }

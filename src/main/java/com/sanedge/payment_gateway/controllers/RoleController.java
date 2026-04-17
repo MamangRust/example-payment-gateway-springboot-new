@@ -57,13 +57,13 @@ public class RoleController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
-    public ResponseEntity<ApiResponse<RoleResponse>> findRoleById(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<RoleResponse>> findRoleById(@PathVariable Long id) {
         return ResponseEntity.ok(roleQueryService.findById(id));
     }
 
     @GetMapping("/by-user/{userId}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
-    public ResponseEntity<ApiResponse<List<RoleResponse>>> findRolesByUserId(@PathVariable Integer userId) {
+    public ResponseEntity<ApiResponse<List<RoleResponse>>> findRolesByUserId(@PathVariable Long userId) {
         return ResponseEntity.ok(roleQueryService.findByUserId(userId));
     }
 
@@ -87,19 +87,19 @@ public class RoleController {
 
     @PostMapping("/trash/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<RoleResponseDeleteAt>> trashRole(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<RoleResponseDeleteAt>> trashRole(@PathVariable Long id) {
         return ResponseEntity.ok(roleCommandService.trash(id));
     }
 
     @PostMapping("/restore/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<RoleResponseDeleteAt>> restoreRole(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<RoleResponseDeleteAt>> restoreRole(@PathVariable Long id) {
         return ResponseEntity.ok(roleCommandService.restore(id));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Boolean>> deleteRole(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<Boolean>> deleteRole(@PathVariable Long id) {
         return ResponseEntity.ok(roleCommandService.delete(id));
     }
 

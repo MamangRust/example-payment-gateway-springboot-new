@@ -23,7 +23,7 @@ public class TopupAmountImplService implements TopupAmountService {
     private final TopupAmountRepository topupAmountRepository;
 
     @Override
-    public ApiResponse<List<TopupMonthAmountResponse>> findMonthlyAmounts(Integer year) {
+    public ApiResponse<List<TopupMonthAmountResponse>> findMonthlyAmounts(Long year) {
         log.info("📊 Fetching monthly topup amounts for year={}", year);
 
         validateYear(year);
@@ -54,7 +54,7 @@ public class TopupAmountImplService implements TopupAmountService {
     }
 
     @Override
-    public ApiResponse<List<TopupYearlyAmountResponse>> findYearlyAmounts(Integer year) {
+    public ApiResponse<List<TopupYearlyAmountResponse>> findYearlyAmounts(Long year) {
         log.info("📊 Fetching yearly topup amounts until year={}", year);
 
         validateYear(year);
@@ -84,7 +84,7 @@ public class TopupAmountImplService implements TopupAmountService {
         }
     }
 
-    private void validateYear(Integer year) {
+    private void validateYear(Long year) {
         if (year == null || year < 1 || year > 9999) {
             log.error("❌ Invalid year: {}", year);
             throw new IllegalArgumentException("Invalid year");

@@ -12,7 +12,7 @@ public interface UserQueryService {
 
     ApiResponsePagination<List<UserResponse>> findAll(FindAllUserRequest req);
 
-    ApiResponse<UserResponse> findById(Integer userId);
+    ApiResponse<UserResponse> findById(Long userId);
 
     ApiResponsePagination<List<UserResponseDeleteAt>> findByActive(FindAllUserRequest req);
 

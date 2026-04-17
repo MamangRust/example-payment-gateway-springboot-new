@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TransferYearStatusFailed {
-    private String year;
-    private Integer totalFailed;
+    private String reportYear;
+    private Long totalFailed;
     private Long totalAmount;
 }

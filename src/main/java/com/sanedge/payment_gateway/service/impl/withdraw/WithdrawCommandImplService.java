@@ -79,24 +79,24 @@ public class WithdrawCommandImplService implements WithdrawCommandService {
 
             saldo.setTotalBalance(saldo.getTotalBalance() - req.getWithdrawAmount());
             saldo.setWithdrawAmount(req.getWithdrawAmount());
-            saldo.setWithdrawTime(Timestamp.valueOf(req.getWithdrawTime()));
+            saldo.setWithdrawTime((req.getWithdrawTime() != null ? Timestamp.valueOf(req.getWithdrawTime()) : new java.sql.Timestamp(System.currentTimeMillis())));
             saldoCommandRepository.updateWithdrawByCardNumber(saldo.getCardNumber(), req.getWithdrawAmount());
 
             Withdraw withdraw = new Withdraw();
             withdraw.setCardNumber(req.getCardNumber());
             withdraw.setWithdrawNo(UUID.randomUUID());
             withdraw.setStatus(Status.PENDING);
-            withdraw.setWithdrawTime(Timestamp.valueOf(req.getWithdrawTime()));
+            withdraw.setWithdrawTime((req.getWithdrawTime() != null ? Timestamp.valueOf(req.getWithdrawTime()) : new java.sql.Timestamp(System.currentTimeMillis())));
             withdraw.setWithdrawAmount(req.getWithdrawAmount());
 
             Withdraw created = withdrawCommandRepository.save(withdraw);
 
-            withdrawCommandRepository.updateStatus(created.getWithdrawId(), Status.SUCCESS.toString());
+            Withdraw updated = withdrawCommandRepository.updateStatus(created.getWithdrawId(), Status.SUCCESS.toString());
 
             return ApiResponse.<WithdrawResponse>builder()
                     .status("success")
                     .message("Created withdraw successfully")
-                    .data(WithdrawResponse.from(created))
+                    .data(WithdrawResponse.from(updated))
                     .build();
 
         } catch (Exception e) {
@@ -139,7 +139,7 @@ public class WithdrawCommandImplService implements WithdrawCommandService {
                         .build();
             }
 
-            var withdrawOpt = withdrawQueryRepository.findById(req.getWithdrawId().longValue());
+            var withdrawOpt = withdrawQueryRepository.findById(req.getWithdrawId());
             if (withdrawOpt.isEmpty()) {
                 return ApiResponse.<WithdrawResponse>builder()
                         .status("error")
@@ -168,21 +168,21 @@ public class WithdrawCommandImplService implements WithdrawCommandService {
 
             saldo.setTotalBalance(saldo.getTotalBalance() - req.getWithdrawAmount());
             saldo.setWithdrawAmount(req.getWithdrawAmount());
-            saldo.setWithdrawTime(Timestamp.valueOf(req.getWithdrawTime()));
+            saldo.setWithdrawTime((req.getWithdrawTime() != null ? Timestamp.valueOf(req.getWithdrawTime()) : new java.sql.Timestamp(System.currentTimeMillis())));
             saldoCommandRepository.updateWithdrawByCardNumber(saldo.getCardNumber(), req.getWithdrawAmount());
 
             var withdraw = withdrawOpt.get();
             withdraw.setCardNumber(req.getCardNumber());
             withdraw.setWithdrawAmount(req.getWithdrawAmount());
-            withdraw.setWithdrawTime(Timestamp.valueOf(req.getWithdrawTime()));
+            withdraw.setWithdrawTime((req.getWithdrawTime() != null ? Timestamp.valueOf(req.getWithdrawTime()) : new java.sql.Timestamp(System.currentTimeMillis())));
 
             Withdraw updated = withdrawCommandRepository.save(withdraw);
-            withdrawCommandRepository.updateStatus(updated.getWithdrawId(), Status.SUCCESS.toString());
+            Withdraw refreshed = withdrawCommandRepository.updateStatus(updated.getWithdrawId(), Status.SUCCESS.toString());
 
             return ApiResponse.<WithdrawResponse>builder()
                     .status("success")
                     .message("Updated withdraw successfully")
-                    .data(WithdrawResponse.from(updated))
+                    .data(WithdrawResponse.from(refreshed))
                     .build();
 
         } catch (Exception e) {
@@ -196,9 +196,9 @@ public class WithdrawCommandImplService implements WithdrawCommandService {
     }
 
     @Override
-    public ApiResponse<WithdrawResponseDeleteAt> trashed(Integer withdrawId) {
+    public ApiResponse<WithdrawResponseDeleteAt> trashed(Long withdrawId) {
         try {
-            Withdraw withdraw = withdrawCommandRepository.trashed(withdrawId.longValue());
+            Withdraw withdraw = withdrawCommandRepository.trashed(withdrawId);
             return ApiResponse.<WithdrawResponseDeleteAt>builder()
                     .status("success")
                     .message("Withdraw trashed successfully!")
@@ -215,9 +215,9 @@ public class WithdrawCommandImplService implements WithdrawCommandService {
     }
 
     @Override
-    public ApiResponse<WithdrawResponseDeleteAt> restore(Integer withdrawId) {
+    public ApiResponse<WithdrawResponseDeleteAt> restore(Long withdrawId) {
         try {
-            Withdraw withdraw = withdrawCommandRepository.restore(withdrawId.longValue());
+            Withdraw withdraw = withdrawCommandRepository.restore(withdrawId);
             return ApiResponse.<WithdrawResponseDeleteAt>builder()
                     .status("success")
                     .message("Withdraw restored successfully!")
@@ -234,9 +234,9 @@ public class WithdrawCommandImplService implements WithdrawCommandService {
     }
 
     @Override
-    public ApiResponse<Boolean> deletePermanent(Integer withdrawId) {
+    public ApiResponse<Boolean> deletePermanent(Long withdrawId) {
         try {
-            withdrawCommandRepository.deletePermanent(withdrawId.longValue());
+            withdrawCommandRepository.deletePermanent(withdrawId);
             return ApiResponse.<Boolean>builder()
                     .status("success")
                     .message("Withdraw permanently deleted!")

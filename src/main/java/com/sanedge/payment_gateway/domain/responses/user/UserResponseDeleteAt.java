@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserResponseDeleteAt {
-    private Integer id;
+    private Long id;
     private String firstname;
     private String lastname;
     private String email;
@@ -22,7 +22,7 @@ public class UserResponseDeleteAt {
 
     public static UserResponseDeleteAt from(User user) {
         return UserResponseDeleteAt.builder()
-                .id(user.getUserId().intValue())
+                .id(user.getUserId())
                 .firstname(user.getFirstname())
                 .lastname(user.getLastname())
                 .email(user.getEmail())

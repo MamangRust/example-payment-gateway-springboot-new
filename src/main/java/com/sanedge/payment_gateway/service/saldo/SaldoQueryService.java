@@ -18,5 +18,5 @@ public interface SaldoQueryService {
 
     ApiResponse<SaldoResponse> findByCard(String cardNumber);
 
-    ApiResponse<SaldoResponse> findById(Integer id);
+    ApiResponse<SaldoResponse> findById(Long id);
 }

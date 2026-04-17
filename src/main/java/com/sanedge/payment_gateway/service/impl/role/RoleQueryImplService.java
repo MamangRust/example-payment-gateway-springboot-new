@@ -143,7 +143,7 @@ public class RoleQueryImplService implements RoleQueryService {
         }
 
         @Override
-        public ApiResponse<RoleResponse> findById(Integer id) {
+        public ApiResponse<RoleResponse> findById(Long id) {
                 try {
                         log.info("🔍 Finding role by id={}", id);
                         Role role = roleQueryRepository.findById((long) id)
@@ -169,10 +169,10 @@ public class RoleQueryImplService implements RoleQueryService {
         }
 
         @Override
-        public ApiResponse<List<RoleResponse>> findByUserId(Integer userId) {
+        public ApiResponse<List<RoleResponse>> findByUserId(Long userId) {
                 try {
                         log.info("🔍 Finding roles by user_id={}", userId);
-                        List<Role> roles = roleQueryRepository.findUserRoles(userId.longValue());
+                        List<Role> roles = roleQueryRepository.findUserRoles(userId);
 
                         List<RoleResponse> responses = roles.stream()
                                         .map(RoleResponse::from)

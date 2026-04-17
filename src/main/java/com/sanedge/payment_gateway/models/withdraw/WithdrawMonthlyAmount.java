@@ -8,6 +8,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class WithdrawMonthlyAmount {
-    private String month;
+    private String monthName;
     private Long totalAmount;
 }

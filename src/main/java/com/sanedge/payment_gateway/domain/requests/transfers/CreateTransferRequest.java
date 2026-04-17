@@ -13,5 +13,5 @@ public class CreateTransferRequest {
     private String transferTo;
 
     @Min(value = 50000, message = "Minimal transfer 50000")
-    private Integer transferAmount;
+    private Long transferAmount;
 }

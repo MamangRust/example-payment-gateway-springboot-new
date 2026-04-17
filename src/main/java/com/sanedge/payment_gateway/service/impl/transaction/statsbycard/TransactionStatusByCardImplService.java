@@ -33,7 +33,7 @@ public class TransactionStatusByCardImplService implements TransactionStatusByCa
         public ApiResponse<List<TransactionResponseMonthStatusSuccess>> findMonthStatusSuccess(
                         MonthStatusTransactionCardNumber req) {
                 String cardNumber = req.getCardNumber();
-                int year = req.getYear();
+                Long year = (long) req.getYear();
                 int month = req.getMonth();
 
                 log.info("📊 Fetching monthly SUCCESS transactions for cardNumber={}, year={}, month={}", cardNumber,
@@ -49,12 +49,12 @@ public class TransactionStatusByCardImplService implements TransactionStatusByCa
                 }
 
                 try {
-                        LocalDate currentMonth = LocalDate.of(year, month, 1);
+                        LocalDate currentMonth = LocalDate.of(year.intValue(), month, 1);
                         LocalDate nextMonth = currentMonth.plusMonths(1);
 
                         List<TransactionMonthStatusSuccess> results = transactionStatusByCardRepository
                                         .findMonthTransactionStatusSuccessByCard(cardNumber, year, month,
-                                                        nextMonth.getYear(), nextMonth.getMonthValue());
+                                                        (long) nextMonth.getYear(), nextMonth.getMonthValue());
 
                         List<TransactionResponseMonthStatusSuccess> response = results.stream()
                                         .map(TransactionResponseMonthStatusSuccess::from)
@@ -83,7 +83,7 @@ public class TransactionStatusByCardImplService implements TransactionStatusByCa
         public ApiResponse<List<TransactionResponseYearStatusSuccess>> findYearlyStatusSuccess(
                         YearStatusTransactionCardNumber req) {
                 String cardNumber = req.getCardNumber();
-                int year = req.getYear();
+                Long year = (long) req.getYear();
 
                 log.info("📊 Fetching yearly SUCCESS transactions for cardNumber={}, year={}", cardNumber, year);
 
@@ -127,7 +127,7 @@ public class TransactionStatusByCardImplService implements TransactionStatusByCa
         public ApiResponse<List<TransactionResponseMonthStatusFailed>> findMonthStatusFailed(
                         MonthStatusTransactionCardNumber req) {
                 String cardNumber = req.getCardNumber();
-                int year = req.getYear();
+                Long year = (long) req.getYear();
                 int month = req.getMonth();
 
                 log.info("📊 Fetching monthly FAILED transactions for cardNumber={}, year={}, month={}", cardNumber,
@@ -143,12 +143,12 @@ public class TransactionStatusByCardImplService implements TransactionStatusByCa
                 }
 
                 try {
-                        LocalDate currentMonth = LocalDate.of(year, month, 1);
+                        LocalDate currentMonth = LocalDate.of(year.intValue(), month, 1);
                         LocalDate nextMonth = currentMonth.plusMonths(1);
 
                         List<TransactionMonthStatusFailed> results = transactionStatusByCardRepository
                                         .findMonthTransactionStatusFailedByCard(cardNumber, year, month,
-                                                        nextMonth.getYear(), nextMonth.getMonthValue());
+                                                        (long) nextMonth.getYear(), nextMonth.getMonthValue());
 
                         List<TransactionResponseMonthStatusFailed> response = results.stream()
                                         .map(TransactionResponseMonthStatusFailed::from)
@@ -177,7 +177,7 @@ public class TransactionStatusByCardImplService implements TransactionStatusByCa
         public ApiResponse<List<TransactionResponseYearStatusFailed>> findYearlyStatusFailed(
                         YearStatusTransactionCardNumber req) {
                 String cardNumber = req.getCardNumber();
-                int year = req.getYear();
+                Long year = (long) req.getYear();
 
                 log.info("📊 Fetching yearly FAILED transactions for cardNumber={}, year={}", cardNumber, year);
 
@@ -217,11 +217,11 @@ public class TransactionStatusByCardImplService implements TransactionStatusByCa
                 }
         }
 
-        private boolean isValidYearMonth(Integer year, Integer month) {
+        private boolean isValidYearMonth(Long year, Integer month) {
                 return year != null && year >= 1 && year <= 9999 && month != null && month >= 1 && month <= 12;
         }
 
-        private boolean isValidYear(Integer year) {
+        private boolean isValidYear(Long year) {
                 return year != null && year >= 1 && year <= 9999;
         }
 

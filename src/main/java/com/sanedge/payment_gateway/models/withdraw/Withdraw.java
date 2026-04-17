@@ -1,4 +1,4 @@
-package com.sanedge.entity.withdraw;
+package com.sanedge.payment_gateway.models.withdraw;
 
 import java.sql.Timestamp;
 import java.util.UUID;
@@ -38,7 +38,7 @@ public class Withdraw extends BaseModel {
     private String cardNumber;
 
     @Column(name = "withdraw_amount", nullable = false)
-    private Integer withdrawAmount;
+    private Long withdrawAmount;
 
     @Column(name = "withdraw_time", nullable = false)
     private Timestamp withdrawTime;

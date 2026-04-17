@@ -12,14 +12,14 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TransactionYearMethodResponse {
-    private String year;
+    private String reportYear;
     private String paymentMethod;
-    private Integer totalTransactions;
+    private Long totalTransactions;
     private Long totalAmount;
 
     public static TransactionYearMethodResponse from(TransactionYearMethod dto) {
         return TransactionYearMethodResponse.builder()
-                .year(dto.getYear())
+                .reportYear(dto.getReportYear())
                 .paymentMethod(dto.getPaymentMethod())
                 .totalTransactions(dto.getTotalTransactions())
                 .totalAmount(dto.getTotalAmount())

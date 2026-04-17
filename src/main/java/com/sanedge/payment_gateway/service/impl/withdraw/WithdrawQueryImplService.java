@@ -102,9 +102,9 @@ public class WithdrawQueryImplService implements WithdrawQueryService {
         }
 
         @Override
-        public ApiResponse<WithdrawResponse> findById(Integer withdrawId) {
+        public ApiResponse<WithdrawResponse> findById(Long withdrawId) {
                 try {
-                        Optional<Withdraw> withdrawOpt = withdrawQueryRepository.findById(withdrawId.longValue());
+                        Optional<Withdraw> withdrawOpt = withdrawQueryRepository.findById(withdrawId);
                         if (withdrawOpt.isEmpty()) {
                                 return ApiResponse.<WithdrawResponse>builder()
                                                 .status("error")

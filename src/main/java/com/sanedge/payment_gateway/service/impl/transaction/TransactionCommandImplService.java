@@ -67,7 +67,7 @@ public class TransactionCommandImplService implements TransactionCommandService 
                 throw new ResourceNotFoundException("Insufficient balance");
             }
 
-            Integer updatedSaldo = saldo.getTotalBalance() - req.getAmount();
+            Long updatedSaldo = saldo.getTotalBalance() - req.getAmount();
             saldoCommandRepository.updateBalanceByCardNumber(card.getCardNumber(), updatedSaldo);
 
             Transaction transactionEntity = new Transaction();
@@ -95,13 +95,13 @@ public class TransactionCommandImplService implements TransactionCommandService 
             transactionCommandRepository.updateTransactionStatus(transaction.getTransactionId(),
                     Status.SUCCESS.toString());
 
-            Card merchantCard = cardQueryRepository.findCardByUserId(merchant.getUserId().longValue())
+            Card merchantCard = cardQueryRepository.findCardByUserId(merchant.getUserId())
                     .orElseThrow(() -> new ResourceNotFoundException("Merchant card not found"));
 
             Saldo merchantSaldo = saldoQueryRepository.findByCardNumber(merchantCard.getCardNumber())
                     .orElseThrow(() -> new ResourceNotFoundException("Merchant saldo not found"));
 
-            Integer updatedMerchantSaldo = merchantSaldo.getTotalBalance() + req.getAmount();
+            Long updatedMerchantSaldo = merchantSaldo.getTotalBalance() + req.getAmount();
             saldoCommandRepository.updateBalanceByCardNumber(merchantCard.getCardNumber(), updatedMerchantSaldo);
 
             TransactionResponse response = TransactionResponse.from(transaction);
@@ -131,7 +131,7 @@ public class TransactionCommandImplService implements TransactionCommandService 
 
         validateRequest(req);
 
-        Long transactionId = Optional.ofNullable(req.getTransactionId().longValue())
+        Long transactionId = Optional.ofNullable(req.getTransactionId())
                 .orElseThrow(() -> new ResourceNotFoundException("transaction_id is required"));
 
         try {
@@ -141,7 +141,7 @@ public class TransactionCommandImplService implements TransactionCommandService 
             Merchant merchant = merchantQueryRepository.findByApiKey(apiKey)
                     .orElseThrow(() -> new ResourceNotFoundException("Merchant not found"));
 
-            if (!transaction.getMerchantId().equals(merchant.getMerchantId().intValue())) {
+            if (!transaction.getMerchantId().equals(merchant.getMerchantId())) {
                 log.error("🚫 Unauthorized access to transaction {}", transactionId);
                 transactionCommandRepository.updateTransactionStatus(transactionId, Status.FAILED.toString());
                 throw new ResourceNotFoundException("unauthorized access");
@@ -153,7 +153,7 @@ public class TransactionCommandImplService implements TransactionCommandService 
             Saldo saldo = saldoQueryRepository.findByCardNumber(card.getCardNumber())
                     .orElseThrow(() -> new ResourceNotFoundException("Saldo not found"));
 
-            Integer restoredBalance = saldo.getTotalBalance() + transaction.getAmount();
+            Long restoredBalance = saldo.getTotalBalance() + transaction.getAmount();
             saldoCommandRepository.updateBalanceByCardNumber(card.getCardNumber(), restoredBalance);
 
             if (restoredBalance < req.getAmount()) {
@@ -163,12 +163,12 @@ public class TransactionCommandImplService implements TransactionCommandService 
                 throw new ResourceNotFoundException("Insufficient balance");
             }
 
-            Integer updatedBalance = restoredBalance - req.getAmount();
+            Long updatedBalance = restoredBalance - req.getAmount();
             saldoCommandRepository.updateBalanceByCardNumber(card.getCardNumber(), updatedBalance);
 
             transaction.setAmount(req.getAmount());
             transaction.setPaymentMethod(req.getPaymentMethod());
-            transaction.setTransactionTime(Timestamp.valueOf(req.getTransactionTime()));
+            transaction.setTransactionTime((req.getTransactionTime() != null ? Timestamp.valueOf(req.getTransactionTime()) : new java.sql.Timestamp(System.currentTimeMillis())));
 
             Transaction updated = transactionCommandRepository.save(transaction);
 
@@ -195,11 +195,11 @@ public class TransactionCommandImplService implements TransactionCommandService 
     }
 
     @Override
-    public ApiResponse<TransactionResponseDeleteAt> trashed(Integer transactionId) {
+    public ApiResponse<TransactionResponseDeleteAt> trashed(Long transactionId) {
         log.info("🗑️ Trashing transaction id={}", transactionId);
 
         try {
-            Transaction transaction = transactionCommandRepository.trashed(transactionId.longValue());
+            Transaction transaction = transactionCommandRepository.trashed(transactionId);
             return ApiResponse.<TransactionResponseDeleteAt>builder()
                     .status("success")
                     .message("🗑️ Transaction trashed successfully!")
@@ -216,11 +216,11 @@ public class TransactionCommandImplService implements TransactionCommandService 
     }
 
     @Override
-    public ApiResponse<TransactionResponseDeleteAt> restore(Integer transactionId) {
+    public ApiResponse<TransactionResponseDeleteAt> restore(Long transactionId) {
         log.info("♻️ Restoring transaction id={}", transactionId);
 
         try {
-            Transaction transaction = transactionCommandRepository.restore(transactionId.longValue());
+            Transaction transaction = transactionCommandRepository.restore(transactionId);
             return ApiResponse.<TransactionResponseDeleteAt>builder()
                     .status("success")
                     .message("♻️ Transaction restored successfully!")
@@ -237,11 +237,11 @@ public class TransactionCommandImplService implements TransactionCommandService 
     }
 
     @Override
-    public ApiResponse<Boolean> deletePermanent(Integer transactionId) {
+    public ApiResponse<Boolean> deletePermanent(Long transactionId) {
         log.info("🧨 Permanently deleting transaction id={}", transactionId);
 
         try {
-            transactionCommandRepository.deletePermanent(transactionId.longValue());
+            transactionCommandRepository.deletePermanent(transactionId);
             return ApiResponse.<Boolean>builder()
                     .status("success")
                     .message("🧨 Transaction permanently deleted!")

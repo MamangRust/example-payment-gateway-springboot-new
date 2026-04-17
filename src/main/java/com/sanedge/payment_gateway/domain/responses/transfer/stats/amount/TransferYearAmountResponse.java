@@ -12,12 +12,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TransferYearAmountResponse {
-    private String year;
+    private String reportYear;
     private Long totalAmount;
 
     public static TransferYearAmountResponse from(TransferYearAmount dto) {
         return TransferYearAmountResponse.builder()
-                .year(dto.getYear())
+                .reportYear(dto.getReportYear())
                 .totalAmount(dto.getTotalAmount())
                 .build();
     }

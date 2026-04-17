@@ -22,7 +22,7 @@ public class TransferAmountImplService implements TransferAmountService {
     private final TransferAmountRepository transferAmountRepository;
 
     @Override
-    public ApiResponse<List<TransferMonthAmountResponse>> findMonthlyAmounts(Integer year) {
+    public ApiResponse<List<TransferMonthAmountResponse>> findMonthlyAmounts(Long year) {
         log.info("📊 Fetching monthly transfer amounts for year={}", year);
 
         validateYear(year);
@@ -54,7 +54,7 @@ public class TransferAmountImplService implements TransferAmountService {
     }
 
     @Override
-    public ApiResponse<List<TransferYearAmountResponse>> findYearlyAmounts(Integer year) {
+    public ApiResponse<List<TransferYearAmountResponse>> findYearlyAmounts(Long year) {
         log.info("📊 Fetching yearly transfer amounts until year={}", year);
 
         validateYear(year);
@@ -85,7 +85,7 @@ public class TransferAmountImplService implements TransferAmountService {
         }
     }
 
-    private void validateYear(Integer year) {
+    private void validateYear(Long year) {
         if (year == null || year < 1 || year > 9999) {
             log.error("❌ Invalid year: {}", year);
             throw new IllegalArgumentException("Invalid year");

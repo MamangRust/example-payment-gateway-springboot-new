@@ -26,7 +26,7 @@ public class WithdrawAmountByCardImplService implements WithdrawAmountByCardServ
         public ApiResponse<List<WithdrawMonthlyAmountResponse>> findMonthlyByCardNumber(YearMonthCardNumber req) {
                 try {
                         String cardNumber = req.getCardNumber();
-                        int year = req.getYear();
+                        Long year = (long) req.getYear();
 
                         log.info("📊 Fetching monthly withdraw amounts for card={} in year={}", cardNumber, year);
 
@@ -68,7 +68,7 @@ public class WithdrawAmountByCardImplService implements WithdrawAmountByCardServ
         public ApiResponse<List<WithdrawYearlyAmountResponse>> findYearlyByCardNumber(YearMonthCardNumber req) {
                 try {
                         String cardNumber = req.getCardNumber();
-                        int year = req.getYear();
+                        Long year = (long) req.getYear();
 
                         log.info("📊 Fetching yearly withdraw amounts for card={} until year={}", cardNumber, year);
 
@@ -106,7 +106,7 @@ public class WithdrawAmountByCardImplService implements WithdrawAmountByCardServ
                 }
         }
 
-        private void validateYear(Integer year) {
+        private void validateYear(Long year) {
                 if (year == null || year < 1 || year > 9999) {
                         throw new IllegalArgumentException("Invalid year");
                 }

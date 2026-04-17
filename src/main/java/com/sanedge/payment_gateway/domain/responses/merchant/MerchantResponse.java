@@ -12,9 +12,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MerchantResponse {
-    private Integer id;
+    private Long id;
     private String name;
-    private Integer userId;
+    private Long userId;
     private String apiKey;
     private String status;
     private String createdAt;
@@ -22,9 +22,9 @@ public class MerchantResponse {
 
     public static MerchantResponse from(Merchant merchant) {
         return MerchantResponse.builder()
-                .id(merchant.getMerchantId().intValue())
+                .id(merchant.getMerchantId())
                 .name(merchant.getName())
-                .userId(merchant.getUserId().intValue())
+                .userId(merchant.getUserId())
                 .apiKey(merchant.getApiKey())
                 .status(merchant.getStatus() != null ? merchant.getStatus().name() : null)
                 .createdAt(merchant.getCreatedAt() != null ? merchant.getCreatedAt().toString() : null)

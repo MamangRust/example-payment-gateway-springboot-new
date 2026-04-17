@@ -7,7 +7,7 @@ import com.sanedge.payment_gateway.domain.responses.transaction.stats.method.Tra
 import com.sanedge.payment_gateway.domain.responses.transaction.stats.method.TransactionYearMethodResponse;
 
 public interface TransactionMethodService {
-    ApiResponse<List<TransactionMonthMethodResponse>> findMonthlyMethod(Integer year);
+    ApiResponse<List<TransactionMonthMethodResponse>> findMonthlyMethod(Long year);
 
-    ApiResponse<List<TransactionYearMethodResponse>> findYearlyMethod(Integer year);
+    ApiResponse<List<TransactionYearMethodResponse>> findYearlyMethod(Long year);
 }

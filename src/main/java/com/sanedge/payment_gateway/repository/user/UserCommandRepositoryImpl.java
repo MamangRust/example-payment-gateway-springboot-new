@@ -17,37 +17,50 @@ public class UserCommandRepositoryImpl implements UserCommandRepositoryCustom {
     @Override
     @Transactional
     public User trashed(Long userId) {
-        return (User) em.createNativeQuery(
-                "UPDATE users SET deleted_at = CURRENT_TIMESTAMP " +
-                        "WHERE id = :userId AND deleted_at IS NULL " +
-                        "RETURNING *",
-                User.class)
-                .setParameter("userId", userId)
-                .getSingleResult();
+        User user = em.find(User.class, userId);
+        if (user != null) {
+            em.createNativeQuery(
+                    "UPDATE users SET deleted_at = CURRENT_TIMESTAMP " +
+                            "WHERE user_id = :userId AND deleted_at IS NULL")
+                    .setParameter("userId", userId)
+                    .executeUpdate();
+            em.refresh(user);
+        }
+        return user;
     }
 
     @Override
     @Transactional
     public User restore(Long userId) {
-        return (User) em.createNativeQuery(
-                "UPDATE users SET deleted_at = NULL " +
-                        "WHERE id = :userId AND deleted_at IS NOT NULL " +
-                        "RETURNING *",
-                User.class)
-                .setParameter("userId", userId)
-                .getSingleResult();
+        User user = em.find(User.class, userId);
+        if (user != null) {
+            em.createNativeQuery(
+                    "UPDATE users SET deleted_at = NULL " +
+                            "WHERE user_id = :userId AND deleted_at IS NOT NULL")
+                    .setParameter("userId", userId)
+                    .executeUpdate();
+            em.refresh(user);
+        }
+        return user;
     }
 
     @Override
     @Transactional
     public User deletePermanent(Long userId) {
-        return (User) em.createNativeQuery(
-                "DELETE FROM users " +
-                        "WHERE id = :userId AND deleted_at IS NOT NULL " +
-                        "RETURNING *",
-                User.class)
-                .setParameter("userId", userId)
-                .getSingleResult();
+        User user = em.find(User.class, userId);
+        if (user != null) {
+            em.createNativeQuery(
+                    "DELETE FROM user_roles WHERE user_id = :userId")
+                    .setParameter("userId", userId)
+                    .executeUpdate();
+
+            em.createNativeQuery(
+                    "DELETE FROM users WHERE user_id = :userId")
+                    .setParameter("userId", userId)
+                    .executeUpdate();
+            em.detach(user);
+        }
+        return user;
     }
 
     @Override
@@ -62,6 +75,11 @@ public class UserCommandRepositoryImpl implements UserCommandRepositoryCustom {
     @Override
     @Transactional
     public boolean deleteAllDeleted() {
+        // Handle child relations first
+        em.createNativeQuery(
+                "DELETE FROM user_roles WHERE user_id IN (SELECT user_id FROM users WHERE deleted_at IS NOT NULL)")
+                .executeUpdate();
+
         int deleted = em.createNativeQuery(
                 "DELETE FROM users WHERE deleted_at IS NOT NULL")
                 .executeUpdate();

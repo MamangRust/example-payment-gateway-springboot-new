@@ -12,8 +12,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CardResponse {
-    private int id;
-    private int userId;
+    private Long id;
+    private Long userId;
     private String cardNumber;
     private String cardType;
     private String expireDate;
@@ -24,8 +24,8 @@ public class CardResponse {
 
     public static CardResponse from(Card card) {
         return CardResponse.builder()
-                .id(card.getCardId().intValue())
-                .userId(card.getUserId().intValue())
+                .id(card.getCardId())
+                .userId(card.getUserId())
                 .cardNumber(card.getCardNumber())
                 .cardType(card.getCardType())
                 .expireDate(card.getExpireDate().toString())

@@ -12,11 +12,11 @@ public interface TopupCommandService {
 
     ApiResponse<TopupResponse> update(UpdateTopupRequest req);
 
-    ApiResponse<TopupResponseDeleteAt> trashed(Integer topupId);
+    ApiResponse<TopupResponseDeleteAt> trashed(Long topupId);
 
-    ApiResponse<TopupResponseDeleteAt> restore(Integer topupId);
+    ApiResponse<TopupResponseDeleteAt> restore(Long topupId);
 
-    ApiResponse<Boolean> deletePermanent(Integer topupId);
+    ApiResponse<Boolean> deletePermanent(Long topupId);
 
     ApiResponse<Boolean> restoreAll();
 

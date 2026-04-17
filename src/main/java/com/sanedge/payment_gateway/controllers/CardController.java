@@ -86,15 +86,15 @@ public class CardController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<CardResponse>> findCard(@PathVariable Long id) {
-        return ResponseEntity.ok(cardQueryService.findById(id.intValue()));
+        return ResponseEntity.ok(cardQueryService.findById(id));
     }
 
     @GetMapping("/by-user/{user_id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<CardResponse>> findCardByUser(@PathVariable Long user_id) {
-        return ResponseEntity.ok(cardQueryService.findByUserId(user_id.intValue()));
+        return ResponseEntity.ok(cardQueryService.findByUserId(user_id));
     }
 
     @GetMapping("/by-number/{card_number}")
@@ -121,20 +121,20 @@ public class CardController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<CardResponseDeleteAt>> trashCard(
             @PathVariable Long id) {
-        return ResponseEntity.ok(cardCommandService.trashCard(id.intValue()));
+        return ResponseEntity.ok(cardCommandService.trashCard(id)); // CardCommandService might still take int
     }
 
     @PostMapping("/restore/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<CardResponseDeleteAt>> restoreCard(
             @PathVariable Long id) {
-        return ResponseEntity.ok(cardCommandService.restoreCard(id.intValue()));
+        return ResponseEntity.ok(cardCommandService.restoreCard(id));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<Boolean>> deleteCard(@PathVariable Long id) {
-        return ResponseEntity.ok(cardCommandService.deleteCard(id.intValue()));
+        return ResponseEntity.ok(cardCommandService.deleteCard(id));
     }
 
     @PostMapping("/restore-all")
@@ -146,97 +146,97 @@ public class CardController {
     @PostMapping("/delete-all")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<Boolean>> deleteAllCards() {
-        return ResponseEntity.ok(cardCommandService.restoreAll());
+        return ResponseEntity.ok(cardCommandService.deleteAll());
     }
 
     @GetMapping("/stats/balance/monthly")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<CardResponseMonthBalance>>> findMonthlyBalance(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(cardBalanceService.findMonthBalance(year));
     }
 
     @GetMapping("/stats/balance/yearly")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<CardResponseYearBalance>>> findYearlyBalance(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(cardBalanceService.findYearBalance(year));
     }
 
     @GetMapping("/stats/topup/monthly")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<CardResponseMonthAmount>>> findMonthlyTopupAmount(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(cardTopupAmountService.findMonthAmount(year));
     }
 
     @GetMapping("/stats/topup/yearly")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<CardResponseYearAmount>>> findYearlyTopupAmount(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(cardTopupAmountService.findYearAmount(year));
     }
 
     @GetMapping("/stats/transaction/monthly")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<CardResponseMonthAmount>>> findMonthlyTransactionAmount(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(cardTransactionAmountService.findMonthAmount(year));
     }
 
     @GetMapping("/stats/transaction/yearly")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<CardResponseYearAmount>>> findYearlyTransactionAmount(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(cardTransactionAmountService.findYearAmount(year));
     }
 
     @GetMapping("/stats/transfer/monthly/sender")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<CardResponseMonthAmount>>> findMonthlyTransferAmountSender(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(cardTransferAmountService.findMonthAmountSender(year));
     }
 
     @GetMapping("/stats/transfer/monthly/receiver")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<CardResponseMonthAmount>>> findMonthlyTransferAmountReceiver(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(cardTransferAmountService.findMonthAmountReceiver(year));
     }
 
     @GetMapping("/stats/transfer/yearly/sender")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<CardResponseYearAmount>>> findYearlyTransferAmountSender(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(cardTransferAmountService.findYearAmountSender(year));
     }
 
     @GetMapping("/stats/transfer/yearly/receiver")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<CardResponseYearAmount>>> findYearlyTransferAmountReceiver(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(cardTransferAmountService.findYearAmountReceiver(year));
     }
 
     @GetMapping("/stats/withdraw/monthly")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<CardResponseMonthAmount>>> findMonthlyWithdrawAmount(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(cardWithdrawAmountService.findMonthAmount(year));
     }
 
     @GetMapping("/stats/withdraw/yearly")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ApiResponse<List<CardResponseYearAmount>>> findYearlyWithdrawAmount(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(cardWithdrawAmountService.findYearAmount(year));
     }
 
     @GetMapping("/stats/balance/monthly/by-card")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<ApiResponse<List<CardResponseMonthBalance>>> getMonthlyBalanceByCard(
-            @RequestParam Integer year,
+            @RequestParam Long year,
             @RequestParam String cardNumber) {
         MonthYearCardNumberCard req = new MonthYearCardNumberCard(cardNumber, year);
         return ResponseEntity.ok(cardBalanceByCardService.findMonthBalanceByCard(req));
@@ -245,7 +245,7 @@ public class CardController {
     @GetMapping("/stats/balance/yearly/by-card")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<ApiResponse<List<CardResponseYearBalance>>> getYearlyBalanceByCard(
-            @RequestParam Integer year,
+            @RequestParam Long year,
             @RequestParam String cardNumber) {
         MonthYearCardNumberCard req = new MonthYearCardNumberCard(cardNumber, year);
         return ResponseEntity.ok(cardBalanceByCardService.findYearBalanceByCard(req));
@@ -254,7 +254,7 @@ public class CardController {
     @GetMapping("/stats/topup/monthly/by-card")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<ApiResponse<List<CardResponseMonthAmount>>> getMonthlyTopupAmountByCard(
-            @RequestParam Integer year,
+            @RequestParam Long year,
             @RequestParam String cardNumber) {
         MonthYearCardNumberCard req = new MonthYearCardNumberCard(cardNumber, year);
         return ResponseEntity.ok(cardTopupAmountByCardService.findMonthAmountByCard(req));
@@ -263,7 +263,7 @@ public class CardController {
     @GetMapping("/stats/topup/yearly/by-card")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<ApiResponse<List<CardResponseYearAmount>>> getYearlyTopupAmountByCard(
-            @RequestParam Integer year,
+            @RequestParam Long year,
             @RequestParam String cardNumber) {
         MonthYearCardNumberCard req = new MonthYearCardNumberCard(cardNumber, year);
         return ResponseEntity.ok(cardTopupAmountByCardService.findYearAmountByCard(req));
@@ -272,7 +272,7 @@ public class CardController {
     @GetMapping("/stats/transaction/monthly/by-card")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<ApiResponse<List<CardResponseMonthAmount>>> getMonthlyTransactionAmountByCard(
-            @RequestParam Integer year,
+            @RequestParam Long year,
             @RequestParam String cardNumber) {
         MonthYearCardNumberCard req = new MonthYearCardNumberCard(cardNumber, year);
         return ResponseEntity.ok(cardTransactionAmountByCardService.findMonthAmountByCard(req));
@@ -281,7 +281,7 @@ public class CardController {
     @GetMapping("/stats/transaction/yearly/by-card")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<ApiResponse<List<CardResponseYearAmount>>> getYearlyTransactionAmountByCard(
-            @RequestParam Integer year,
+            @RequestParam Long year,
             @RequestParam String cardNumber) {
         MonthYearCardNumberCard req = new MonthYearCardNumberCard(cardNumber, year);
         return ResponseEntity.ok(cardTransactionAmountByCardService.findYearAmountByCard(req));
@@ -290,7 +290,7 @@ public class CardController {
     @GetMapping("/stats/transfer/monthly/by-card/sender")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<ApiResponse<List<CardResponseMonthAmount>>> getMonthlyTransferAmountByCardSender(
-            @RequestParam Integer year,
+            @RequestParam Long year,
             @RequestParam(required = false) Integer month,
             @RequestParam String cardNumber) {
         MonthYearCardNumberCard req = new MonthYearCardNumberCard(cardNumber, year);
@@ -300,7 +300,7 @@ public class CardController {
     @GetMapping("/stats/transfer/monthly/by-card/receiver")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<ApiResponse<List<CardResponseMonthAmount>>> getMonthlyTransferAmountByCardReceiver(
-            @RequestParam Integer year,
+            @RequestParam Long year,
             @RequestParam(required = false) Integer month,
             @RequestParam String cardNumber) {
         MonthYearCardNumberCard req = new MonthYearCardNumberCard(cardNumber, year);
@@ -310,7 +310,7 @@ public class CardController {
     @GetMapping("/stats/transfer/yearly/by-card/sender")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<ApiResponse<List<CardResponseYearAmount>>> getYearlyTransferAmountByCardSender(
-            @RequestParam Integer year,
+            @RequestParam Long year,
             @RequestParam String cardNumber) {
         MonthYearCardNumberCard req = new MonthYearCardNumberCard(cardNumber, year);
         return ResponseEntity.ok(cardTransferAmountByCardService.findYearAmountSender(req));
@@ -319,7 +319,7 @@ public class CardController {
     @GetMapping("/stats/transfer/yearly/by-card/receiver")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<ApiResponse<List<CardResponseYearAmount>>> getYearlyTransferAmountByCardReceiver(
-            @RequestParam Integer year,
+            @RequestParam Long year,
             @RequestParam String cardNumber) {
         MonthYearCardNumberCard req = new MonthYearCardNumberCard(cardNumber, year);
         return ResponseEntity.ok(cardTransferAmountByCardService.findYearAmountReceiver(req));
@@ -328,7 +328,7 @@ public class CardController {
     @GetMapping("/stats/withdraw/monthly/by-card")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<ApiResponse<List<CardResponseMonthAmount>>> getMonthlyWithdrawAmountByCard(
-            @RequestParam Integer year,
+            @RequestParam Long year,
             @RequestParam String cardNumber) {
         MonthYearCardNumberCard req = new MonthYearCardNumberCard(cardNumber, year);
         return ResponseEntity.ok(cardWithdrawAmountByCardService.findMonthAmountByCard(req));
@@ -337,7 +337,7 @@ public class CardController {
     @GetMapping("/stats/withdraw/yearly/by-card")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<ApiResponse<List<CardResponseYearAmount>>> getYearlyWithdrawAmountByCard(
-            @RequestParam Integer year,
+            @RequestParam Long year,
             @RequestParam String cardNumber) {
         MonthYearCardNumberCard req = new MonthYearCardNumberCard(cardNumber, year);
         return ResponseEntity.ok(cardWithdrawAmountByCardService.findYearAmountByCard(req));

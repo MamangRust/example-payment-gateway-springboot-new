@@ -23,7 +23,7 @@ public class TopupMethodImplService implements TopupMethodService {
     private final TopupMethodRepository topupMethodRepository;
 
     @Override
-    public ApiResponse<List<TopupMonthMethodResponse>> findMonthlyMethods(Integer year) {
+    public ApiResponse<List<TopupMonthMethodResponse>> findMonthlyMethods(Long year) {
         log.info("📊 Fetching monthly topup methods stats for year={}", year);
 
         validateYear(year);
@@ -53,7 +53,7 @@ public class TopupMethodImplService implements TopupMethodService {
     }
 
     @Override
-    public ApiResponse<List<TopupYearlyMethodResponse>> findYearlyMethods(Integer year) {
+    public ApiResponse<List<TopupYearlyMethodResponse>> findYearlyMethods(Long year) {
         log.info("📊 Fetching yearly topup methods stats until year={}", year);
 
         validateYear(year);
@@ -82,7 +82,7 @@ public class TopupMethodImplService implements TopupMethodService {
         }
     }
 
-    private void validateYear(Integer year) {
+    private void validateYear(Long year) {
         if (year == null || year < 1 || year > 9999) {
             log.error("❌ Invalid year: {}", year);
             throw new IllegalArgumentException("Invalid year");

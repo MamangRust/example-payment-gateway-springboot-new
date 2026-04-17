@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class RoleResponse {
-    private Integer id;
+    private Long id;
     private String name;
     private String createdAt;
     private String updatedAt;
@@ -20,7 +20,7 @@ public class RoleResponse {
     public static RoleResponse from(Role role) {
 
         return RoleResponse.builder()
-                .id(role.getRoleId().intValue())
+                .id(role.getRoleId())
                 .name(role.getRoleName())
                 .createdAt(role.getCreatedAt() != null ? role.getCreatedAt().toString() : null)
                 .updatedAt(role.getUpdatedAt() != null ? role.getUpdatedAt().toString() : null)

@@ -15,13 +15,13 @@ public class CreateTransactionRequest {
     private String cardNumber;
 
     @Min(value = 50000, message = "Minimal transaksi 50.000")
-    private Integer amount;
+    private Long amount;
 
     @NotBlank(message = "Payment method wajib diisi")
     private String paymentMethod;
 
     @Min(value = 1, message = "Merchant ID minimal 1")
-    private Integer merchantId;
+    private Long merchantId;
 
     private LocalDateTime transactionTime;
 }

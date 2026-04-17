@@ -12,11 +12,11 @@ public interface RoleCommandService {
 
     ApiResponse<RoleResponse> update(UpdateRoleRequest request);
 
-    ApiResponse<RoleResponseDeleteAt> trash(Integer id);
+    ApiResponse<RoleResponseDeleteAt> trash(Long id);
 
-    ApiResponse<RoleResponseDeleteAt> restore(Integer id);
+    ApiResponse<RoleResponseDeleteAt> restore(Long id);
 
-    ApiResponse<Boolean> delete(Integer id);
+    ApiResponse<Boolean> delete(Long id);
 
     ApiResponse<Boolean> restoreAll();
 

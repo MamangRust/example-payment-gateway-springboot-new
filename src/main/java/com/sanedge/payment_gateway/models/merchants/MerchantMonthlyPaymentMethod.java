@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MerchantMonthlyPaymentMethod {
-    private String month;
+    private String monthName;
     private String paymentMethod;
     private Long totalAmount;
 }

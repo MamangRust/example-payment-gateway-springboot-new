@@ -7,7 +7,7 @@ import com.sanedge.payment_gateway.domain.responses.saldo.stats.balance.SaldoMon
 import com.sanedge.payment_gateway.domain.responses.saldo.stats.balance.SaldoYearBalanceResponse;
 
 public interface SaldoBalanceService {
-    ApiResponse<List<SaldoMonthBalanceResponse>> getMonthBalance(Integer year);
+    ApiResponse<List<SaldoMonthBalanceResponse>> getMonthBalance(Long year);
 
-    ApiResponse<List<SaldoYearBalanceResponse>> getYearBalance(Integer year);
+    ApiResponse<List<SaldoYearBalanceResponse>> getYearBalance(Long year);
 }

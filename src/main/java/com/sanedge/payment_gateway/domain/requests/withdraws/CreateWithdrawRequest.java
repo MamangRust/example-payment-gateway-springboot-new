@@ -12,7 +12,7 @@ public class CreateWithdrawRequest {
     private String cardNumber;
 
     @Min(value = 50000, message = "Minimal withdraw 50000")
-    private Integer withdrawAmount;
+    private Long withdrawAmount;
 
     private LocalDateTime withdrawTime;
 }

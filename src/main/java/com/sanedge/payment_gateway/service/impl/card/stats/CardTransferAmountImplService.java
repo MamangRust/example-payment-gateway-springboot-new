@@ -23,13 +23,13 @@ public class CardTransferAmountImplService implements CardTransferAmountService 
     private final CardTransferAmountRepository cardTransferAmountRepository;
 
     @Override
-    public ApiResponse<List<CardResponseMonthAmount>> findMonthAmountSender(Integer year) {
+    public ApiResponse<List<CardResponseMonthAmount>> findMonthAmountSender(Long year) {
         log.info("📊 Fetching monthly transfer sender stats for year={}", year);
 
         try {
             validateYear(year);
 
-            LocalDate yearDate = LocalDate.of(year, 1, 1);
+            LocalDate yearDate = LocalDate.of(year.intValue(), 1, 1);
             List<CardMonthAmount> transfers = cardTransferAmountRepository.getMonthlyTransferAmountSender(yearDate);
 
             if (transfers.isEmpty()) {
@@ -71,7 +71,7 @@ public class CardTransferAmountImplService implements CardTransferAmountService 
     }
 
     @Override
-    public ApiResponse<List<CardResponseYearAmount>> findYearAmountSender(Integer year) {
+    public ApiResponse<List<CardResponseYearAmount>> findYearAmountSender(Long year) {
         log.info("📊 Fetching yearly transfer sender stats for year={}", year);
 
         try {
@@ -118,13 +118,13 @@ public class CardTransferAmountImplService implements CardTransferAmountService 
     }
 
     @Override
-    public ApiResponse<List<CardResponseMonthAmount>> findMonthAmountReceiver(Integer year) {
+    public ApiResponse<List<CardResponseMonthAmount>> findMonthAmountReceiver(Long year) {
         log.info("📊 Fetching monthly transfer receiver stats for year={}", year);
 
         try {
             validateYear(year);
 
-            LocalDate yearDate = LocalDate.of(year, 1, 1);
+            LocalDate yearDate = LocalDate.of(year.intValue(), 1, 1);
             List<CardMonthAmount> transfers = cardTransferAmountRepository.getMonthlyTransferAmountReceiver(yearDate);
 
             if (transfers.isEmpty()) {
@@ -166,7 +166,7 @@ public class CardTransferAmountImplService implements CardTransferAmountService 
     }
 
     @Override
-    public ApiResponse<List<CardResponseYearAmount>> findYearAmountReceiver(Integer year) {
+    public ApiResponse<List<CardResponseYearAmount>> findYearAmountReceiver(Long year) {
         log.info("📊 Fetching yearly transfer receiver stats for year={}", year);
 
         try {
@@ -212,7 +212,7 @@ public class CardTransferAmountImplService implements CardTransferAmountService 
         }
     }
 
-    private void validateYear(Integer year) {
+    private void validateYear(Long year) {
         if (year == null || year < 1 || year > 9999) {
             throw new IllegalArgumentException("Invalid year: " + year);
         }

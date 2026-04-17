@@ -15,9 +15,9 @@ public interface RoleQueryService {
 
     ApiResponsePagination<List<RoleResponseDeleteAt>> findByTrashed(FindAllRoles req);
 
-    ApiResponse<RoleResponse> findById(Integer id);
+    ApiResponse<RoleResponse> findById(Long id);
 
-    ApiResponse<List<RoleResponse>> findByUserId(Integer user_id);
+    ApiResponse<List<RoleResponse>> findByUserId(Long userId);
 
     ApiResponse<RoleResponse> findByName(String name);
 }

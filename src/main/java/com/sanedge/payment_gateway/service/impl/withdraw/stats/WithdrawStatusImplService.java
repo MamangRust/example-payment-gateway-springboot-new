@@ -30,18 +30,18 @@ public class WithdrawStatusImplService implements WithdrawStatusService {
         @Override
         public ApiResponse<List<WithdrawResponseMonthStatusSuccess>> findMonthStatusSuccess(MonthStatusWithdraw req) {
                 try {
-                        int year = req.getYear();
+                        Long year = (long) req.getYear();
                         int month = req.getMonth();
 
                         log.info("📊 Fetching monthly SUCCESS withdraw status for year: {}, month: {}", year, month);
                         validateYearMonth(year, month);
 
-                        LocalDate currentMonth = LocalDate.of(year, month, 1);
+                        LocalDate currentMonth = LocalDate.of(year.intValue(), month, 1);
                         LocalDate nextMonth = currentMonth.plusMonths(1);
 
                         List<WithdrawMonthStatusSuccess> results = withdrawStatusRepository
                                         .findMonthWithdrawStatusSuccess(
-                                                        year, month, nextMonth.getYear(), nextMonth.getMonthValue());
+                                                        year, month, (long) nextMonth.getYear(), nextMonth.getMonthValue());
 
                         List<WithdrawResponseMonthStatusSuccess> response = results.stream()
                                         .map(WithdrawResponseMonthStatusSuccess::from)
@@ -72,7 +72,7 @@ public class WithdrawStatusImplService implements WithdrawStatusService {
         }
 
         @Override
-        public ApiResponse<List<WithdrawResponseYearStatusSuccess>> findYearlyStatusSuccess(Integer year) {
+        public ApiResponse<List<WithdrawResponseYearStatusSuccess>> findYearlyStatusSuccess(Long year) {
                 try {
                         log.info("📊 Fetching yearly SUCCESS withdraw status for year: {}", year);
                         validateYear(year);
@@ -111,18 +111,18 @@ public class WithdrawStatusImplService implements WithdrawStatusService {
         @Override
         public ApiResponse<List<WithdrawResponseMonthStatusFailed>> findMonthStatusFailed(MonthStatusWithdraw req) {
                 try {
-                        int year = req.getYear();
+                        Long year = (long) req.getYear();
                         int month = req.getMonth();
 
                         log.info("📊 Fetching monthly FAILED withdraw status for year: {}, month: {}", year, month);
                         validateYearMonth(year, month);
 
-                        LocalDate currentMonth = LocalDate.of(year, month, 1);
+                        LocalDate currentMonth = LocalDate.of(year.intValue(), month, 1);
                         LocalDate nextMonth = currentMonth.plusMonths(1);
 
                         List<WithdrawMonthStatusFailed> results = withdrawStatusRepository
                                         .findMonthWithdrawStatusFailed(
-                                                        year, month, nextMonth.getYear(), nextMonth.getMonthValue());
+                                                        year, month, (long) nextMonth.getYear(), nextMonth.getMonthValue());
 
                         List<WithdrawResponseMonthStatusFailed> response = results.stream()
                                         .map(WithdrawResponseMonthStatusFailed::from)
@@ -153,7 +153,7 @@ public class WithdrawStatusImplService implements WithdrawStatusService {
         }
 
         @Override
-        public ApiResponse<List<WithdrawResponseYearStatusFailed>> findYearlyStatusFailed(Integer year) {
+        public ApiResponse<List<WithdrawResponseYearStatusFailed>> findYearlyStatusFailed(Long year) {
                 try {
                         log.info("📊 Fetching yearly FAILED withdraw status for year: {}", year);
                         validateYear(year);
@@ -189,14 +189,14 @@ public class WithdrawStatusImplService implements WithdrawStatusService {
                 }
         }
 
-        private void validateYearMonth(Integer year, Integer month) {
+        private void validateYearMonth(Long year, Integer month) {
                 if (year < 1 || year > 9999)
                         throw new IllegalArgumentException("Invalid year");
                 if (month < 1 || month > 12)
                         throw new IllegalArgumentException("Invalid month");
         }
 
-        private void validateYear(Integer year) {
+        private void validateYear(Long year) {
                 if (year < 1 || year > 9999)
                         throw new IllegalArgumentException("Invalid year");
         }

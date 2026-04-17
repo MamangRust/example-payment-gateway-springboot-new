@@ -79,7 +79,7 @@ public class RoleCommandImplService implements RoleCommandService {
 
             log.info("🔄 Updating role id={}", request.getId());
 
-            Role role = roleCommandRepository.findById(request.getId().longValue())
+            Role role = roleCommandRepository.findById(request.getId())
                     .orElseThrow(() -> {
                         log.error("❌ Role with id {} not found", request.getId());
                         return new ResourceNotFoundException("Role not found");
@@ -108,10 +108,10 @@ public class RoleCommandImplService implements RoleCommandService {
     }
 
     @Override
-    public ApiResponse<RoleResponseDeleteAt> trash(Integer id) {
+    public ApiResponse<RoleResponseDeleteAt> trash(Long id) {
         try {
             log.info("🗑️ Trashing role id={}", id);
-            Role role = roleCommandRepository.trashed(id.longValue());
+            Role role = roleCommandRepository.trashed(id);
             return ApiResponse.<RoleResponseDeleteAt>builder()
                     .status("success")
                     .data(RoleResponseDeleteAt.from(role))
@@ -128,10 +128,10 @@ public class RoleCommandImplService implements RoleCommandService {
     }
 
     @Override
-    public ApiResponse<RoleResponseDeleteAt> restore(Integer id) {
+    public ApiResponse<RoleResponseDeleteAt> restore(Long id) {
         try {
             log.info("♻️ Restoring role id={}", id);
-            Role role = roleCommandRepository.restore(id.longValue());
+            Role role = roleCommandRepository.restore(id);
             return ApiResponse.<RoleResponseDeleteAt>builder()
                     .status("success")
                     .data(RoleResponseDeleteAt.from(role))
@@ -148,10 +148,10 @@ public class RoleCommandImplService implements RoleCommandService {
     }
 
     @Override
-    public ApiResponse<Boolean> delete(Integer id) {
+    public ApiResponse<Boolean> delete(Long id) {
         try {
             log.info("🧨 Permanently deleting role id={}", id);
-            roleCommandRepository.deletePermanent(id.longValue());
+            roleCommandRepository.deletePermanent(id);
             return ApiResponse.<Boolean>builder()
                     .status("success")
                     .data(true)

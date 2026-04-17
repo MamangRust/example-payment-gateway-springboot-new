@@ -25,7 +25,7 @@ public class TransferAmountByCardImplService implements TransferAmountByCardServ
         @Override
         public ApiResponse<List<TransferMonthAmountResponse>> findMonthlyAmountsBySender(MonthYearCardNumber req) {
                 String cardNumber = req.getCardNumber();
-                int year = req.getYear();
+                Long year = (long) req.getYear();
 
                 log.info("📊 Fetching monthly transfer amounts (SENDER) for year={}, cardNumber={}",
                                 year, cardNumber);
@@ -62,7 +62,7 @@ public class TransferAmountByCardImplService implements TransferAmountByCardServ
         @Override
         public ApiResponse<List<TransferMonthAmountResponse>> findMonthlyAmountsByReceiver(MonthYearCardNumber req) {
                 String cardNumber = req.getCardNumber();
-                int year = req.getYear();
+                Long year = (long) req.getYear();
 
                 log.info("📊 Fetching monthly transfer amounts (RECEIVER) for year={}, cardNumber={}",
                                 year, cardNumber);
@@ -99,7 +99,7 @@ public class TransferAmountByCardImplService implements TransferAmountByCardServ
         @Override
         public ApiResponse<List<TransferYearAmountResponse>> findYearlyAmountsBySender(MonthYearCardNumber req) {
                 String cardNumber = req.getCardNumber();
-                int year = req.getYear();
+                Long year = (long) req.getYear();
 
                 log.info("📊 Fetching yearly transfer amounts (SENDER) until year={}, cardNumber={}",
                                 year, cardNumber);
@@ -137,7 +137,7 @@ public class TransferAmountByCardImplService implements TransferAmountByCardServ
         @Override
         public ApiResponse<List<TransferYearAmountResponse>> findYearlyAmountsByReceiver(MonthYearCardNumber req) {
                 String cardNumber = req.getCardNumber();
-                int year = req.getYear();
+                Long year = (long) req.getYear();
 
                 log.info("📊 Fetching yearly transfer amounts (RECEIVER) until year={}, cardNumber={}",
                                 year, cardNumber);
@@ -171,7 +171,7 @@ public class TransferAmountByCardImplService implements TransferAmountByCardServ
                 }
         }
 
-        private void validateYearAndCard(Integer year, String cardNumber) {
+        private void validateYearAndCard(Long year, String cardNumber) {
                 if (year < 1 || year > 9999) {
                         log.error("❌ Invalid year provided: {}", year);
                         throw new IllegalArgumentException("Invalid year");

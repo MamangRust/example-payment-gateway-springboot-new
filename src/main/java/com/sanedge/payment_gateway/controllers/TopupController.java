@@ -91,7 +91,7 @@ public class TopupController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF', 'USER')")
-    public ResponseEntity<ApiResponse<TopupResponse>> findById(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<TopupResponse>> findById(@PathVariable Long id) {
         return ResponseEntity.ok(topupQueryService.findById(id));
     }
 
@@ -115,19 +115,19 @@ public class TopupController {
 
     @PostMapping("/trash/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<TopupResponseDeleteAt>> trash(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<TopupResponseDeleteAt>> trash(@PathVariable Long id) {
         return ResponseEntity.ok(topupCommandService.trashed(id));
     }
 
     @PostMapping("/restore/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<TopupResponseDeleteAt>> restore(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<TopupResponseDeleteAt>> restore(@PathVariable Long id) {
         return ResponseEntity.ok(topupCommandService.restore(id));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Boolean>> deletePermanent(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<Boolean>> deletePermanent(@PathVariable Long id) {
         return ResponseEntity.ok(topupCommandService.deletePermanent(id));
     }
 
@@ -146,14 +146,14 @@ public class TopupController {
     @GetMapping("/stats/amount/monthly")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupMonthAmountResponse>>> getMonthlyAmounts(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(topupAmountService.findMonthlyAmounts(year));
     }
 
     @GetMapping("/stats/amount/yearly")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupYearlyAmountResponse>>> getYearlyAmounts(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(topupAmountService.findYearlyAmounts(year));
     }
 
@@ -174,14 +174,14 @@ public class TopupController {
     @GetMapping("/stats/method/monthly")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupMonthMethodResponse>>> getMonthlyMethods(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(topupMethodService.findMonthlyMethods(year));
     }
 
     @GetMapping("/stats/method/yearly")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupYearlyMethodResponse>>> getYearlyMethods(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(topupMethodService.findYearlyMethods(year));
     }
 
@@ -209,7 +209,7 @@ public class TopupController {
     @GetMapping("/stats/status/yearly/success")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupResponseYearStatusSuccess>>> getYearlyStatusSuccess(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(topupStatusService.findYearlyStatusSuccess(year));
     }
 
@@ -223,7 +223,7 @@ public class TopupController {
     @GetMapping("/stats/status/yearly/failed")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<List<TopupResponseYearStatusFailed>>> getYearlyStatusFailed(
-            @RequestParam Integer year) {
+            @RequestParam Long year) {
         return ResponseEntity.ok(topupStatusService.findYearlyStatusFailed(year));
     }
 

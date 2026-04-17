@@ -191,9 +191,9 @@ public class TopupQueryImplService implements TopupQueryService {
         }
 
         @Override
-        public ApiResponse<TopupResponse> findById(Integer topupId) {
+        public ApiResponse<TopupResponse> findById(Long topupId) {
                 try {
-                        Topup topup = topupQueryRepository.findById(topupId.longValue())
+                        Topup topup = topupQueryRepository.findById(topupId)
                                         .orElseThrow(() -> {
                                                 log.error("❌ Topup not found id={}", topupId);
                                                 return new ResourceNotFoundException("Topup not found");

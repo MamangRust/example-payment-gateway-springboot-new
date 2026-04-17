@@ -12,12 +12,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class WithdrawYearlyAmountResponse {
-    private String year;
+    private String reportYear;
     private Long totalAmount;
 
     public static WithdrawYearlyAmountResponse from(WithdrawYearlyAmount dto) {
         return WithdrawYearlyAmountResponse.builder()
-                .year(dto.getYear())
+                .reportYear(dto.getReportYear())
                 .totalAmount(dto.getTotalAmount())
                 .build();
     }

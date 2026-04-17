@@ -18,114 +18,108 @@ public interface WithdrawStatusByCardRepository extends JpaRepository<Withdraw, 
 
     @Query(value = """
             WITH months AS (
-                SELECT generate_series(
-                    make_date(:startYear, :startMonth, 1),
-                    make_date(:endYear, :endMonth, 1),
-                    interval '1 month'
-                ) AS month
+                SELECT 1 AS m UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL
+                SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL
+                SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12
             )
             SELECT
-                EXTRACT(YEAR FROM m.month)::text AS year,
-                TO_CHAR(m.month, 'Mon') AS month,
-                COALESCE(SUM(CASE WHEN w.status = 'success' THEN 1 ELSE 0 END), 0)::int AS totalSuccess,
-                COALESCE(SUM(CASE WHEN w.status = 'success' THEN w.withdraw_amount ELSE 0 END), 0)::bigint AS totalAmount
+                CAST(:startYear AS VARCHAR) AS reportYear,
+                CASE m.m
+                    WHEN 1 THEN 'Jan' WHEN 2 THEN 'Feb' WHEN 3 THEN 'Mar' WHEN 4 THEN 'Apr'
+                    WHEN 5 THEN 'May' WHEN 6 THEN 'Jun' WHEN 7 THEN 'Jul' WHEN 8 THEN 'Aug'
+                    WHEN 9 THEN 'Sep' WHEN 10 THEN 'Oct' WHEN 11 THEN 'Nov' WHEN 12 THEN 'Dec'
+                END AS monthName,
+                CAST(COALESCE(SUM(CASE WHEN w.status = 'success' THEN 1 ELSE 0 END), 0) AS BIGINT) AS totalSuccess,
+                CAST(COALESCE(SUM(CASE WHEN w.status = 'success' THEN w.withdraw_amount ELSE 0 END), 0) AS BIGINT) AS totalAmount
             FROM months m
             LEFT JOIN withdraws w
-                ON EXTRACT(MONTH FROM w.withdraw_time) = EXTRACT(MONTH FROM m.month)
-                AND EXTRACT(YEAR FROM w.withdraw_time) = EXTRACT(YEAR FROM m.month)
+                ON EXTRACT(MONTH FROM w.withdraw_time) = m.m
+                AND EXTRACT(YEAR FROM w.withdraw_time) = :startYear
                 AND w.card_number = :cardNumber
                 AND w.deleted_at IS NULL
-            GROUP BY m.month
-            ORDER BY m.month
+            WHERE m.m >= :startMonth AND m.m <= :endMonth
+            GROUP BY m.m
+            ORDER BY m.m
             """, nativeQuery = true)
     List<WithdrawMonthStatusSuccess> findMonthWithdrawStatusSuccessByCard(
             @Param("cardNumber") String cardNumber,
-            @Param("startYear") int startYear,
-            @Param("startMonth") int startMonth,
-            @Param("endYear") int endYear,
-            @Param("endMonth") int endMonth);
+            @Param("startYear") Long startYear,
+            @Param("startMonth") Integer startMonth,
+            @Param("endYear") Long endYear,
+            @Param("endMonth") Integer endMonth);
 
     @Query(value = """
             WITH months AS (
-                SELECT generate_series(
-                    make_date(:startYear, :startMonth, 1),
-                    make_date(:endYear, :endMonth, 1),
-                    interval '1 month'
-                ) AS month
+                SELECT 1 AS m UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL
+                SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL
+                SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12
             )
             SELECT
-                EXTRACT(YEAR FROM m.month)::text AS year,
-                TO_CHAR(m.month, 'Mon') AS month,
-                COALESCE(SUM(CASE WHEN w.status = 'failed' THEN 1 ELSE 0 END), 0)::int AS totalFailed,
-                COALESCE(SUM(CASE WHEN w.status = 'failed' THEN w.withdraw_amount ELSE 0 END), 0)::bigint AS totalAmount
+                CAST(:startYear AS VARCHAR) AS reportYear,
+                CASE m.m
+                    WHEN 1 THEN 'Jan' WHEN 2 THEN 'Feb' WHEN 3 THEN 'Mar' WHEN 4 THEN 'Apr'
+                    WHEN 5 THEN 'May' WHEN 6 THEN 'Jun' WHEN 7 THEN 'Jul' WHEN 8 THEN 'Aug'
+                    WHEN 9 THEN 'Sep' WHEN 10 THEN 'Oct' WHEN 11 THEN 'Nov' WHEN 12 THEN 'Dec'
+                END AS monthName,
+                CAST(COALESCE(SUM(CASE WHEN w.status = 'failed' THEN 1 ELSE 0 END), 0) AS BIGINT) AS totalFailed,
+                CAST(COALESCE(SUM(CASE WHEN w.status = 'failed' THEN w.withdraw_amount ELSE 0 END), 0) AS BIGINT) AS totalAmount
             FROM months m
             LEFT JOIN withdraws w
-                ON EXTRACT(MONTH FROM w.withdraw_time) = EXTRACT(MONTH FROM m.month)
-                AND EXTRACT(YEAR FROM w.withdraw_time) = EXTRACT(YEAR FROM m.month)
+                ON EXTRACT(MONTH FROM w.withdraw_time) = m.m
+                AND EXTRACT(YEAR FROM w.withdraw_time) = :startYear
                 AND w.card_number = :cardNumber
                 AND w.deleted_at IS NULL
-            GROUP BY m.month
-            ORDER BY m.month
+            WHERE m.m >= :startMonth AND m.m <= :endMonth
+            GROUP BY m.m
+            ORDER BY m.m
             """, nativeQuery = true)
     List<WithdrawMonthStatusFailed> findMonthWithdrawStatusFailedByCard(
             @Param("cardNumber") String cardNumber,
-            @Param("startYear") int startYear,
-            @Param("startMonth") int startMonth,
-            @Param("endYear") int endYear,
-            @Param("endMonth") int endMonth);
+            @Param("startYear") Long startYear,
+            @Param("startMonth") Integer startMonth,
+            @Param("endYear") Long endYear,
+            @Param("endMonth") Integer endMonth);
 
     @Query(value = """
-            WITH yearly_data AS (
-                SELECT
-                    EXTRACT(YEAR FROM w.withdraw_time)::integer AS year,
-                    COUNT(*) AS total_success,
-                    COALESCE(SUM(w.withdraw_amount), 0)::bigint AS totalAmount
-                FROM withdraws w
-                WHERE w.deleted_at IS NULL
-                  AND w.status = 'success'
-                  AND w.card_number = :cardNumber
-                  AND (EXTRACT(YEAR FROM w.withdraw_time) = :year
-                       OR EXTRACT(YEAR FROM w.withdraw_time) = :year - 1)
-                GROUP BY EXTRACT(YEAR FROM w.withdraw_time)
-            ), formatted_data AS (
-                SELECT year::text, total_success::int, totalAmount::bigint FROM yearly_data
-                UNION ALL
-                SELECT CAST(:year AS text), 0, 0 WHERE NOT EXISTS (SELECT 1 FROM yearly_data WHERE year = :year)
-                UNION ALL
-                SELECT CAST(:year - 1 AS text), 0, 0 WHERE NOT EXISTS (SELECT 1 FROM yearly_data WHERE year = :year - 1)
+            WITH years AS (
+                SELECT :year AS y UNION ALL SELECT :year - 1 AS y
             )
-            SELECT * FROM formatted_data
-            ORDER BY year DESC
+            SELECT
+                CAST(y.y AS VARCHAR) AS reportYear,
+                CAST(COALESCE(COUNT(w.withdraw_id), 0) AS BIGINT) AS totalSuccess,
+                CAST(COALESCE(SUM(w.withdraw_amount), 0) AS BIGINT) AS totalAmount
+            FROM years y
+            LEFT JOIN withdraws w
+                ON EXTRACT(YEAR FROM w.withdraw_time) = y.y
+                AND w.status = 'success'
+                AND w.card_number = :cardNumber
+                AND w.deleted_at IS NULL
+            GROUP BY y.y
+            ORDER BY y.y DESC
             """, nativeQuery = true)
     List<WithdrawYearStatusSuccess> findYearlyWithdrawStatusSuccessByCard(
             @Param("cardNumber") String cardNumber,
-            @Param("year") int year);
+            @Param("year") Long year);
 
     @Query(value = """
-            WITH yearly_data AS (
-                SELECT
-                    EXTRACT(YEAR FROM w.withdraw_time)::integer AS year,
-                    COUNT(*) AS total_failed,
-                    COALESCE(SUM(w.withdraw_amount), 0)::bigint AS totalAmount
-                FROM withdraws w
-                WHERE w.deleted_at IS NULL
-                  AND w.status = 'failed'
-                  AND w.card_number = :cardNumber
-                  AND (EXTRACT(YEAR FROM w.withdraw_time) = :year
-                       OR EXTRACT(YEAR FROM w.withdraw_time) = :year - 1)
-                GROUP BY EXTRACT(YEAR FROM w.withdraw_time)
-            ), formatted_data AS (
-                SELECT year::text, total_failed::int, totalAmount::bigint FROM yearly_data
-                UNION ALL
-                SELECT CAST(:year AS text), 0, 0 WHERE NOT EXISTS (SELECT 1 FROM yearly_data WHERE year = :year)
-                UNION ALL
-                SELECT CAST(:year - 1 AS text), 0, 0 WHERE NOT EXISTS (SELECT 1 FROM yearly_data WHERE year = :year - 1)
+            WITH years AS (
+                SELECT :year AS y UNION ALL SELECT :year - 1 AS y
             )
-            SELECT * FROM formatted_data
-            ORDER BY year DESC
+            SELECT
+                CAST(y.y AS VARCHAR) AS reportYear,
+                CAST(COALESCE(COUNT(w.withdraw_id), 0) AS BIGINT) AS totalFailed,
+                CAST(COALESCE(SUM(w.withdraw_amount), 0) AS BIGINT) AS totalAmount
+            FROM years y
+            LEFT JOIN withdraws w
+                ON EXTRACT(YEAR FROM w.withdraw_time) = y.y
+                AND w.status = 'failed'
+                AND w.card_number = :cardNumber
+                AND w.deleted_at IS NULL
+            GROUP BY y.y
+            ORDER BY y.y DESC
             """, nativeQuery = true)
     List<WithdrawYearStatusFailed> findYearlyWithdrawStatusFailedByCard(
             @Param("cardNumber") String cardNumber,
-            @Param("year") int year);
+            @Param("year") Long year);
 
 }

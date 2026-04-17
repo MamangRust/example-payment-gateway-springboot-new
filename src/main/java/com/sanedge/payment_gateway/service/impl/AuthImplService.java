@@ -11,6 +11,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.sanedge.payment_gateway.domain.requests.auth.AuthRequest;
 import com.sanedge.payment_gateway.domain.requests.auth.RegisterRequest;
@@ -35,6 +36,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @RequiredArgsConstructor
 @Service
+@Transactional
 public class AuthImplService implements AuthService {
 
         private final AuthenticationManager authenticationManager;
@@ -124,7 +126,7 @@ public class AuthImplService implements AuthService {
                                                 .build();
                         }
 
-                        Role role = roleQueryRepository.findByRoleName("ADMIN").orElse(null);
+                        Role role = roleQueryRepository.findByRoleName("ROLE_ADMIN").orElse(null);
                         if (role == null) {
                                 return ApiResponse.<UserResponse>builder()
                                                 .status("error")
@@ -152,7 +154,7 @@ public class AuthImplService implements AuthService {
                                         .build();
 
                 } catch (Exception e) {
-                        log.error("💥 Failed to register user {}", registerRequest.getEmail(), e);
+                        log.error("💥 Failed to register user {}: {}", registerRequest.getEmail(), e.getMessage(), e);
                         return ApiResponse.<UserResponse>builder()
                                         .status("error")
                                         .message("Failed to register user")

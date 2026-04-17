@@ -12,8 +12,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CardResponseDeleteAt {
-    private int id;
-    private int userId;
+    private Long id;
+    private Long userId;
     private String cardNumber;
     private String cardType;
     private String expireDate;
@@ -25,8 +25,8 @@ public class CardResponseDeleteAt {
 
     public static CardResponseDeleteAt from(Card card) {
         return CardResponseDeleteAt.builder()
-                .id(card.getCardId().intValue())
-                .userId(card.getUserId().intValue())
+                .id(card.getCardId())
+                .userId(card.getUserId())
                 .cardNumber(card.getCardNumber())
                 .cardType(card.getCardType())
                 .expireDate(card.getExpireDate().toString())

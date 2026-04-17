@@ -11,10 +11,10 @@ import java.time.LocalDate;
 @Schema(description = "Request untuk update kartu")
 public class UpdateCardRequest {
 
-    private Integer cardId;
+    private Long cardId;
 
     @Min(value = 1, message = "User ID minimal 1")
-    private Integer userId;
+    private Long userId;
 
     @NotBlank(message = "Card type wajib diisi")
     private String cardType;

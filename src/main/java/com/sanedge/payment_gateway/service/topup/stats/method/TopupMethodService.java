@@ -7,7 +7,7 @@ import com.sanedge.payment_gateway.domain.responses.topup.stats.method.TopupMont
 import com.sanedge.payment_gateway.domain.responses.topup.stats.method.TopupYearlyMethodResponse;
 
 public interface TopupMethodService {
-    ApiResponse<List<TopupMonthMethodResponse>> findMonthlyMethods(Integer year);
+    ApiResponse<List<TopupMonthMethodResponse>> findMonthlyMethods(Long year);
 
-    ApiResponse<List<TopupYearlyMethodResponse>> findYearlyMethods(Integer year);
+    ApiResponse<List<TopupYearlyMethodResponse>> findYearlyMethods(Long year);
 }

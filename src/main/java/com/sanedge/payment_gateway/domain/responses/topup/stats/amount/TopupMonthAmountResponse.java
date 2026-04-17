@@ -12,12 +12,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TopupMonthAmountResponse {
-    private String month;
+    private String monthName;
     private Long totalAmount;
 
     public static TopupMonthAmountResponse from(TopupMonthAmount dto) {
         return TopupMonthAmountResponse.builder()
-                .month(dto.getMonth())
+                .monthName(dto.getMonthName())
                 .totalAmount(dto.getTotalAmount())
                 .build();
     }

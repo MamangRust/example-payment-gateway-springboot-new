@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class UpdateUserRequest {
     @Min(value = 1, message = "ID must be greater than 0")
-    private Integer id;
+    private Long id;
 
     private String username;
 

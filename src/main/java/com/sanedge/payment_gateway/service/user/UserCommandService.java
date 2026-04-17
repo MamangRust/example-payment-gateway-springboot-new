@@ -12,11 +12,11 @@ public interface UserCommandService {
 
     ApiResponse<UserResponse> update(UpdateUserRequest req);
 
-    ApiResponse<UserResponseDeleteAt> trashed(Integer userId);
+    ApiResponse<UserResponseDeleteAt> trashed(Long userId);
 
-    ApiResponse<UserResponseDeleteAt> restore(Integer userId);
+    ApiResponse<UserResponseDeleteAt> restore(Long userId);
 
-    ApiResponse<Boolean> deletePermanent(Integer userId);
+    ApiResponse<Boolean> deletePermanent(Long userId);
 
     ApiResponse<Boolean> restoreAll();
 

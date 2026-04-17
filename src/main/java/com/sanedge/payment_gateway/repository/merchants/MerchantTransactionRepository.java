@@ -52,7 +52,7 @@ public interface MerchantTransactionRepository extends JpaRepository<Transaction
             ORDER BY t.transaction_time DESC
             """, nativeQuery = true)
     Page<MerchantTransactions> findAllTransactionsByMerchant(
-            @Param("merchantId") Integer merchantId,
+            @Param("merchantId") Long merchantId,
             @Param("search") String search,
             Pageable pageable);
 

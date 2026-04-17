@@ -12,12 +12,12 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CardResponseYearBalance {
-    private String year;
+    private String reportYear;
     private Long totalBalance;
 
     public static CardResponseYearBalance from(CardYearBalance model) {
         return CardResponseYearBalance.builder()
-                .year(model.getYear())
+                .reportYear(model.getReportYear())
                 .totalBalance(model.getTotalBalance())
                 .build();
     }

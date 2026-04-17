@@ -66,7 +66,7 @@ public class UserQueryImplService implements UserQueryService {
         }
 
         @Override
-        public ApiResponse<UserResponse> findById(Integer userId) {
+        public ApiResponse<UserResponse> findById(Long userId) {
                 try {
                         log.info("🔍 Fetching user by id={}", userId);
 
